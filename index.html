@@ -131,10 +131,13 @@ body:not(.homeMode)>main>aside{padding:13px}
 #infoDock{position:fixed;z-index:11;right:12px;bottom:calc(var(--atelier-player-height,96px) + 20px);
   display:grid;justify-items:end;gap:6px;max-width:calc(100vw - 24px);color:var(--halo-ink)}
 #infoDock button{border-radius:50%;width:36px;height:36px;padding:0;background:var(--halo-soft);color:var(--halo-accent-ink);border:1px solid var(--halo-border);font-weight:700}
-#infoDock button[aria-expanded=true]{background:var(--halo-accent);color:white}
+#infoDock button[aria-pressed=true]{background:var(--halo-accent);color:white}
+body.dark #infoDock button[aria-pressed=true]{color:#1c1137}
 #infoDock p{background:var(--halo-glass);font-size:13px;padding:12px;margin:0;width:min(320px,100vw - 24px);
   border:1px solid var(--halo-border);border-radius:12px;box-shadow:var(--halo-shadow)}
-body.homeMode #infoDock,body.studentMode #infoDock{display:none}
+body.homeMode #infoDock,dialog #infoDock{bottom:12px}
+#infoHint{pointer-events:none}
+body.studentMode #infoDock{display:none}
 #supportPanel>h2{font-size:15px;letter-spacing:-.015em;margin:0 1px 10px}
 #pagesNavigation{margin:0 0 9px}
 #pages{
@@ -2509,41 +2512,225 @@ const creatorFooter=document.createElement('footer');creatorFooter.className='st
 const infoDock=document.createElement('div');
 infoDock.id='infoDock';
 infoDock.innerHTML='<p id="infoHint" aria-live="polite" hidden></p>'+
-  '<button type="button" aria-expanded="false" aria-controls="infoHint" aria-label="Aide contextuelle" title="Aide contextuelle">i</button>';
+  '<button type="button" aria-pressed="true" aria-expanded="false" aria-controls="infoHint" aria-label="Aide contextuelle" title="Aide contextuelle">i</button>';
 document.body.append(infoDock);
-const infoButton=infoDock.querySelector('button'),infoHint=$('infoHint');
-const initialHint='Survole une commande ou place le focus dessus pour afficher son aide.';
+const infoButton=infoDock.querySelector('button'),infoHint=$('infoHint'),infoPreference='motif-context-help';
+let infoEnabled=true;
+try { infoEnabled=localStorage.getItem(infoPreference)!=='off'; } catch {}
+const initialHint='Survole une commande ou accède-y avec Tab pour afficher son aide.';
 const editorHints=[
-  ['label:has(#sync)','Synchronise les bornes de sélection sur les pistes actives. Enregistrer l’extrait applique les bornes à l’extrait sélectionné.'],
-  ['#multi canvas','Glisse pour sélectionner ou déplacer un passage. Clique une fois pour placer le curseur. Double-clique pour revenir au début. J et L déplacent le curseur de 5 s, K met en pause.'],
-  ['.timeField','Saisis la borne en secondes. Valide avec Entrée ou quitte le champ pour déplacer la sélection.'],
+  ['#homeBack','Retourne à l’accueil et sauvegarde le projet en cours dans ce navigateur.'],
+  ['#homeNew','Démarre une fiche vierge. Le projet précédent est conservé dans la bibliothèque locale.'],
+  ['#homeOpen,#load','Ouvre un fichier .motif pour reprendre un projet modifiable.'],
+  ['#homeResume','Reprend le projet encore ouvert dans l’atelier.'],
+  ['.projectThumb,.projectThumb + *','Retrouve ce projet enregistré dans ce navigateur.'],
+  ['#homeSettings','Règle l’animation d’accueil et les fondus des futurs projets.'],
+  ['#homeAbout','Affiche les informations sur MOTIF et ses crédits.'],
+  ['#homeHelp,#editorGuide','Ouvre le guide de création d’une fiche interactive.'],
+  ['#theme,#homeTheme','Bascule entre les ambiances claire et sombre.'],
+  ['#prefIntro','Affiche l’animation au démarrage de MOTIF.'],
+  ['#projectName','Donne un nom au projet dans la bibliothèque.'],
+  ['#preview','Ouvre la fiche comme un élève la verra. Tu peux y vérifier les zones et les écoutes. Échap ferme l’aperçu.'],
+  ['#saveMenu summary','Sauvegarde le projet dans ce navigateur ou télécharge une copie modifiable.'],
+  ['#saveBrowser','Enregistre le projet dans la bibliothèque de ce navigateur.'],
+  ['#save','Télécharge une copie .motif que tu pourras rouvrir dans l’atelier, même sur un autre ordinateur.'],
+  ['#shareMenu summary','Télécharge la fiche élève, prépare sa publication ou crée un QR code à partir d’un lien public.'],
+  ['#publishHosted','Publie la fiche élève et sa miniature, puis ouvre son lien HTTPS.'],
+  ['#publishDemo','Connecte GitHub au pilote motif-demo ou publie la fiche si la connexion est déjà configurée.'],
+  ['#disconnectDemo','Retire la connexion GitHub de ce navigateur.'],
+  ['#exportWeb','Prépare le ZIP avec la fiche et sa miniature pour un hébergement Web.'],
+  ['#export','Télécharge la fiche interactive pour les élèves. Le fichier contient le document et le son.'],
+  ['#share75','Génère un QR code à partir d’un lien de fiche déjà en ligne.'],
+  ['#pdf','Importe un PDF ou des images. Leurs pages sont ajoutées à la fin de la fiche.'],
+  ['#manageSupport,#pages75','Ouvre la liste des pages pour les afficher, les ajouter ou remplacer le support.'],
+  ['#addAudio,#audio','Ajoute une ou plusieurs sources audio sans effacer les pistes présentes.'],
+  ['#resourceList input[type=checkbox]','Choisit les pistes à afficher dans l’éditeur et à inclure dans un découpage synchronisé.'],
+  ['#resourceList input[type=text]','Renomme la piste dans l’atelier, par exemple Voix ou Instrumental.'],
+  ['#source','Sélectionne la piste source à remplacer.'],
+  ['#karaSource','Sélectionne la piste instrumentale associée.'],
+  ['#replaceAudio,#replacement','Remplace le fichier audio de cette piste. La nouvelle piste doit couvrir les extraits existants.'],
+  ['#renameClip','Renomme l’extrait sélectionné.'],
+  ['#deleteClip','Supprime l’extrait sélectionné et, après confirmation, ses zones associées.'],
+  ['#clips [data-clip]','Sélectionne l’extrait, charge ses bornes dans l’onde et repère ses zones sur la fiche.'],
+  ['#clips [data-clip-group]','Clique sur le titre pour renommer ce groupe d’extraits.'],
+  ['#zoneColor','Choisis la couleur de la zone sur la fiche dans l’atelier.'],
+  ['#draw','Trace un rectangle sur la fiche pour associer une zone à l’extrait sélectionné.'],
+  ['#remove','Supprime la zone sélectionnée sur la fiche.'],
+  ['#assign','Associe la zone sélectionnée à l’extrait actif.'],
+  ['#pages .zone','Sélectionne et déplace la zone. Tire son angle pour la redimensionner.'],
+  ['#pages .page','Le PDF est le support de la fiche. Utilise Dessiner une zone pour y ajouter une écoute.'],
+  ['#mode75','Le mode Essentiel réunit les commandes courantes. Le mode Avancé ajoute l’analyse, le zoom et les repères audio.'],
+  ['#undo75','Annule la dernière modification de l’atelier. Utilise aussi ⌘Z ou Ctrl+Z.'],
+  ['#redo75','Rétablit une modification annulée. Utilise aussi ⌘⇧Z ou Ctrl+Y.'],
+  ['#snapZones','Aligne les zones sur les autres zones et les guides de la page. Maintiens Alt ou Option pour suspendre l’alignement.'],
+  ['#reader75','Choisis quelles options de lecture seront proposées aux élèves.'],
+  ['#zoom75','Change le niveau de zoom sur l’onde audio.'],
+  ['#pan75','Déplace la partie visible de l’onde quand elle est agrandie.'],
+  ['#zoomClip75','Cadre le passage sélectionné dans l’onde.'],
+  ['#marker75','Ajoute un repère sur la piste au curseur ou au début de la sélection.'],
+  ['.markerRuler button','Clique pour placer le curseur au repère. Double-clique pour le renommer.'],
+  ['.markerRuler','Double-clique dans la règle pour poser un repère audio.'],
+  ['#sync,label:has(#sync)','Répercute les bornes de sélection sur les pistes actives. Enregistrer l’extrait applique les bornes à l’extrait sélectionné.'],
+  ['#multi canvas','Glisse pour sélectionner ou déplacer un passage. Un clic place le curseur. Un double-clic revient au début. J et L le déplacent de 5 s, K met en pause.'],
+  ['.timeField,#start,#end,#ks,#ke','Règle le début ou la fin en secondes. Valide avec Entrée ou quitte le champ.'],
+  ['#multi .trackTimes button,#listenK','Écoute le passage sélectionné sur cette piste.'],
+  ['#fi,#prefFi','Règle la durée de la montée progressive du son au début de l’extrait, en secondes.'],
+  ['#fo,#prefFo','Règle la durée de la baisse progressive du son à la fin de l’extrait, en secondes.'],
+  ['#name','Donne un nom à l’extrait ou au groupe en cours de création.'],
+  ['#listen','Écoute le passage sélectionné dans l’onde.'],
+  ['#stop','Arrête la lecture en cours et ramène le curseur de lecture au début.'],
+  ['#loop,#transportLoop','Répète l’extrait en cours jusqu’à la pause ou l’arrêt.'],
+  ['#v7Norm','Ajuste le volume maximal de l’extrait.'],
+  ['#v7Speed','Règle la vitesse d’écoute.'],
+  ['#v7Quality','Règle le poids et la qualité du document élève exporté.'],
   ['#updateClip','Enregistre les bornes, le nom et les fondus de l’extrait sélectionné. Ses zones restent associées.'],
   ['#add','Crée un extrait par piste active avec les bornes actuelles.'],
   ['#newClip','Commence une nouvelle sélection audio.'],
   ['#placeClip','Va sur la fiche pour tracer une zone liée à l’extrait sélectionné.'],
   ['#returnToWave','Retourne à l’onde de l’extrait sélectionné.'],
-  ['#undo75','Annule la dernière modification de l’atelier. Raccourci : ⌘Z ou Ctrl+Z.'],
-  ['#redo75','Rétablit une modification annulée. Raccourci : ⌘⇧Z ou Ctrl+Y.'],
-  ['#analysisSource93','Choisis la piste de référence, par exemple la version chantée.'],
-  ['#manageSupport','Ajoute des pages ou remplace le support en conservant les zones.'],
-  ['#clips [data-clip]','Sélectionne cet extrait et charge ses bornes dans l’onde pour pouvoir les corriger.'],
-  ['#clips [data-clip-group]','Clique sur le titre pour renommer ce groupe d’extraits.'],
+  ['#analysisSource93','Choisis la seule piste à analyser, par exemple la version chantée.'],
+  ['#analyseDocument','Repère les titres de parties du PDF et propose des plages sur la piste choisie.'],
+  ['#analyse93','Analyse les changements et les ressemblances dans la piste choisie.'],
+  ['#detail93','Choisis un découpage large, équilibré ou détaillé pour l’analyse de forme.'],
+  ['#hide93','Masque ou réaffiche les résultats de l’analyse.'],
+  ['#erase93','Efface les propositions d’analyse. Les extraits créés sont conservés.'],
+  ['#restore93','Rétablit l’analyse précédente de cette piste.'],
+  ['#sections93 button:not(#edit93 button)','Sélectionne cette partie pour afficher ses bornes et ses commandes.'],
+  ['#edit93 input[type=text]','Renomme la partie proposée.'],
+  ['#edit93 input[type=number]','Ajuste le repère indiqué à côté de ce champ.'],
   ['#transportToggle','Lance ou mets en pause le passage chargé dans le lecteur.'],
-  ['#shareMenu summary','Télécharge la fiche élève, prépare sa publication ou crée un QR code à partir d’un lien public.'],
+  ['#transportRestart','Revient au début de l’extrait chargé et le relit.'],
+  ['#transportRange','Déplace le curseur dans le passage chargé dans le lecteur.'],
+  ['#transportPlaySelection','Écoute l’extrait sélectionné à la place de celui chargé dans le lecteur.'],
+  ['#guideLaunch','Démarre la visite guidée dans l’atelier.'],
+  ['#guideClose,#tourClose','Ferme le guide et revient à l’atelier.'],
+  ['#tourLocate','Amène à la commande décrite dans le guide.'],
+  ['#tourNext,#tourPrev','Passe d’une étape du guide à l’autre.'],
+  ['.readerZoom','Ajuste le zoom de la fiche. Les boutons + et − changent de 5 points, le pourcentage revient à 100 %.'],
+  ['.reader81 main .zone,.listen81 button','Écoute l’extrait associé à cette zone de la fiche.'],
+  ['.reader81 footer input[type=range]','Avance ou recule dans l’extrait chargé.'],
+  ['.reader81 footer .toggle','Met en lecture ou en pause.'],
+  ['.reader81 footer .speed','Change la vitesse de lecture du passage.'],
+  ['.reader81 footer .restart,#repeat','Reprend le passage depuis son début.'],
+  ['.reader81 footer .practice','Affiche les réglages pour répéter un passage automatiquement.'],
+  ['.reader81 footer .reps','Choisis le nombre de lectures successives.'],
+  ['.reader81 footer .delay','Règle la durée de la pause entre deux lectures.'],
+  ['.reader81 footer .practiceStart','Démarre les répétitions avec les réglages choisis.'],
+  ['.reader81 footer .version','Choisis la version audio de cet extrait.'],
+  ['.reader81 footer input[type=checkbox]','Fait jouer le passage en boucle.'],
+  ['.annotationColors button','Choisis une couleur de surlignage.'],
+  ['.annotationTextTools select','Change l’apparence du texte dans la boîte sélectionnée.'],
+  ['.studentTextBox .moveText','Déplace la boîte de texte.'],
+  ['.studentTextBox .resizeText','Redimensionne la boîte de texte.'],
+  ['.studentTextBox textarea','Écris ou corrige le texte dans la boîte.'],
 ];
-infoButton.onclick=()=>{
-  const enabled=infoHint.hidden;
-  infoHint.hidden=!enabled;
-  infoButton.setAttribute('aria-expanded',String(enabled));
-  if (enabled) infoHint.textContent=initialHint;
-};
-for (const type of ['pointerover','focusin']) {
-  document.addEventListener(type,event=>{
-    if (infoHint.hidden) return;
-    const hint=editorHints.find(([selector])=>event.target.closest?.(selector));
-    if (hint&&infoHint.textContent!==hint[1]) infoHint.textContent=hint[1];
-  });
+const actionHints=[
+  [/^Remplacer tout le support$/, 'Remplace toutes les pages. Les zones restent associées à leurs numéros de page.'],
+  [/^Remplacer la page /, 'Remplace seulement cette page. Les zones en gardent leur position relative.'],
+  [/^Ajouter des pages$/, 'Ajoute les pages du fichier choisi à la fin de la fiche.'],
+  [/^Page \d+ ·/, 'Montre cette page dans l’atelier et ferme la gestion des pages.'],
+  [/^Ordinateur$|^Tablette$|^Téléphone$/, 'Simule la largeur d’écran de cet appareil pour vérifier la fiche élève.'],
+  [/^(Afficher|Masquer) les zones$/, 'Montre ou cache les contours des zones dans l’aperçu de vérification.'],
+  [/^Écoute suivante$/, 'Passe à la prochaine zone et lance son extrait.'],
+  [/^Modifier le découpage$/, 'Charge l’extrait dans l’éditeur multipiste pour corriger ses bornes.'],
+  [/^Renommer l’extrait$/, 'Change le nom de l’extrait choisi.'],
+  [/^Supprimer l’extrait$/, 'Supprime l’extrait choisi et ses zones après confirmation.'],
+  [/^Créer une zone d’extrait$/, 'Active le tracé d’une zone liée à un extrait.'],
+  [/^Associer l’extrait sélectionné$/, 'Associe l’extrait sélectionné à la zone ciblée.'],
+  [/^Supprimer la zone$/, 'Retire cette zone de la fiche.'],
+  [/^Utiliser la sélection audio$/, 'Prend la sélection actuelle de l’onde comme bornes de cette partie.'],
+  [/^Affiner les bornes$/, 'Cherche des changements proches du début et de la fin actuels pour proposer d’autres bornes.'],
+  [/^Chercher les reprises$/, 'Cherche dans la piste des passages qui ressemblent à la partie sélectionnée.'],
+  [/^(Entrée|Fin) à /, 'Applique cette borne proposée à la partie sélectionnée.'],
+  [/^Écouter le début$|^Écouter la proposition$|^Écouter à /, 'Vérifie la proposition en l’écoutant sur la piste d’analyse.'],
+  [/^Valider les bornes$/, 'Valide ce découpage pour le conserver lors d’une nouvelle analyse du document.'],
+  [/^Créer l’extrait/, 'Crée un extrait à partir de cette proposition et des pistes concernées.'],
+  [/^Fusionner/, 'Réunit cette section avec la suivante pour travailler sur une plage continue.'],
+  [/^Annoter$|^Terminer$/, 'Ouvre ou ferme les outils d’annotation. Les annotations sont conservées dans ce navigateur.'],
+  [/^Crayon$/, 'Dessine un trait sur la fiche avec la souris ou au doigt.'],
+  [/^Fluo$/, 'Surligne un passage de la fiche.'],
+  [/^Gomme$/, 'Clique ou touche un trait de crayon ou de fluo pour l’effacer.'],
+  [/^Annuler$/, 'Annule la dernière modification dans l’outil actif.'],
+  [/^Rétablir$/, 'Rétablit la dernière modification annulée dans l’outil actif.'],
+  [/^Main$/, 'Fais défiler la fiche ou clique sur les zones d’écoute pendant l’annotation.'],
+  [/^Texte$|^Ajouter une zone de texte$/, 'Trace ou touche la fiche pour y placer une boîte de texte.'],
+  [/^Sélectionner$/, 'Clique sur une boîte ou trace une sélection autour de plusieurs boîtes.'],
+  [/^Modifier le texte$/, 'Ouvre le texte de la boîte sélectionnée pour le corriger.'],
+  [/^Supprimer(?: \(\d+\))?$/, 'Supprime la sélection actuelle.'],
+  [/^Voir l’original$|^Afficher les annotations$/, 'Masque ou réaffiche les annotations locales de la fiche.'],
+  [/^Outils$/, 'Déplie les options d’annotation, dont Annuler, Rétablir et Voir l’original.'],
+  [/^Document$|^Liste des écoutes$/, 'Bascule entre la fiche et la liste de ses passages audio.'],
+  [/^Imprimer$/, 'Ouvre la boîte d’impression du navigateur.'],
+  [/^Réduire$|^Développer$/, 'Réduit ou déplie les commandes du lecteur.'],
+  [/^Ouvrir$/, 'Recharge ce projet de la bibliothèque dans l’atelier.'],
+  [/^Renommer$/, 'Change le nom du projet ou de l’élément choisi.'],
+  [/^Dupliquer/, 'Crée une copie de l’élément sélectionné.'],
+  [/^Copier (?:le lien|l’adresse)/, 'Copie l’adresse HTTPS pour pouvoir la coller dans l’ENT ou un autre site.'],
+  [/^Copier /, 'Copie l’élément sélectionné pour pouvoir le coller dans l’atelier.'],
+  [/^Coller /, 'Ajoute une copie de l’élément récemment copié.'],
+  [/^(?:Télécharger|Exporter) /, 'Prépare le fichier indiqué pour le télécharger.'],
+  [/^Fermer$/, 'Ferme ce panneau et revient à l’écran précédent.'],
+];
+
+function hintFor(target) {
+  const explicit=editorHints.find(([selector])=>target?.closest?.(selector));
+  if (explicit) return explicit[1];
+  const control=target?.closest?.('button,input:not([type=hidden]),select,textarea,summary,a[href],[role=button],[role=menuitem]');
+  if (!control||infoDock.contains(control)) return '';
+  const title=control.getAttribute('title')?.trim();
+  const label=(control.getAttribute('aria-label')||control.labels?.[0]?.textContent||
+    control.textContent||control.getAttribute('placeholder')||'').trim();
+  const known=actionHints.find(([pattern])=>pattern.test(label));
+  if (known) return known[1];
+  if (title&&title!==label) return title;
+  if (!label) return '';
+  if (control.type==='checkbox') return 'Active ou désactive « '+label+' ».';
+  if (control.matches('select')) return 'Choisis une valeur pour « '+label+' ».';
+  if (control.matches('input,textarea')) return 'Renseigne « '+label+' ».';
+  if (control.matches('summary')) return 'Déplie les options de « '+label+' ».';
+  if (control.matches('a')) return 'Ouvre « '+label+' ».';
+  return 'Active la commande « '+label+' ».';
 }
+function showInfo(message='') {
+  const shown=infoEnabled&&!!message;
+  if (shown&&infoHint.textContent!==message) infoHint.textContent=message;
+  infoHint.hidden=!shown;
+  infoButton.setAttribute('aria-expanded',String(shown));
+}
+function updateInfoButton() {
+  infoButton.setAttribute('aria-pressed',String(infoEnabled));
+  const label=infoEnabled?'Désactiver l’aide contextuelle':'Activer l’aide contextuelle';
+  infoButton.setAttribute('aria-label',label);
+  infoButton.title=label;
+}
+updateInfoButton();
+infoButton.onclick=()=>{
+  infoEnabled=!infoEnabled;
+  try { localStorage.setItem(infoPreference,infoEnabled?'on':'off'); } catch {}
+  updateInfoButton();
+  showInfo(infoEnabled?initialHint:'');
+};
+
+function connectInfoEvents(doc) {
+  for (const [type,property] of [['pointerover','target'],['pointerout','relatedTarget'],['focusin','target'],['focusout','relatedTarget']]) {
+    doc.addEventListener(type,event=>{
+      if (!infoEnabled||infoDock.contains(event.target)) return;
+      showInfo(hintFor(event[property]));
+    });
+  }
+}
+connectInfoEvents(document);
+new MutationObserver(changes=>{
+  const dialogChanged=changes.some(change=>change.type==='attributes'
+    ? change.target.matches('dialog')
+    : [...change.addedNodes,...change.removedNodes].some(node=>node.nodeType===1&&
+      (node.matches('dialog')||node.querySelector('dialog[open]'))));
+  if (!dialogChanged) return;
+  const parent=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;
+  if (infoDock.parentElement===parent) return;
+  parent.append(infoDock);
+  showInfo();
+}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
 function transportContext(){return transportClip || contextClip()}
 function sameTransport(c){return !!(c&&transportClip&&c.source===transportClip.source&&c.start===transportClip.start&&c.end===transportClip.end&&c.name===transportClip.name&&!!c.draft===!!transportClip.draft)}
 function position(){return transportClip?Math.min(transportClip.end-transportClip.start,transportOffset+(playing?Math.max(0,ac().currentTime-transportStart):0)):0}
@@ -3029,6 +3216,7 @@ $('preview').onclick=()=>{
    if (!d.open) return;
    const doc=frame.contentDocument;
    if (!doc) return;
+   connectInfoEvents(doc);
    const style=doc.createElement('style');
    style.textContent='body.teacherZoneCheck main .zone{outline:2px solid #6954b5;outline-offset:2px;background:#6954b533}';
    doc.head.append(style);

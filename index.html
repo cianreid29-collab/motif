@@ -328,6 +328,34 @@ function checkStudentExport() {
   if (zones.some(zone=>!clips[zone.c]||!pages[zone.p])) throw Error('Une zone est invalide. Vérifie les associations.');
 }
 
+function renderedAudioKey(clip) {
+  return JSON.stringify([clip.source,clip.start,clip.end,clip.fi||0,clip.fo||0,!!clip.normalize]);
+}
+
+function studentAudioFormat(quality) {
+  return quality==='low'?{rate:22050,channels:1}:{rate:32000,channels:2};
+}
+
+function chooseStudentExportQuality(snapshot,buffers) {
+  const excerpts=snapshot.clips.flatMap(variants);
+  const distinct=new Map(excerpts.map(clip=>[renderedAudioKey(clip),clip]));
+  const sourceIds=new Set(excerpts.map(clip=>clip.source));
+  const originalSize=[...sourceIds].reduce((total,i)=>total+snapshot.sources[i].data.length,0);
+  for (const quality of ['medium','low']) {
+    const {rate,channels}=studentAudioFormat(quality);
+    let size=0;
+    for (const clip of distinct.values()) {
+      const buffer=buffers.get(clip.source);
+      const limit=Math.min(clip.end,buffer?.duration??clip.end);
+      const frames=Math.max(1,Math.round((limit-Math.max(0,clip.start))*rate));
+      const pcmBytes=44+frames*Math.min(channels,buffer?.numberOfChannels??2)*2;
+      size+=4*Math.ceil(pcmBytes/3)+192;
+    }
+    if (size<=originalSize) return quality;
+  }
+  return 'original';
+}
+
 async function prepareStudentData(quality) {
   const snapshot=structuredClone(project());
   snapshot.annotationKey=studentAnnotationKey(snapshot);
@@ -343,8 +371,15 @@ async function prepareStudentData(quality) {
   snapshot.clips=kept;
   snapshot.zones.forEach(zone=>zone.c=indices.get(zone.c));
 
-  if (quality==='original') return snapshot;
   const buffers=new Map(bufferCache);
+  if (quality==='auto') quality=chooseStudentExportQuality(snapshot,buffers);
+  if (quality==='original') {
+    const excerpts=new Set(snapshot.clips.flatMap(variants));
+    const sourceIds=[...new Set([...excerpts].map(clip=>clip.source))];
+    const sourceIndices=new Map(sourceIds.map((id,index)=>[id,index]));
+    for (const clip of excerpts) clip.source=sourceIndices.get(clip.source);
+    return {...snapshot,sources:sourceIds.map(id=>snapshot.sources[id])};
+  }
   const getBuffer=async index=>buffers.get(index)||
     ac().decodeAudioData(await (await fetch(snapshot.sources[index].data)).arrayBuffer());
   return compactAudio(await v7Compress(snapshot,quality),quality,getBuffer);
@@ -362,8 +397,11 @@ $('export').onclick=safe(async()=>{
   if (!name) return;
   const exported=await prepareStudentExport();
   if (!exported) return;
-  if (!confirm('Poids estimé : '+((JSON.stringify(exported).length+150000)/1048576).toFixed(1)+' Mo. Continuer ?')) return;
-  download(name,studentDocumentHTML(exported),'text/html');
+  const html=new Blob([studentDocumentHTML(exported)],{type:'text/html'});
+  const size=(html.size/1e6).toFixed(1).replace('.',',');
+  const mode=exported.sources.every(source=>source.prepared)?'Extraits audio préparés.':'Audio d’origine intégré.';
+  if (!confirm('Le fichier pèse '+size+' Mo. '+mode+' Télécharger ?')) return;
+  download(name,html,'text/html');
 });
 
 function webExportTarget(value) {
@@ -2821,7 +2859,7 @@ const editorHints=[
   ['#loop,#transportLoop','Répète l’extrait en cours jusqu’à la pause ou l’arrêt.'],
   ['#v7Norm','Ajuste le volume maximal de l’extrait.'],
   ['#v7Speed','Règle la vitesse d’écoute.'],
-  ['#v7Quality','Choisis le poids de la fiche exportée. Allégée prépare les passages audio pour une lecture directe sur tablette.'],
+  ['#v7Quality','Auto prépare les extraits pour la tablette quand ils restent assez légers. Si le WAV grossit trop la fiche, MOTIF garde l’audio d’origine.'],
   ['#updateClip','Enregistre les bornes, le nom et les fondus de l’extrait sélectionné. Ses zones restent associées.'],
   ['#add','Crée un extrait par piste active avec les bornes actuelles.'],
   ['#newClip','Commence une nouvelle sélection audio.'],
@@ -3222,7 +3260,7 @@ function installMarkerTools(panel,c,i){
 function refreshRulers(){document.querySelectorAll('.markerRuler').forEach(r=>r._refresh());paintAll()}
 function addMarker(i,t){if(!sources[i])return;let target=$('sync').checked?0:i;let a=sources[target].markers??=[];a.push({time:Math.max(0,Math.min(scaleMax(),t)),name:'Repère '+(a.length+1)});refreshRulers()}
 // V0.9.4: single workspace.
-const v7=document.createElement('div');v7.id='v7Tools';v7.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0';v7.innerHTML='<span id="v7Advanced"><label>Vitesse <select id="v7Speed"><option value="1">1×</option><option value="0.75">0,75×</option><option value="0.5">0,5×</option></select></label> <button id="v7Norm">Normaliser l’extrait</button> <label>Qualité export <select id="v7Quality"><option value="original">Originale</option><option value="medium" selected>Allégée (conseillée sur tablette)</option><option value="low">Compacte</option></select></label></span>';$('multi').before(v7);
+const v7=document.createElement('div');v7.id='v7Tools';v7.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0';v7.innerHTML='<span id="v7Advanced"><label>Vitesse <select id="v7Speed"><option value="1">1×</option><option value="0.75">0,75×</option><option value="0.5">0,5×</option></select></label> <button id="v7Norm">Normaliser l’extrait</button> <label>Qualité export <select id="v7Quality"><option value="auto" selected>Auto (poids limité)</option><option value="original">Originale</option><option value="medium">Extraits stéréo préparés</option><option value="low">Compacte</option></select></label></span>';$('multi').before(v7);
 $('v7Speed').onchange=()=>{creatorAudio.preservesPitch=true;creatorAudio.webkitPreservesPitch=true;creatorAudio.playbackRate=+$('v7Speed').value};
 $('v7Norm').onclick=()=>{if(selected<0){status('Sélectionne un extrait déjà créé.');return}stop();let c=clips[selected];c.normalize=!c.normalize;status(c.normalize?'Normalisation de crête activée (−1 dBFS).':'Normalisation désactivée.');refreshClips()};
 async function v7Compress(p,quality=$('v7Quality').value){if(quality==='original')return p;let max=quality==='medium'?1600:1100,q=quality==='medium'?.85:.72;let images=[];for(let src of p.pages){let img=new Image();img.src=src;await img.decode();let ratio=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*ratio));c.height=Math.max(1,Math.round(img.height*ratio));let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);let out=c.toDataURL('image/jpeg',q);images.push(out.length<src.length?out:src)}return {...p,pages:images}}
@@ -3321,26 +3359,30 @@ $('reader75').onclick=()=>{let d=dialog75('Personnaliser le lecteur élève');fo
 $('share75').onclick=()=>{let d=dialog75('QR Code de partage'),p=document.createElement('p');p.textContent='Publie d’abord le document HTML sur un hébergement accessible aux élèves. Le QR Code ne publie pas le fichier. Si tu confirmes, le service QR reçoit l’adresse saisie. Utilise une adresse publique sans donnée personnelle ni lien privé.';let input=document.createElement('input');input.type='url';input.placeholder='https://…';input.style.width='100%';let b=document.createElement('button');b.textContent='Générer le QR Code (service externe)';b.onclick=()=>{try{let u=new URL(input.value);if(!['https:','http:'].includes(u.protocol))throw Error();if(!confirm('Envoyer cette adresse au service QR externe ?'))return;let img=new Image;img.alt='QR Code du document';img.referrerPolicy='no-referrer';img.onerror=()=>{img.replaceWith(document.createTextNode('Le service QR est indisponible. Tu peux partager directement le lien.'))};img.src='https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(u.href);d.append(img)}catch{status('Adresse web invalide.')}};d.append(p,input,b)};
 // Compact export: render only used excerpts into lower-rate PCM, preserving fades and normalization.
 async function compactAudio(project,quality,getBuffer) {
-  const rate=quality==='low'?22050:32000;
-  const sources=[];
+  const {rate,channels}=studentAudioFormat(quality);
+  const sources=[], renderedAudio=new Map();
   async function prepareClip(clip) {
-    const buffer=await getBuffer(clip.source);
-    const start=Math.max(0,clip.start);
-    const end=Math.min(clip.end,buffer.duration);
-    const frames=Math.max(1,Math.round((end-start)*rate));
-    const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-    const context=new Offline(quality==='low'?1:Math.min(2,buffer.numberOfChannels),frames,rate);
-    const node=context.createBufferSource();
-    node.buffer=buffer;
-    node.connect(context.destination);
-    node.start(0,start,end-start);
-    const rendered=await context.startRendering();
+    const key=renderedAudioKey(clip);
+    let audio=renderedAudio.get(key);
+    if (!audio) {
+      const buffer=await getBuffer(clip.source);
+      const start=Math.max(0,clip.start);
+      const end=Math.min(clip.end,buffer.duration);
+      const frames=Math.max(1,Math.round((end-start)*rate));
+      const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+      const context=new Offline(Math.min(channels,buffer.numberOfChannels),frames,rate);
+      const node=context.createBufferSource();
+      node.buffer=buffer;
+      node.connect(context.destination);
+      node.start(0,start,end-start);
+      const rendered=await context.startRendering();
+      const data=await read(wav(rendered,{...clip,start:0,end:rendered.duration}));
+      audio={source:sources.length,duration:rendered.duration};
+      sources.push({name:clip.name,data,prepared:true});
+      renderedAudio.set(key,audio);
+    }
     const {variants,kara,...settings}=clip;
-    const baked={...settings,start:0,end:rendered.duration};
-    const data=await read(wav(rendered,baked));
-    const source=sources.length;
-    sources.push({name:clip.name,data,prepared:true});
-    const result={...baked,source,fi:0,fo:0,normalize:false};
+    const result={...settings,source:audio.source,start:0,end:audio.duration,fi:0,fo:0,normalize:false};
     if (variants?.length) {
       result.variants=[];
       for (const variant of variants) result.variants.push(await prepareClip(variant));

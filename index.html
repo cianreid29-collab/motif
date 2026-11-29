@@ -114,6 +114,27 @@ body:not(.homeMode)>main>aside{padding:13px}
 #editor :is(input,select),body:not(.homeMode)>main>aside :is(input,select){border-color:var(--halo-border)}
 #editor #multi article{border-color:var(--halo-border);border-radius:12px;background:transparent}
 #editor #multi canvas{border-radius:7px}
+#editor .trackTimes{align-items:center}
+#editor .timeField{
+  display:inline-flex;align-items:center;gap:4px;margin:0;padding:3px 7px;border-radius:8px;
+  background:var(--halo-soft);border:1px solid var(--halo-border);font-size:11px;color:var(--halo-muted);
+}
+#editor .timeField input{
+  width:5.5ch;background:transparent;border:0;padding:4px 0;color:var(--halo-ink);
+  font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right;appearance:textfield;
+}
+#editor .timeField input::-webkit-inner-spin-button{appearance:none}
+#editor .timeField:focus-within{outline:2px solid var(--halo-accent)}
+#editor .timeField input:focus{outline:none}
+#editor .historyButton{display:inline-grid;place-items:center;width:36px;height:36px;padding:0}
+.historyButton svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#infoDock{position:fixed;z-index:11;right:12px;bottom:calc(var(--atelier-player-height,96px) + 20px);
+  display:grid;justify-items:end;gap:6px;max-width:calc(100vw - 24px);color:var(--halo-ink)}
+#infoDock button{border-radius:50%;width:36px;height:36px;padding:0;background:var(--halo-soft);color:var(--halo-accent-ink);border:1px solid var(--halo-border);font-weight:700}
+#infoDock button[aria-expanded=true]{background:var(--halo-accent);color:white}
+#infoDock p{background:var(--halo-glass);font-size:13px;padding:12px;margin:0;width:min(320px,100vw - 24px);
+  border:1px solid var(--halo-border);border-radius:12px;box-shadow:var(--halo-shadow)}
+body.homeMode #infoDock,body.studentMode #infoDock{display:none}
 #supportPanel>h2{font-size:15px;letter-spacing:-.015em;margin:0 1px 10px}
 #pagesNavigation{margin:0 0 9px}
 #pages{
@@ -167,9 +188,10 @@ body.dark .creatorFooter #transportToggle{color:#1c1137}
 <button id="publishDemo">Connecter GitHub pour publier</button>
 <button id="exportWeb">Préparer un ZIP pour le Web</button>
 <button id="export">Télécharger le document élève (.html)</button>
+<button id="share75">QR code d’un lien public</button>
 <button id="disconnectDemo" hidden>Déconnecter GitHub</button>
 </div>
-</details></header><main><aside><h3>1. Sources</h3><label>Document PDF ou images</label><small>Ajoute des pages ou remplace un support depuis <button id="manageSupport" type="button">Gérer les pages</button>.</small><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><div id="clips"></div><div class="tools"><button id="renameClip" disabled>Renommer l’extrait</button><button id="deleteClip" disabled>Supprimer l’extrait</button></div><h3>3. Zones</h3><label>Couleur de la zone <input id="zoneColor" type="color" value="#6954b5"></label><button id="draw">Dessiner une zone</button><p><small>Sélectionne un extrait, puis trace un rectangle sur la page. Déplace-le ou redimensionne-le par son angle.</small></p><button id="remove">Supprimer la zone</button><button id="assign">Associer l’extrait sélectionné</button><hr><label>Ouvrir un projet (.motif)</label><input id="load" type="file" accept=".motif,.json"></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label><input id="sync" type="checkbox" checked> Synchroniser le découpage</label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><small>Glisse pour sélectionner. Clique dans la sélection pour placer le curseur, puis appuie sur Lecture. J et L reculent ou avancent de 5 s. K met en pause.</small><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><label><span title="Fondu entrée (s)">◢</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"></label><label><span title="Fondu sortie (s)">◣</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"></label><label>Nom<input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><label style="margin:0"><input id="loop" type="checkbox"> Boucle</label><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip">Modifier l’extrait</button><button id="placeClip" disabled>Placer sur la fiche ↓</button></div></section><section id="supportPanel" aria-labelledby="supportHeading"><h2 id="supportHeading">Fiche élève</h2><div id="pagesNavigation"><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small></div><div id="pages"><p>Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./sharing-config.js"></script><script type="module">
+</details></header><main><aside><h3>1. Sources</h3><label>Document PDF ou images</label><small>Ajoute des pages ou remplace un support depuis <button id="manageSupport" type="button">Gérer les pages</button>.</small><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><div id="clips"></div><div class="tools"><button id="renameClip" disabled>Renommer l’extrait</button><button id="deleteClip" disabled>Supprimer l’extrait</button></div><h3>3. Zones</h3><label>Couleur de la zone <input id="zoneColor" type="color" value="#6954b5"></label><button id="draw">Dessiner une zone</button><p><small>Sélectionne un extrait, puis trace un rectangle sur la page. Déplace-le ou redimensionne-le par son angle.</small></p><button id="remove">Supprimer la zone</button><button id="assign">Associer l’extrait sélectionné</button><hr><label>Ouvrir un projet (.motif)</label><input id="load" type="file" accept=".motif,.json"></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label><input id="sync" type="checkbox" checked> Synchroniser le découpage</label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><label><span title="Fondu entrée (s)">◢</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"></label><label><span title="Fondu sortie (s)">◣</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"></label><label>Nom<input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><label style="margin:0"><input id="loop" type="checkbox"> Boucle</label><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" disabled>Enregistrer l’extrait</button><button id="placeClip" disabled>Placer sur la fiche ↓</button></div></section><section id="supportPanel" aria-labelledby="supportHeading"><h2 id="supportHeading">Fiche élève</h2><div id="pagesNavigation"><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small></div><div id="pages"><p>Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./sharing-config.js"></script><script type="module">
 const $=id=>document.getElementById(id);let pages=[],documentParts=[],pageParts=[],legacyDocumentParts=[],analysisSource=null,sources=[],clips=[],zones=[],selected=-1,zoneSelected=-1,drawing=false,preview=false,ctx,playing,bufferCache=new Map();const status=s=>$('status').textContent=s;const read=f=>new Promise((r,j)=>{let x=new FileReader;x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)});const ac=()=>ctx??=new AudioContext();async function decode(i){if(!bufferCache.has(i))bufferCache.set(i,await ac().decodeAudioData(await (await fetch(sources[i].data)).arrayBuffer()));return bufferCache.get(i)}let scrubbing=false,scrubWasPlaying=false;let creatorPaused=false, transportClip=null, transportOffset=0, transportStart=0, transportEpoch=0;
 function stop(){transportEpoch++;creatorPaused=false;transportClip=null;transportOffset=0;if(playing){let old=playing;playing=null;try{old.stop()}catch{}}if(ctx?.state==='suspended')ctx.resume()}
 async function play(c,offset=0){stop();let epoch=transportEpoch;let d=c.end-c.start;if(d<=0)return;offset=Math.max(0,Math.min(d,offset));if(offset>=d)offset=0;transportClip={...c};transportOffset=offset;await ac().resume();let b=await decode(c.source);if(epoch!==transportEpoch)return;let s=ac().createBufferSource(),g=ac().createGain(),t=ac().currentTime;s.buffer=b;s.connect(g);g.connect(ac().destination);let a=Math.min(c.fi||0,d/2),z=Math.min(c.fo||0,d/2);let gain=x=>Math.max(0,Math.min(1,a?x/a:1,z?(d-x)/z:1));g.gain.setValueAtTime(gain(offset),t);for(let x of [a,d-z,d])if(x>offset)g.gain.linearRampToValueAtTime(gain(x),t+x-offset);transportClip={...c};transportOffset=offset;transportStart=t;playing=s;s.start(t,c.start+offset,d-offset);s.onended=()=>{if(playing===s){playing=null;transportOffset=d;if($('loop').checked&&!preview)play(c)}}}
@@ -1203,6 +1225,7 @@ function studentAnnotations(project,nav,main) {
   primary.className='annotationPrimary';
   bar.append(primary);
   let mode='pen', highlighter='Jaune', active=false, visible=true, current=null;
+  const history=strokes.map((stroke,index)=>({stroke,index,adding:true}));
   const undone=[];
   function button(label,action) {
     const btn=document.createElement('button');
@@ -1227,7 +1250,9 @@ function studentAnnotations(project,nav,main) {
   });
   const hand=tool('Main','M5 13V8a1 1 0 0 1 2 0v5 M7 10V5a1 1 0 0 1 2 0v6 M9 9V4a1 1 0 0 1 2 0v7 M11 10V6a1 1 0 0 1 2 0v7l2-2c2-1 3 1 2 2l-3 5a4 4 0 0 1-4 2H8a4 4 0 0 1-3-2l-3-5c-1-1 1-3 2-2l1 2',()=>choose('hand'));
   hand.title='Faire défiler et écouter';
-  primary.append(pen,marker,text,hand);
+  const eraser=tool('Gomme','M4 14l9-9a2 2 0 0 1 3 0l4 4a2 2 0 0 1 0 3l-7 7H9l-5-5z M9 9l9 9 M12 19h9',()=>choose('erase'));
+  eraser.title='Clique ou touche un trait pour l’effacer';
+  primary.append(pen,marker,text,hand,eraser);
   const colors=document.createElement('div');
   colors.className='annotationColors';
   colors.setAttribute('role','group');
@@ -1241,11 +1266,11 @@ function studentAnnotations(project,nav,main) {
     swatch.setAttribute('aria-label','Fluo '+name.toLowerCase());
     colors.append(swatch);
   }
-  const undo=tool('Annuler','M9 8H4l5-5 M4 8h10a6 6 0 1 1 0 12h-5',()=>moveStroke(strokes,undone));
-  undo.title='Annuler le dernier trait';
+  const undo=tool('Annuler','M9 8H4l5-5 M4 8h10a6 6 0 1 1 0 12h-5',()=>moveStroke(false));
+  undo.title='Annuler la dernière modification d’un trait';
   undo.setAttribute('aria-keyshortcuts','Control+Z Meta+Z');
-  const redo=tool('Rétablir','M15 8h5l-5-5 M20 8H10a6 6 0 1 0 0 12h5',()=>moveStroke(undone,strokes));
-  redo.title='Rétablir le dernier trait annulé';
+  const redo=tool('Rétablir','M15 8h5l-5-5 M20 8H10a6 6 0 1 0 0 12h5',()=>moveStroke(true));
+  redo.title='Rétablir la dernière modification d’un trait';
   redo.setAttribute('aria-keyshortcuts','Control+Y Control+Shift+Z Meta+Shift+Z');
   const original=button('Voir l’original',()=>{
     visible=!visible;
@@ -1322,6 +1347,10 @@ function studentAnnotations(project,nav,main) {
     canvas.onpointerdown=event=>{
       if (!active||!visible||current||event.button!==0) return;
       event.preventDefault();
+      if (mode==='erase') {
+        eraseStroke(index,point(event),canvas.getBoundingClientRect());
+        return;
+      }
       canvas.setPointerCapture(event.pointerId);
       current={page:index,tip:mode,id:event.pointerId,points:[point(event)]};
       paint();
@@ -1335,7 +1364,9 @@ function studentAnnotations(project,nav,main) {
       if (current?.page!==index||current.id!==event.pointerId) return;
       const {page,tip,points}=current;
       if (points.length>1) points.push(point(event));
-      strokes.push({page,tip,points});
+      const stroke={page,tip,points};
+      history.push({stroke,index:strokes.length,adding:true});
+      strokes.push(stroke);
       undone.length=0;
       current=null;
       save();
@@ -1356,10 +1387,36 @@ function studentAnnotations(project,nav,main) {
       storageAvailable=true;
     } catch { storageAvailable=false; }
   }
-  function moveStroke(from,to) {
-    if (!visible || !from.length) return;
+  function eraseStroke(page,[x,y],rect) {
+    const {width,height}=rect;
+    for (let index=strokes.length-1;index>=0;index--) {
+      const stroke=strokes[index];
+      if (stroke.page!==page) continue;
+      const radius=stroke.tip==='pen'?10:Math.max(10,width*.015);
+      const hit=stroke.points.some(([ax,ay],i)=>{
+        const [bx,by]=stroke.points[i+1]||[ax,ay];
+        const dx=(bx-ax)*width, dy=(by-ay)*height;
+        const px=(x-ax)*width, py=(y-ay)*height;
+        const fraction=Math.max(0,Math.min(1,(px*dx+py*dy)/(dx*dx+dy*dy||1)));
+        return Math.hypot(px-fraction*dx,py-fraction*dy)<=radius;
+      });
+      if (!hit) continue;
+      history.push({stroke,index,adding:false});
+      strokes.splice(index,1);
+      undone.length=0;
+      save();
+      refresh();
+      return;
+    }
+  }
+  function moveStroke(forward) {
+    const from=forward?undone:history, to=forward?history:undone;
+    if (!visible||!from.length) return;
     current=null;
-    to.push(from.pop());
+    const action=from.pop();
+    if (action.adding===forward) strokes.splice(action.index,0,action.stroke);
+    else strokes.splice(action.index,1);
+    to.push(action);
     save();
     refresh();
   }
@@ -1378,16 +1435,17 @@ function studentAnnotations(project,nav,main) {
     toggle.textContent=active?'Terminer':'Annoter';
     toggle.setAttribute('aria-label',active?'Terminer les annotations':'Annoter');
     original.textContent=visible?'Voir l’original':'Afficher les annotations';
-    undo.disabled=!strokes.length||!visible;
+    undo.disabled=!history.length||!visible;
     redo.disabled=!undone.length||!visible;
     pen.setAttribute('aria-pressed',String(mode==='pen'));
     marker.setAttribute('aria-pressed',String(Object.hasOwn(palette,mode)));
     text.setAttribute('aria-pressed',String(mode==='text'));
     hand.setAttribute('aria-pressed',String(mode==='hand'));
+    eraser.setAttribute('aria-pressed',String(mode==='erase'));
     colors.hidden=!Object.hasOwn(palette,mode);
     for (const [tip,btn] of Object.entries(swatches)) btn.setAttribute('aria-pressed',String(mode===tip));
     for (const {canvas,paint} of layers) {
-      canvas.classList.toggle('drawing',active&&(mode==='pen'||Object.hasOwn(palette,mode))&&visible&&!main.hidden);
+      canvas.classList.toggle('drawing',active&&(mode==='pen'||mode==='erase'||Object.hasOwn(palette,mode))&&visible&&!main.hidden);
       paint();
     }
     textBoxes.refresh(active&&mode==='text'&&!main.hidden,visible);
@@ -1406,7 +1464,7 @@ function studentAnnotations(project,nav,main) {
     if (key==='b' && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       event.preventDefault();
       if (event.repeat) return;
-      if (!active || mode==='text'||mode==='hand') choose('pen');
+      if (!active || mode==='text'||mode==='hand'||mode==='erase') choose('pen');
       else if (mode==='pen') choose(highlighter);
       else closeTools();
       return;
@@ -1414,10 +1472,9 @@ function studentAnnotations(project,nav,main) {
     if (!visible || !(event.ctrlKey||event.metaKey)) return;
     const forward=(key==='z'&&event.shiftKey)||(key==='y'&&event.ctrlKey);
     const backward=key==='z'&&!event.shiftKey;
-    if ((forward&&undone.length)||(backward&&strokes.length)) {
+    if ((forward&&undone.length)||(backward&&history.length)) {
       event.preventDefault();
-      if (forward) moveStroke(undone,strokes);
-      else moveStroke(strokes,undone);
+      moveStroke(forward);
     }
   });
   window.addEventListener('resize',refresh);
@@ -1719,13 +1776,13 @@ for (let x = 0; x < w; x++) {
   g.moveTo(x, h / 2 + peaks[x * 2] * h * .47);
   g.lineTo(x, h / 2 + peaks[x * 2 + 1] * h * .47);
 }g.stroke();g.fillStyle=col;for(let t of [a,b])g.fillRect((t-start)/span*w-2,0,4,h);for(let m of (advancedMode?allMarkers(i):[])){let x=(m.time-start)/span*w;g.fillStyle='#b67b20';g.fillRect(x,0,3,h);g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x,12);g.fill()}paintWaveHandles(c,start,span,a,b,col);let panel=c.parentElement;panel.querySelector('strong').style.color=col;panel.querySelector('.a').value=a.toFixed(2);panel.querySelector('.b').value=b.toFixed(2);panel.querySelector('small').textContent=start.toFixed(2)+' — '+(start+span).toFixed(2)+' s'}}
-async function buildMulti(){let rev=++multiEpoch;for(let i of activeIds){let b=await decode(i);if(rev!==multiEpoch)return;decoded.set(i,b);if(!bounds.has(i))bounds.set(i,[0,0])}if(rev!==multiEpoch)return;let root=$('multi');root.replaceChildren();for(let i of activeIds){let panel=document.createElement('article');panel.innerHTML='<strong></strong><canvas width="1200" height="120"></canvas><small></small><div class="tools"><label>Début (s) <input class="a" type="number" step="0.01" min="0"></label><label>Fin (s) <input class="b" type="number" step="0.01" min="0"></label><button>Écouter</button></div>';panel.querySelector('strong').textContent=sources[i].label||sources[i].name;let c=panel.querySelector('canvas');c.dataset.wave=i;c.tabIndex=0;c.setAttribute('aria-label','Onde audio de '+(sources[i].label||sources[i].name));let a=panel.querySelector('.a'),b=panel.querySelector('.b');a.onchange=b.onchange=()=>{
+async function buildMulti(){let rev=++multiEpoch;for(let i of activeIds){let b=await decode(i);if(rev!==multiEpoch)return;decoded.set(i,b);if(!bounds.has(i))bounds.set(i,[0,0])}if(rev!==multiEpoch)return;let root=$('multi');root.replaceChildren();for(let i of activeIds){let panel=document.createElement('article');panel.innerHTML='<strong></strong><canvas width="1200" height="120"></canvas><small></small><div class="tools trackTimes"><label class="timeField"><span>Début</span><input class="a" type="number" aria-label="Début (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><label class="timeField"><span>Fin</span><input class="b" type="number" aria-label="Fin (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><button>Écouter</button></div>';panel.querySelector('strong').textContent=sources[i].label||sources[i].name;let c=panel.querySelector('canvas');c.dataset.wave=i;c.tabIndex=0;c.setAttribute('aria-label','Onde audio de '+(sources[i].label||sources[i].name));let a=panel.querySelector('.a'),b=panel.querySelector('.b');a.onchange=b.onchange=()=>{
   if (!editingClipOn(i)) clearSelection();
   draftTrack=i;
   const before=snap75();
   setBounds(i,+a.value,+b.value);
   capture75(before);
-  if (editingClipOn(i)) status('Bornes ajustées. Clique sur « Modifier l’extrait » pour enregistrer.');
+  if (editingClipOn(i)) status('Bornes ajustées. Clique sur « Enregistrer l’extrait » pour enregistrer.');
 };panel.querySelector('button').onclick=safe(async()=>{
   if (!editingClipOn(i) && (selected >= 0 || draftTrack !== i)) {
     clearSelection();
@@ -1743,7 +1800,7 @@ c.onkeydown=event=>{
   const before=snap75();
   setBounds(i,0,trackLimit());
   capture75(before);
-  status(editingClipOn(i)?'Onde sélectionnée en entier. Clique sur « Modifier l’extrait » pour enregistrer.'
+  status(editingClipOn(i)?'Onde sélectionnée en entier. Clique sur « Enregistrer l’extrait » pour enregistrer.'
     :'Toute la plage audio est sélectionnée.');
 };
 
@@ -1818,7 +1875,7 @@ c.onpointerup=event=>{
   lastSelectionClick=null;
   if (moved && bounds.get(i)[1]>bounds.get(i)[0]) {
     status(editingClipOn(i)
-      ? 'Bornes ajustées. Clique sur « Modifier l’extrait » pour enregistrer.'
+      ? 'Bornes ajustées. Clique sur « Enregistrer l’extrait » pour enregistrer.'
       : 'Passage sélectionné. Clique dans l’onde pour placer le curseur ou sur « Créer l’extrait ».');
   }
 };
@@ -1835,9 +1892,9 @@ $('addAudio').onclick=()=>{$('audio').value='';$('audio').click()};async functio
 $('sync').onchange=()=>{
   const checked=$('sync').checked;
   const before={...snap75(),sync:!checked};
-  const first=activeIds[0];
-  if (checked&&selected<0&&bounds.has(first)&&activeIds.every(i=>decoded.has(i))) {
-    setBounds(first,...bounds.get(first));
+  const reference=activeIds.includes(draftTrack)?draftTrack:activeIds[0];
+  if (checked&&bounds.has(reference)&&activeIds.every(i=>decoded.has(i))) {
+    setBounds(reference,...bounds.get(reference));
   }
   capture75(before);
 };$('listen').onclick=safe(async()=>{if(activeIds.length)await play(await valid(trackClip(activeIds[0])))});
@@ -1958,7 +2015,7 @@ refreshClips=function(){multiRefreshClips();[...$('clips').children].forEach((bu
 function groupName(c){return c.groupName||c.name}
 nextName=function(){let n=1;while(clips.some(c=>groupName(c)==='Extrait '+n))n++;return 'Extrait '+n};
 function editingClipOn(index) { return clips[selected]?.source===index; }
-function usesSyncedBounds(index) { return $('sync').checked&&!editingClipOn(index); }
+function usesSyncedBounds(index) { return $('sync').checked&&activeIds.includes(index); }
 
 function selectIndependent(index) {
   const clip=clips[index];
@@ -1983,7 +2040,7 @@ function selectIndependent(index) {
   for (const zone of $('pages').querySelectorAll('[data-zone]')) {
     zone.classList.toggle('selected',Number(zone.dataset.zone)===zoneSelected);
   }
-  status('Extrait sélectionné : '+clip.name+' · ajuste ses bornes, puis clique sur « Modifier l’extrait ».');
+  status('Extrait sélectionné : '+clip.name+' · ajuste ses bornes, puis clique sur « Enregistrer l’extrait ».');
 }
 
 function revealClipOnTimeline(clip) {
@@ -2012,7 +2069,7 @@ refreshClips=function(){
   for (const zone of $('pages').querySelectorAll('[data-zone]')) {
     zone.classList.toggle('linkedClip',zones[zone.dataset.zone]?.c===selected);
   }
-  $('renameClip').disabled=$('deleteClip').disabled=$('placeClip').disabled=!clips[selected];
+  $('renameClip').disabled=$('deleteClip').disabled=$('placeClip').disabled=$('updateClip').disabled=!clips[selected];
   clips.forEach((clip,index)=>{
     const key=clip.groupId||'legacy-'+index;
     if (!groups.has(key)) groups.set(key,[]);
@@ -2067,9 +2124,10 @@ function addIndependentClips(tracks, name) {
   }
   stop();
   selected = first;
+  draftTrack=clips[first].source;
   drawing = true;
   zoneSelected = -1;
-  $('name').value = nextName();
+  $('name').value = clips[first].name;
   refreshClips();
   status(tracks.length + ' extrait(s) indépendant(s) créés — sélectionne une piste pour tracer sa zone');
 }
@@ -2320,6 +2378,11 @@ document.addEventListener('contextmenu',event=>{
     const clip=clips[Number(excerpt.dataset.clip)];
     if (!clip) return;
     showEditorMenu(event,[
+      ['Modifier le découpage',()=>{
+        selectIndependent(Number(excerpt.dataset.clip));
+        $('editor').scrollIntoView({block:'nearest'});
+        $('multi').querySelector('[data-wave="'+clip.source+'"]')?.focus({preventScroll:true});
+      }],
       ['Renommer l’extrait',()=>renameExcerpt(Number(excerpt.dataset.clip))],
       ['Copier l’extrait',()=>copyEditorItem('clip',clip)],
       ['Coller l’extrait',()=>pasteEditorItem('clip'),editorClipboard?.type==='clip'],
@@ -2443,6 +2506,44 @@ function contextClip(){let i=activeIds.includes(draftTrack)?draftTrack:activeIds
 document.addEventListener('pointerdown',e=>{if(preview||e.button!==0)return;let t=e.target;if(t.closest('button,input,select,textarea,label,summary,.zone,canvas,.page,#clips > div,.creatorFooter'))return;if(t.closest('#pages,#clips,#editor,main,aside'))clearSelection()});
 
 const creatorFooter=document.createElement('footer');creatorFooter.className='studentFooter creatorFooter';creatorFooter.innerHTML='<div style="flex:1;min-width:180px"><strong id="transportTitle">Découpage en cours</strong><div style="display:flex;align-items:center;gap:8px"><small id="transportElapsed">0:00</small><input id="transportRange" aria-label="Position dans l’extrait" type="range" min="0" max="1" step="0.01" value="0" style="flex:1;min-width:60px"><small id="transportTotal">0:00</small></div></div><button id="transportToggle">Lecture</button><button id="transportRestart">Recommencer</button><label><input id="transportLoop" type="checkbox"> Boucle</label><div id="transportSelection" hidden><button id="transportPlaySelection">Écouter la sélection</button></div>';document.body.append(creatorFooter);
+const infoDock=document.createElement('div');
+infoDock.id='infoDock';
+infoDock.innerHTML='<p id="infoHint" aria-live="polite" hidden></p>'+
+  '<button type="button" aria-expanded="false" aria-controls="infoHint" aria-label="Aide contextuelle" title="Aide contextuelle">i</button>';
+document.body.append(infoDock);
+const infoButton=infoDock.querySelector('button'),infoHint=$('infoHint');
+const initialHint='Survole une commande ou place le focus dessus pour afficher son aide.';
+const editorHints=[
+  ['label:has(#sync)','Synchronise les bornes de sélection sur les pistes actives. Enregistrer l’extrait applique les bornes à l’extrait sélectionné.'],
+  ['#multi canvas','Glisse pour sélectionner ou déplacer un passage. Clique une fois pour placer le curseur. Double-clique pour revenir au début. J et L déplacent le curseur de 5 s, K met en pause.'],
+  ['.timeField','Saisis la borne en secondes. Valide avec Entrée ou quitte le champ pour déplacer la sélection.'],
+  ['#updateClip','Enregistre les bornes, le nom et les fondus de l’extrait sélectionné. Ses zones restent associées.'],
+  ['#add','Crée un extrait par piste active avec les bornes actuelles.'],
+  ['#newClip','Commence une nouvelle sélection audio.'],
+  ['#placeClip','Va sur la fiche pour tracer une zone liée à l’extrait sélectionné.'],
+  ['#returnToWave','Retourne à l’onde de l’extrait sélectionné.'],
+  ['#undo75','Annule la dernière modification de l’atelier. Raccourci : ⌘Z ou Ctrl+Z.'],
+  ['#redo75','Rétablit une modification annulée. Raccourci : ⌘⇧Z ou Ctrl+Y.'],
+  ['#analysisSource93','Choisis la piste de référence, par exemple la version chantée.'],
+  ['#manageSupport','Ajoute des pages ou remplace le support en conservant les zones.'],
+  ['#clips [data-clip]','Sélectionne cet extrait et charge ses bornes dans l’onde pour pouvoir les corriger.'],
+  ['#clips [data-clip-group]','Clique sur le titre pour renommer ce groupe d’extraits.'],
+  ['#transportToggle','Lance ou mets en pause le passage chargé dans le lecteur.'],
+  ['#shareMenu summary','Télécharge la fiche élève, prépare sa publication ou crée un QR code à partir d’un lien public.'],
+];
+infoButton.onclick=()=>{
+  const enabled=infoHint.hidden;
+  infoHint.hidden=!enabled;
+  infoButton.setAttribute('aria-expanded',String(enabled));
+  if (enabled) infoHint.textContent=initialHint;
+};
+for (const type of ['pointerover','focusin']) {
+  document.addEventListener(type,event=>{
+    if (infoHint.hidden) return;
+    const hint=editorHints.find(([selector])=>event.target.closest?.(selector));
+    if (hint&&infoHint.textContent!==hint[1]) infoHint.textContent=hint[1];
+  });
+}
 function transportContext(){return transportClip || contextClip()}
 function sameTransport(c){return !!(c&&transportClip&&c.source===transportClip.source&&c.start===transportClip.start&&c.end===transportClip.end&&c.name===transportClip.name&&!!c.draft===!!transportClip.draft)}
 function position(){return transportClip?Math.min(transportClip.end-transportClip.start,transportOffset+(playing?Math.max(0,ac().currentTime-transportStart):0)):0}
@@ -2705,7 +2806,7 @@ let advancedMode=false, zoomFactor=1, panFraction=0;
 try{advancedMode=localStorage.getItem('motif-mode')==='advanced'}catch{}
 function viewSpan(){return scaleMax()/zoomFactor}function viewStart(){return (scaleMax()-viewSpan())*panFraction}
 const readerOptions={loop:true,speed:true,practice:false};
-const bar75=document.createElement('div');bar75.className='tools';bar75.innerHTML=`<label>Atelier <select id="mode75"><option value="essential">Essentiel</option><option value="advanced">Avancé</option></select></label><button id="undo75">Annuler</button><button id="redo75">Rétablir</button><label><input id="snapZones" type="checkbox" checked> Alignement</label><button id="pages75">Pages</button><button id="reader75">Lecteur élève</button><button id="share75">QR Code</button><span class="advancedOnly"><label>Zoom <select id="zoom75"><option>1</option><option>2</option><option>4</option><option>8</option></select>×</label> <label>Navigation <input id="pan75" type="range" min="0" max="100" value="0"></label> <button id="zoomClip75">Zoom sur l’extrait</button> <button id="marker75">+ Marqueur</button></span>`;v7.before(bar75);
+const bar75=document.createElement('div');bar75.className='tools';bar75.innerHTML=`<label>Atelier <select id="mode75"><option value="essential">Essentiel</option><option value="advanced">Avancé</option></select></label><button class="historyButton" id="undo75" aria-label="Annuler" title="Annuler (⌘Z ou Ctrl+Z)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 8H4l5-5 M4 8h10a6 6 0 1 1 0 12h-5"/></svg></button><button class="historyButton" id="redo75" aria-label="Rétablir" title="Rétablir (⌘⇧Z ou Ctrl+Y)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 8h5l-5-5 M20 8H10a6 6 0 1 0 0 12h5"/></svg></button><label><input id="snapZones" type="checkbox" checked> Alignement</label><button id="pages75">Pages</button><button id="reader75">Lecteur élève</button><span class="advancedOnly"><label>Zoom <select id="zoom75"><option>1</option><option>2</option><option>4</option><option>8</option></select>×</label> <label>Navigation <input id="pan75" type="range" min="0" max="100" value="0"></label> <button id="zoomClip75">Zoom sur l’extrait</button> <button id="marker75">+ Marqueur</button></span>`;v7.before(bar75);
 const css75=document.createElement('style');css75.textContent=`body:not(.advanced75) .advancedOnly,body:not(.advanced75) #v7Advanced{display:none!important}.markerRuler{position:relative;height:30px;background:rgba(125,100,170,.13);overflow:hidden;border-radius:5px;cursor:crosshair}.markerRuler button{position:absolute;top:2px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;font-size:11px;border-left:3px solid #d9a442;touch-action:none;cursor:grab}.tools{flex-wrap:wrap}.pages75grid{display:flex;flex-wrap:wrap;gap:12px}.pages75grid button{width:110px}.pages75grid img{width:100%;height:100px;object-fit:contain}`;document.head.append(css75);
 function apply75(){document.body.classList.toggle('advanced75',advancedMode);document.body.classList.toggle('dark',advancedMode);$('mode75').value=advancedMode?'advanced':'essential';if(!advancedMode){zoomFactor=1;panFraction=0;$('zoom75').value='1';$('pan75').value=0}refreshRulers()}
 $('mode75').onchange=()=>{advancedMode=$('mode75').value==='advanced';try{localStorage.setItem('motif-mode',advancedMode?'advanced':'essential')}catch{}apply75()};

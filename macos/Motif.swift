@@ -38,7 +38,9 @@ final class MotifApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigatio
             return
         }
         workshop = index
-        let view = WKWebView(frame: .zero)
+        let configuration = WKWebViewConfiguration()
+        configuration.preferences.isElementFullscreenEnabled = true
+        let view = WKWebView(frame: .zero, configuration: configuration)
         view.uiDelegate = self
         view.navigationDelegate = self
         window = NSWindow(

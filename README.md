@@ -1,5 +1,17 @@
-# motif
-MOTIF — Des documents qui donnent à entendre. Atelier de création pédagogique musicale.
+# MOTIF
+
+MOTIF est un atelier pour les enseignants d’éducation musicale et de chant choral. Il transforme une partition, une fiche ou une image en document interactif. Les élèves cliquent sur des zones pour écouter les extraits associés dans leur navigateur.
+
+[Ouvrir l’atelier en ligne](https://cianreid29-collab.github.io/motif/) · [Dépôt sur la Forge](https://forge.apps.education.fr/reidcian/motif)
+
+## Créer une première fiche
+
+1. Importer un PDF ou une image, puis ajouter les pistes audio.
+2. Placer une zone sur la page, lui associer un extrait et vérifier l’écoute.
+3. Enregistrer un projet `.motif` pour poursuivre le travail plus tard.
+4. Exporter le HTML pour les élèves ou utiliser une option de publication si elle est configurée. Le HTML exporté s’ouvre dans un navigateur et permet d’écouter hors ligne.
+
+Pour essayer l’atelier localement, télécharger l’ensemble du dépôt, garder ses fichiers ensemble, puis ouvrir `index.html`. Pour le servir sur localhost, lancer `python3 -m http.server 3000 --bind 127.0.0.1` à la racine du dépôt et ouvrir `http://localhost:3000`. La section suivante indique les fonctionnalités qui nécessitent Internet.
 
 ## Documents, audio et connexion Internet
 
@@ -38,3 +50,9 @@ Lancer `node publication/server.mjs`. Le service écoute sur `127.0.0.1:8880` pa
 ## Licences
 
 Le code original du projet est sous [licence MIT](LICENSE). Les dépendances gardent leurs propres licences. Les droits sur les contenus pédagogiques et les médias sont précisés dans [LICENCES-CONTENUS.md](LICENCES-CONTENUS.md).
+
+## Synchronisation GitHub → Forge
+
+La branche `main` de GitHub est la source de la synchronisation. L’Action **Synchroniser vers la Forge** envoie cette branche vers la Forge à chaque push sur `main`. Elle utilise le secret de dépôt `FORGE_TOKEN`, qui contient un jeton Forge valide avec la portée `write_repository`.
+
+Pour un premier envoi ou après le renouvellement du jeton, ouvrir **Actions → Synchroniser vers la Forge → Run workflow**, sélectionner `main` et lancer l’exécution. Le push s’arrête si les branches ont divergé. Comparer les commits et intégrer les modifications de la Forge avant de relancer.

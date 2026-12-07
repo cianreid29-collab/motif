@@ -21,8 +21,8 @@ En atelier, l’analyse de forme musicale repose sur un traitement local du sign
 
 ## Documents, audio et connexion Internet
 
-- **Import PDF.** Au premier import, le navigateur charge PDF.js depuis `cdn.jsdelivr.net`. PDF.js lit et convertit le fichier sur ton appareil. Le PDF et les pistes audio restent sur ton appareil. Si le réseau de l’établissement bloque ce chargement, tu peux importer les pages sous forme d’images PNG ou JPEG.
-- **QR code facultatif.** Après confirmation, `api.qrserver.com` reçoit l’adresse que tu as saisie et renvoie une image de QR code. Utilise une adresse publique sans données personnelles ni lien privé. MOTIF laisse l’hébergement du document à ta charge. Tu peux aussi transmettre directement son adresse aux élèves.
+- **Import PDF.** Sur un site ou sur localhost, le navigateur charge PDF.js depuis le dossier `vendor/pdfjs/`. Lors d’une ouverture directe en `file://`, le chargement depuis jsDelivr reste disponible pour la compatibilité avec les restrictions locales sur les modules JavaScript. PDF.js lit et convertit le fichier sur ton appareil. Le PDF et les pistes audio restent sur ton appareil. Pour une utilisation locale sans ce chargement distant, ouvrir l’atelier via localhost ou importer les pages sous forme d’images PNG ou JPEG.
+- **QR code facultatif.** Le code est généré dans le navigateur à partir de l’adresse saisie. L’adresse et le document restent sur l’appareil pendant cette opération.
 - **Fichiers et sauvegardes.** La bibliothèque locale est liée au navigateur et à l’appareil. Télécharge un fichier `.motif` pour conserver une copie modifiable. L’export HTML contient le document et le son nécessaires à l’écoute hors ligne.
 
 ## Vérifier l’analyse de forme
@@ -62,3 +62,15 @@ Le code original du projet est sous [licence MIT](LICENSE). Les dépendances gar
 La branche `main` de GitHub est la source de la synchronisation. L’Action **Synchroniser vers la Forge** envoie cette branche vers la Forge à chaque push sur `main`. Elle utilise le secret de dépôt `FORGE_TOKEN`, qui contient un jeton Forge valide avec la portée `write_repository`.
 
 Pour un premier envoi ou après le renouvellement du jeton, ouvrir **Actions → Synchroniser vers la Forge → Run workflow**, sélectionner `main` et lancer l’exécution. Le push s’arrête si les branches ont divergé. Comparer les commits et intégrer les modifications de la Forge avant de relancer.
+
+
+## Publication sur la Forge
+
+La configuration [GitLab Pages](.gitlab-ci.yml) publie l’interface statique à partir de `main`. Dans le projet Forge, ouvrir **Déployer → Pages → Domaines et paramètres**, puis décocher **Utiliser un domaine unique** pour obtenir l’adresse de la forme `https://reidcian.forge.apps.education.fr/motif/`. Les modifications de code et de contenu passent par GitHub et sont recopiées sur la Forge par l’Action de synchronisation.
+
+
+## Contribuer et crédits
+
+Signaler les problèmes ou proposer des améliorations via les tickets de la Forge. Pour proposer du code, partir de la branche de développement, décrire les changements, puis lancer `node --test` avant d’ouvrir une proposition de fusion.
+
+Conception et direction du projet par **Cian Reid**. PDF.js (Mozilla et contributeurs, Apache 2.0) et QR Code Generator (Kazuhiko Arase, MIT) sont fournis dans [vendor/](vendor/). Les fonctions de publication en ligne restent optionnelles et dépendent de l’hébergement configuré.

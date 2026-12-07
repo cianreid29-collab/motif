@@ -87,6 +87,16 @@ func run() error {
 	}); err != nil {
 		return err
 	}
+	windowMode := fullscreenWindow{handle: uintptr(window.Window())}
+	workshopOpened := false
+	if err := window.Bind("motifWindowMode", func(key string, active bool) error {
+		if !workshopOpened || key != nonce {
+			return fmt.Errorf("Le plein écran est réservé à l’Atelier.")
+		}
+		return windowMode.set(active)
+	}); err != nil {
+		return err
+	}
 	readyToOpen := false
 	var nextTry time.Time
 	if err := window.Bind("motifOpenWorkshop", func(key, action, password, confirm, recovery string) (string, error) {
@@ -121,6 +131,11 @@ func run() error {
 		if err != nil {
 			return "", err
 		}
+		target := fileURL(path)
+		window.Init(fmt.Sprintf(`if (self === top && location.href === %q) {
+			window.motifSetWorkshopFullscreen = active => window.motifWindowMode(%q, active);
+		}`, target, nonce))
+		workshopOpened = true
 		navigate(path, "MOTIF Atelier")
 		return "", nil
 	}); err != nil {

@@ -2,7 +2,13 @@
 
 Le prototype ouvre l’atelier existant dans une fenêtre macOS. Il utilise AppKit et le WebKit fourni par le système. Les formats du projet `.motif` et de la fiche élève HTML sont ceux de l’atelier web.
 
-## Télécharger le ZIP
+## Installer depuis le ZIP GitHub
+
+Sur la branche [prototype/macos](https://github.com/cianreid29-collab/motif/tree/prototype/macos), clique sur **Code → Download ZIP**. Décompresse le ZIP, ouvre **APPLICATION**, puis glisse **MOTIF.app** dans **Applications** sur ton Mac.
+
+L’application fournie dans ce dossier a été compilée à partir du commit `2dac2ad`. Elle fonctionne sur les Mac Apple Silicon et Intel sous macOS 14.4 ou ultérieur.
+
+## Télécharger uniquement le ZIP de l’application
 
 Quand la compilation GitHub Actions est terminée, télécharge `MOTIF-macOS.zip` dans les artefacts du workflow **ZIP MOTIF pour Mac**. Décompresse-le puis glisse `MOTIF.app` dans **Applications**. Cette archive est prévue pour les Mac Apple Silicon et Intel sous macOS 14.4 ou ultérieur.
 

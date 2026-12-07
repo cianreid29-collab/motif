@@ -1,0 +1,17 @@
+#plate { animation: plate 1.94s both; }
+#back-layer { animation: back 1.94s both; transform-origin: 50% 50%; }
+#mid-layer { animation: mid 1.94s both; transform-origin: 50% 50%; }
+#front-layer { animation: front 1.94s both; transform-box: fill-box; transform-origin: center; }
+#bars rect { transform-box: fill-box; transform-origin: center; animation: pulse 1.94s both; }
+#bars rect:nth-child(even) { animation-name: pulse-alt; }
+#selection { animation: select-excerpt 1.94s both; }
+#wordmark { animation: wordmark 1.94s both; }
+@keyframes plate { 0%, 21% { opacity: 0 } 63%, 100% { opacity: 1 } }
+@keyframes back { 0%, 27% { opacity: 0; transform: translate(-45px, 65px) rotate(8deg) scale(.8) } 60%, 100% { opacity: 1; transform: none } }
+@keyframes mid { 0%, 34% { opacity: 0; transform: translate(37px, 53px) rotate(-8deg) scale(.86) } 67%, 100% { opacity: 1; transform: none } }
+@keyframes front { 0%, 42% { opacity: 0; transform: translateY(36px) scale(.87) } 72%, 100% { opacity: 1; transform: none } }
+@keyframes pulse { 0%, 5% { opacity: 0; transform: scaleY(.18); fill: #b94cfb } 19% { opacity: 1; transform: scaleY(.42); fill: #b94cfb } 43% { transform: scaleY(.88); fill: #f9eeff } 52% { transform: scaleY(.67) } 63% { transform: scaleY(1.13) } 77%, 100% { opacity: 1; transform: none; fill: #fff } }
+@keyframes pulse-alt { 0%, 5% { opacity: 0; transform: scaleY(.14); fill: #b94cfb } 19% { opacity: 1; transform: scaleY(.62); fill: #b94cfb } 43% { transform: scaleY(.61); fill: #f9eeff } 52% { transform: scaleY(1.19) } 63% { transform: scaleY(.83) } 77%, 100% { opacity: 1; transform: none; fill: #fff } }
+@keyframes select-excerpt { 0%, 12%, 49%, 100% { opacity: 0 } 24%, 34% { opacity: 1 } }
+@keyframes wordmark { 0%, 64% { opacity: 0; transform: translateY(20px) } 88%, 100% { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important } #selection { display: none } }

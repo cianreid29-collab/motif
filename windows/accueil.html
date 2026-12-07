@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>MOTIF</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f4f1f8;color:#29223a;font:16px system-ui}
+main{width:min(100%,620px)}
+header{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+header img{width:62px;height:62px}
+h1,h2,p{margin:0}
+h1{font-size:30px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+button,input{font:inherit}
+button{padding:10px 14px;border:1px solid #d5cae7;border-radius:10px;background:white;color:#392364;cursor:pointer}
+.actions button{display:grid;gap:5px;text-align:left;padding:20px;min-height:100px}
+.actions strong{font-size:19px}
+.actions span{color:#554b66}
+button:focus-visible,input:focus-visible{outline:3px solid #8769cf;outline-offset:3px}
+form{margin-top:16px;padding:20px;border-radius:12px;background:white;display:grid;gap:12px}
+[hidden]{display:none!important}
+#recovery-panel{margin-top:16px;padding:20px;border-radius:12px;background:white;display:grid;gap:12px}
+#recovery-code{font-size:clamp(12px,3vw,20px);overflow-wrap:anywhere;user-select:all}
+#forgot{justify-self:start;background:white;color:#392364}
+label{display:grid;gap:5px}
+label[hidden]{display:none}
+input{width:100%;padding:8px 10px;border:1px solid #d5cae7;border-radius:8px}
+form button{justify-self:start;color:white;background:#583795;border-color:#583795}
+#error{color:#931b39;margin-top:12px;min-height:1.4em}
+@media(max-width:450px){.actions{grid-template-columns:1fr}}
+</style>
+<main>
+<header><img alt="" src="data:image/png;base64,__LOGO__"><h1>MOTIF</h1></header>
+<div class="actions">
+<button type="button" id="student"><strong>Élève</strong><span>Ouvrir une fiche à écouter et à annoter</span></button>
+<button type="button" id="teacher" aria-expanded="false" aria-controls="lock"><strong>Atelier prof</strong><span>Créer des fiches et ouvrir les travaux rendus</span></button>
+</div>
+<form id="lock" hidden>
+<h2 id="lock-title">Ouvrir l’Atelier</h2>
+<p id="setup-help" hidden>Ce mot de passe protège l’ouverture de l’Atelier dans cette session Windows.</p>
+<label id="recovery-label" hidden>Code de récupération<input type="text" id="recovery" maxlength="40" autocomplete="off" spellcheck="false"></label>
+<label><span id="password-label">Mot de passe Atelier</span><input type="password" id="password" maxlength="256" required></label>
+<label id="confirm-label" hidden>Confirmer le mot de passe<input type="password" id="confirm" maxlength="256"></label>
+<button type="submit" id="unlock">Ouvrir l’Atelier</button>
+<button type="button" id="forgot" hidden>Mot de passe oublié ?</button>
+</form>
+<section id="recovery-panel" hidden>
+<h2>Garde ton code de récupération</h2>
+<p>Note ce code dans un endroit sûr. Il permet de choisir un nouveau mot de passe Atelier sur ce PC.</p>
+<code id="recovery-code"></code>
+<button type="button" id="continue">J’ai noté le code · Ouvrir l’Atelier</button>
+</section>
+<p id="error" role="alert"></p>
+</main>
+<script>
+const nonce='__NONCE__';
+const find=id=>document.getElementById(id);
+const form=find('lock'), student=find('student'), teacher=find('teacher');
+const password=find('password'), confirm=find('confirm'), unlock=find('unlock');
+const recovery=find('recovery'), forgot=find('forgot'), proceed=find('continue');
+let mode='__LOCK_MODE__';
+function updateForm(){
+  const create=mode==='creer', reset=mode==='recuperer', change=create||reset;
+  find('lock-title').textContent=create?'Configurer le verrou Atelier':reset?'Réinitialiser le mot de passe':'Ouvrir l’Atelier';
+  find('setup-help').hidden=!create;
+  find('recovery-label').hidden=!reset;
+  recovery.required=reset;
+  find('password-label').textContent=reset?'Nouveau mot de passe Atelier':'Mot de passe Atelier';
+  password.autocomplete=change?'new-password':'current-password';
+  password.minLength=change?8:0;
+  find('confirm-label').hidden=!change;
+  confirm.autocomplete='new-password';
+  confirm.required=change;
+  unlock.textContent=change?'Enregistrer':'Ouvrir l’Atelier';
+  forgot.hidden=create;
+  forgot.textContent=reset?'Revenir au mot de passe':'Mot de passe oublié ?';
+}
+updateForm();
+forgot.addEventListener('click',()=>{
+  mode=mode==='recuperer'?'ouvrir':'recuperer';
+  updateForm();
+  (mode==='recuperer'?recovery:password).focus();
+});
+teacher.addEventListener('click',()=>{
+  form.hidden=!form.hidden;
+  teacher.setAttribute('aria-expanded',String(!form.hidden));
+  if(!form.hidden)password.focus();
+});
+async function open(action){
+  find('error').textContent='';
+  student.disabled=teacher.disabled=unlock.disabled=proceed.disabled=true;
+  try {return await action();}
+  catch(error){find('error').textContent=String(error);}
+  finally {student.disabled=teacher.disabled=unlock.disabled=proceed.disabled=false;}
+}
+student.addEventListener('click',()=>open(()=>window.motifOpenStudent(nonce)));
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const first=password.value, second=confirm.value, code=recovery.value;
+  password.value=confirm.value=recovery.value='';
+  const next=await open(()=>window.motifOpenWorkshop(nonce,mode,first,second,code));
+  if(next){
+    form.hidden=true;
+    teacher.hidden=true;
+    find('recovery-code').textContent=next;
+    find('recovery-panel').hidden=false;
+    proceed.focus();
+  }
+});
+proceed.addEventListener('click',()=>open(()=>window.motifOpenWorkshop(nonce,'continuer','','','')));
+</script>
+</html>

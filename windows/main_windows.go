@@ -1,0 +1,158 @@
+package main
+
+import (
+	"crypto/rand"
+	_ "embed"
+	"encoding/base64"
+	"encoding/hex"
+	"fmt"
+	"net/url"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
+
+	webview "github.com/jchv/go-webview2"
+	"golang.org/x/sys/windows"
+)
+
+const title = "MOTIF"
+
+//go:embed accueil.html
+var home string
+
+//go:embed logo.png
+var logo []byte
+
+func main() {
+	runtime.LockOSThread()
+	if err := run(); err != nil {
+		message(err.Error())
+	}
+}
+
+func run() error {
+	local, err := os.UserCacheDir()
+	if err != nil {
+		return fmt.Errorf("Le dossier local de Windows est inaccessible : %w", err)
+	}
+	data := filepath.Join(local, "MOTIF")
+	if err := os.MkdirAll(data, 0700); err != nil {
+		return fmt.Errorf("Impossible de préparer le dossier local de MOTIF : %w", err)
+	}
+	lockPath := filepath.Join(data, "atelier.lock")
+	_, err = os.Stat(lockPath)
+	newLock := os.IsNotExist(err)
+	if err != nil && !newLock {
+		return fmt.Errorf("Impossible de lire le verrou Atelier : %w", err)
+	}
+
+	window := webview.NewWithOptions(webview.WebViewOptions{
+		DataPath:  filepath.Join(data, "WebView2"),
+		AutoFocus: true,
+		WindowOptions: webview.WindowOptions{
+			Title: title, Width: 1080, Height: 760, Center: true, IconId: 1,
+		},
+	})
+	if window == nil {
+		return fmt.Errorf("Impossible d’ouvrir la fenêtre MOTIF. Vérifie que le composant Microsoft Edge WebView2 est disponible sur ce PC.")
+	}
+	defer window.Destroy()
+
+	// The bridges are reserved for this embedded welcome page. A worksheet
+	// never receives the nonce and the bridges are closed before navigation.
+	nonceBytes := make([]byte, 32)
+	if _, err := rand.Read(nonceBytes); err != nil {
+		return err
+	}
+	nonce := hex.EncodeToString(nonceBytes)
+	chosen := false
+	navigate := func(path, mode string) {
+		chosen = true
+		window.Dispatch(func() {
+			window.SetTitle(mode)
+			window.Navigate(fileURL(path))
+		})
+	}
+	if err := window.Bind("motifOpenStudent", func(key string) error {
+		if chosen || key != nonce {
+			return fmt.Errorf("Rouvre MOTIF pour changer de mode.")
+		}
+		path, err := studentDocument()
+		if err == nil && path != "" {
+			navigate(path, "MOTIF Élève")
+		}
+		return err
+	}); err != nil {
+		return err
+	}
+	readyToOpen := false
+	var nextTry time.Time
+	if err := window.Bind("motifOpenWorkshop", func(key, action, password, confirm, recovery string) (string, error) {
+		if chosen || key != nonce {
+			return "", fmt.Errorf("Rouvre MOTIF pour changer de mode.")
+		}
+		if time.Now().Before(nextTry) {
+			return "", fmt.Errorf("Réessaie dans un instant.")
+		}
+		if action == "creer" || action == "recuperer" {
+			if newLock != (action == "creer") {
+				return "", fmt.Errorf("Le verrou Atelier a déjà été configuré.")
+			}
+			code, err := setPassword(lockPath, password, confirm, recovery, newLock)
+			if err != nil {
+				nextTry = time.Now().Add(time.Second)
+				return "", err
+			}
+			newLock, readyToOpen = false, true
+			return code, nil
+		}
+		if !readyToOpen {
+			if action != "ouvrir" || newLock {
+				return "", fmt.Errorf("Configure ou déverrouille d’abord l’Atelier.")
+			}
+			if err := verifyPassword(lockPath, password); err != nil {
+				nextTry = time.Now().Add(time.Second)
+				return "", err
+			}
+		}
+		path, err := workshopDocument(data)
+		if err != nil {
+			return "", err
+		}
+		navigate(path, "MOTIF Atelier")
+		return "", nil
+	}); err != nil {
+		return err
+	}
+	lockMode := "ouvrir"
+	if newLock {
+		lockMode = "creer"
+	}
+	window.SetHtml(strings.NewReplacer(
+		"__NONCE__", nonce,
+		"__LOCK_MODE__", lockMode,
+		"__LOGO__", base64.StdEncoding.EncodeToString(logo),
+	).Replace(home))
+	window.Run()
+	return nil
+}
+
+func fileURL(path string) string {
+	path = filepath.ToSlash(path)
+	if strings.HasPrefix(path, "//") {
+		host, rest, _ := strings.Cut(strings.TrimPrefix(path, "//"), "/")
+		return (&url.URL{Scheme: "file", Host: host, Path: "/" + rest}).String()
+	}
+	return (&url.URL{Scheme: "file", Path: "/" + path}).String()
+}
+
+func message(text string) {
+	body, err := windows.UTF16PtrFromString(text)
+	if err != nil {
+		return
+	}
+	caption, _ := windows.UTF16PtrFromString(title)
+	windows.MessageBox(0, body, caption, windows.MB_OK|windows.MB_ICONERROR)
+}

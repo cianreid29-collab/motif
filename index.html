@@ -1115,28 +1115,37 @@ function captureStudentPointer(target,id) {
   }
 }
 
-function bindStudentTouch(target) {
+function bindStudentTouch(target,allowFinger=()=>true) {
   if (!('ontouchstart' in window) && !navigator.maxTouchPoints) return;
-  const appleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent)||
-    (navigator.maxTouchPoints>1&&/^Mac/.test(navigator.platform));
+  let nativePen=null;
   const handlers={};
   for (const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']) {
     const handler=target['on'+type];
     if (!handler) continue;
     handlers[type]=handler;
     target['on'+type]=event=>{
-      if (event.pointerType==='touch'||(appleTouch&&event.pointerType==='pen')) return;
+      if(event.pointerType==='touch')return;
+      if(event.pointerType==='pen'){
+        if(finger!==null)return;
+        if(type==='pointerdown')nativePen=event.pointerId;
+      }
       handler.call(target,event);
+      if(event.pointerId===nativePen&&['pointerup','pointercancel','lostpointercapture'].includes(type))nativePen=null;
     };
   }
   let finger=null;
   for (const [type,phase] of [['touchstart','pointerdown'],['touchmove','pointermove'],['touchend','pointerup'],['touchcancel','pointercancel']]) {
     target.addEventListener(type,event=>{
+      if(event.motifTwoFinger){
+        if(finger!==null)handlers.pointercancel?.call(target,{pointerId:-1-finger});
+        finger=null;
+        return;
+      }
       let touch;
       if (phase==='pointerdown') {
         if (finger!==null||event.touches.length!==1) return;
         touch=event.changedTouches[0];
-        if (!touch||(touch.touchType==='stylus'&&!appleTouch&&window.PointerEvent)) return;
+        if(!touch||nativePen!==null||(touch.touchType!=='stylus'&&!allowFinger()))return;
         finger=touch.identifier;
       } else {
         touch=Array.from(event.changedTouches).find(item=>item.identifier===finger);
@@ -1145,6 +1154,7 @@ function bindStudentTouch(target) {
       }
       handlers[phase]?.call(target,{
         type:phase, target:event.target, button:0, pointerId:-1-touch.identifier,
+        pointerType:touch.touchType==='stylus'?'pen':'touch',
         clientX:touch.clientX, clientY:touch.clientY,
         preventDefault:()=>{if(event.cancelable) event.preventDefault();},
         stopPropagation:()=>event.stopPropagation(),
@@ -1540,6 +1550,15 @@ function studentAnnotations(project,nav,main) {
     .annotationTools small{align-self:center}
     .annotationLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
     .annotationLayer.drawing{pointer-events:auto;touch-action:none;cursor:crosshair}
+    .annotationLayer.drawing.penOnly{touch-action:pan-x pan-y pinch-zoom}
+    @media(pointer:coarse) {
+      .annotationTools button{min-height:44px}
+      .annotationTools input:not([type=checkbox]),.annotationTools select,.studentTextBox textarea{font-size:16px}
+    }
+    @media(orientation:landscape) and (max-height:600px) {
+      .readerNav81{padding:4px 8px;gap:4px}
+      .annotationTools{max-height:24dvh}
+    }
     .annotationTextTools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
     .annotationTextLayer{position:absolute;inset:0;pointer-events:none;z-index:2}
     .annotationTextLayer.editing{pointer-events:auto}
@@ -1659,10 +1678,19 @@ function studentAnnotations(project,nav,main) {
   more.setAttribute('aria-label','Options d’annotation');
   const actions=document.createElement('div');
   actions.className='annotationActions';
-  const mobile=matchMedia('(max-width:600px)');
+  const mobile=matchMedia('(max-width:600px), (pointer:coarse)');
   actions.hidden=mobile.matches;
   more.setAttribute('aria-expanded',String(!actions.hidden));
   primary.append(more);
+  let penOnly=false;
+  const stylus=button('Stylet seul',()=>{
+    penOnly=!penOnly;
+    current=null;
+    refresh();
+  });
+  stylus.hidden=!('ontouchstart' in window||navigator.maxTouchPoints||matchMedia('(any-pointer:coarse)').matches);
+  stylus.title='Dessiner au stylet et faire défiler au doigt';
+  primary.append(stylus);
   const info=document.createElement('small');
   info.setAttribute('role','status');
   actions.append(undo,redo,original,info);
@@ -1736,7 +1764,7 @@ function studentAnnotations(project,nav,main) {
       return [clamp((event.clientX-rect.left)/rect.width),clamp((event.clientY-rect.top)/rect.height)];
     }
     canvas.onpointerdown=event=>{
-      if (!active||!visible||current||event.button!==0) return;
+      if(!active||!visible||current||event.button!==0||(penOnly&&event.pointerType==='touch'))return;
       event.preventDefault();
       if (mode==='erase') {
         eraseStroke(index,point(event),canvas.getBoundingClientRect());
@@ -1748,7 +1776,8 @@ function studentAnnotations(project,nav,main) {
     };
     canvas.onpointermove=event=>{
       if (current?.page!==index||current.id!==event.pointerId) return;
-      current.points.push(point(event));
+      const samples=event.getCoalescedEvents?.();
+      for(const sample of samples?.length?samples:[event])current.points.push(point(sample));
       paint();
     };
     canvas.onpointerup=event=>{
@@ -1768,7 +1797,7 @@ function studentAnnotations(project,nav,main) {
       current=null;
       paint();
     };
-    bindStudentTouch(canvas);
+    bindStudentTouch(canvas,()=>!penOnly);
     if (window.ResizeObserver) new ResizeObserver(paint).observe(page);
     return {canvas,paint};
   });
@@ -1835,9 +1864,11 @@ function studentAnnotations(project,nav,main) {
     text.setAttribute('aria-pressed',String(mode==='text'));
     hand.setAttribute('aria-pressed',String(mode==='hand'));
     eraser.setAttribute('aria-pressed',String(mode==='erase'));
+    stylus.setAttribute('aria-pressed',String(penOnly));
     colors.hidden=!Object.prototype.hasOwnProperty.call(palette,mode);
     for (const [tip,btn] of Object.entries(swatches)) btn.setAttribute('aria-pressed',String(mode===tip));
     for (const {canvas,paint} of layers) {
+      canvas.classList.toggle('penOnly',penOnly);
       canvas.classList.toggle('drawing',active&&(mode==='pen'||mode==='erase'||Object.prototype.hasOwnProperty.call(palette,mode))&&visible&&!main.hidden);
       paint();
     }
@@ -2034,11 +2065,48 @@ function student(){
      setZoom(zoom+points);
    }
  },{passive:false});
+ let touchZoom=null;
+ function touchCenter(event) {
+   const [first,second]=Array.from(event.touches);
+   return {
+     distance:Math.hypot(first.clientX-second.clientX,first.clientY-second.clientY),
+     x:(first.clientX+second.clientX)/2,
+     y:(first.clientY+second.clientY)/2,
+   };
+ }
+ const touchOptions={capture:true,passive:false};
+ main.addEventListener('touchstart',event=>{
+   if(event.touches.length!==2||Array.from(event.touches).some(touch=>touch.touchType==='stylus'))return;
+   const point=touchCenter(event);
+   touchZoom={...point,distance:Math.max(1,point.distance),zoom};
+   event.motifTwoFinger=true;
+   event.preventDefault();
+ },touchOptions);
+ main.addEventListener('touchmove',event=>{
+   if(!touchZoom)return;
+   event.motifTwoFinger=true;
+   event.preventDefault();
+   if(event.touches.length!==2)return;
+   const point=touchCenter(event);
+   const ratio=point.distance/touchZoom.distance;
+   const bounds=main.getBoundingClientRect();
+   const anchor=(main.scrollLeft+touchZoom.x-bounds.left)/main.scrollWidth;
+   setZoom(touchZoom.zoom*ratio);
+   main.scrollLeft=anchor*main.scrollWidth-(point.x-bounds.left);
+   window.scrollBy(0,touchZoom.y-point.y);
+   Object.assign(touchZoom,{x:point.x,y:point.y});
+ },touchOptions);
+ for(const type of ['touchend','touchcancel'])main.addEventListener(type,event=>{
+   if(!touchZoom)return;
+   event.motifTwoFinger=true;
+   event.preventDefault();
+   if(!event.touches.length||type==='touchcancel')touchZoom=null;
+ },touchOptions);
  let gestureZoom=100;
  main.addEventListener('gesturestart',event=>{event.preventDefault();gestureZoom=zoom;});
  main.addEventListener('gesturechange',event=>{
    event.preventDefault();
-   setZoom(gestureZoom*event.scale);
+   if(!touchZoom)setZoom(gestureZoom*event.scale);
  });
  const refreshAnnotations=studentAnnotations(p,nav,main);
  switchViews.forEach((b,i)=>b.onclick=()=>{

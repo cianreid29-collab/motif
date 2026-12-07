@@ -1,6 +1,7 @@
 name: ZIP MOTIF pour Mac
 
 on:
+  workflow_dispatch:
   push:
     branches: [prototype/macos]
 
@@ -35,8 +36,8 @@ jobs:
           ditto -c -k --keepParent build/MOTIF.app build/MOTIF-macOS.zip
           ditto -x -k build/MOTIF-macOS.zip build/verification
           codesign --verify --strict build/verification/MOTIF.app
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: MOTIF-macOS
+          archive: false
           path: build/MOTIF-macOS.zip
           if-no-files-found: error

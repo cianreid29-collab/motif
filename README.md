@@ -34,7 +34,7 @@ Depuis la racine du dépôt, lance `node --test` avec Node.js. Les tests génèr
 
 ## Découper plusieurs plages en plein écran
 
-Appuie sur **F** pour agrandir l’éditeur. Trace une première plage sur l’onde, puis ajoute les suivantes avec **Maj + glisser**. Dès qu’il y a plusieurs plages, un clic ajoute ou retire une plage de la sélection. Glisse une plage sélectionnée pour déplacer le groupe.
+Appuie sur **F** pour agrandir l’éditeur. Trace une première plage sur l’onde, puis ajoute les suivantes avec **Maj + glisser**. Dès qu’il y a plusieurs plages, un clic sélectionne une seule plage. Fais Ctrl + clic (⌘ + clic sur Mac) pour ajouter ou retirer une plage du groupe. Glisse une plage sélectionnée pour déplacer le groupe.
 
 **Suppr** et **Retour arrière** effacent les plages sélectionnées. Utilise **Ctrl+Z / Ctrl+Y** sur Windows ou **⌘Z / ⌘⇧Z** sur Mac pour annuler et rétablir. Un clic droit sur une plage ouvre les mêmes actions.
 

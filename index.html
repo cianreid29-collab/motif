@@ -246,7 +246,8 @@ body.dark .creatorFooter #transportToggle{color:#1c1137}
 .excerptDrop{outline:2px solid #7955c2;outline-offset:1px;background:#a886db15}
 .fadeMenu{position:relative;margin:0}
 .fadeMenu summary{padding:9px 11px;border:1px solid #a68fc678;border-radius:9px;cursor:pointer}
-.fadeChoices{position:absolute;top:calc(100% + 5px);left:0;z-index:6;display:grid;gap:6px;width:max-content;max-width:85vw;padding:8px;border:1px solid #a68fc678;border-radius:10px;background:#fff;box-shadow:0 6px 18px #24163d24}
+#editor .tools:has(> .fadeMenu){align-items:flex-start}
+.fadeChoices{display:grid;gap:6px;margin-top:6px;padding:8px;border:1px solid #a68fc678;border-radius:10px;background:#fff}
 .dark .fadeChoices{background:#302d3e}
 </style><header><h1 class="brand"><img alt="" src="./assets/brand/motif-symbol.svg">motif<span>.</span></h1><small>Version 0.9.4.2</small><input id="projectName" placeholder="Nom du projet" aria-label="Nom du projet"><span id="status">Prêt</span><button id="theme">Clair / sombre</button><button id="preview" aria-haspopup="dialog">Aperçu élève</button><details id="saveMenu" class="motifShare">
 <summary>Projet</summary>
@@ -264,7 +265,7 @@ body.dark .creatorFooter #transportToggle{color:#1c1137}
 <button id="exportWeb">Préparer un ZIP pour le Web</button></details>
 <button id="publishDemo" hidden></button><button id="disconnectDemo" hidden></button>
 </div>
-</details></header><main><aside><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><small>Glisse pour sélectionner. Clique dans la sélection pour placer le curseur, puis appuie sur Lecture. J et L reculent ou avancent de 5 s. K met en pause.</small><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus (F)</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
+</details></header><main><aside><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus (F)</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
 <script src="./sharing-config.js"></script><script type="module">
 const $=id=>document.getElementById(id);let pages=[],documentParts=[],pageParts=[],legacyDocumentParts=[],analysisSource=null,sources=[],clips=[],zones=[],selected=-1,zoneSelected=-1,drawing=false,preview=false,ctx,playing,bufferCache=new Map();const status=s=>$('status').textContent=s;const read=f=>new Promise((r,j)=>{let x=new FileReader;x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)});const ac=()=>ctx??=new AudioContext();let brandWork=0;
 function startBrandWork() {
@@ -3252,9 +3253,6 @@ $('pages').addEventListener('drop',event=>{
 });
 function pasteZone(z){if(!z||!pages[z.p]||!clips[z.c])return;let copy={...z,x:Math.min(1-z.w,z.x+.015),y:Math.min(1-z.h,z.y+.015)};zones.push(copy);zoneSelected=zones.length-1;selected=copy.c;drawing=false;refreshClips();render();status('Zone dupliquée')}
 const fadeMenu=$('fadeMenu');
-document.addEventListener('pointerdown',event=>{
-  if(fadeMenu.open&&!fadeMenu.contains(event.target))fadeMenu.open=false;
-});
 fadeMenu.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||!fadeMenu.open)return;
   event.preventDefault();
@@ -3333,6 +3331,8 @@ const infoButton=infoDock.querySelector('button'),infoHint=$('infoHint'),infoPre
 let infoEnabled=true;
 try { infoEnabled=localStorage.getItem(infoPreference)!=='off'; } catch {}
 const initialHint='Survole une commande ou accède-y avec Tab pour afficher son aide.';
+const selectionHelp='Glisse sur la forme d’onde pour sélectionner un passage. Clique dans la sélection pour placer le curseur, puis lance la lecture avec Espace ou le bouton Lecture. J et L reculent ou avancent de 5 s. K met en pause.';
+let editorHelpOpen=false;
 const editorHints=[
   ['#homeBack','Retourne à l’accueil et sauvegarde le projet en cours dans ce navigateur.'],
   ['#homeNew','Démarre une fiche vierge. Le projet précédent est conservé dans la bibliothèque locale.'],
@@ -3386,7 +3386,7 @@ const editorHints=[
   ['.markerRuler button','Clique pour placer le curseur au repère. Double-clique pour le renommer.'],
   ['.markerRuler','Double-clique dans la règle pour poser un repère audio.'],
   ['#sync,label:has(#sync)','Répercute les bornes de sélection sur les pistes actives. Enregistrer l’extrait applique les bornes à l’extrait sélectionné.'],
-  ['#multi canvas','Glisse pour sélectionner ou déplacer un passage. Un clic place le curseur. Un double-clic revient au début. J et L le déplacent de 5 s, K met en pause.'],
+  ['#multi canvas',selectionHelp],
   ['.timeField,#start,#end,#ks,#ke','Règle le début ou la fin en secondes. Valide avec Entrée ou quitte le champ.'],
   ['#multi .trackTimes button,#listenK','Écoute le passage sélectionné sur cette piste.'],
   ['#fi,#prefFi','Règle la durée de la montée progressive du son au début de l’extrait, en secondes.'],
@@ -3514,22 +3514,24 @@ function showInfo(message='') {
 }
 function updateInfoButton() {
   infoButton.setAttribute('aria-pressed',String(infoEnabled));
-  const label=infoEnabled?'Désactiver l’aide contextuelle':'Activer l’aide contextuelle';
+  const label=editorHelpOpen?'Fermer l’aide sur le découpage':'Aide contextuelle';
   infoButton.setAttribute('aria-label',label);
   infoButton.title=label;
 }
 updateInfoButton();
 infoButton.onclick=()=>{
-  infoEnabled=!infoEnabled;
+  const inEditor=!document.body.classList.contains('homeMode')&&infoDock.parentElement===document.body;
+  editorHelpOpen=inEditor&&!editorHelpOpen;
+  infoEnabled=inEditor?editorHelpOpen:!infoEnabled;
   try { localStorage.setItem(infoPreference,infoEnabled?'on':'off'); } catch {}
   updateInfoButton();
-  showInfo(infoEnabled?initialHint:'');
+  showInfo(editorHelpOpen?selectionHelp:infoEnabled?initialHint:'');
 };
 
 function connectInfoEvents(doc) {
   for (const [type,property] of [['pointerover','target'],['pointerout','relatedTarget'],['focusin','target'],['focusout','relatedTarget']]) {
     doc.addEventListener(type,event=>{
-      if (!infoEnabled||infoDock.contains(event.target)) return;
+      if (!infoEnabled||editorHelpOpen||infoDock.contains(event.target)) return;
       showInfo(hintFor(event[property]));
     });
   }
@@ -3544,6 +3546,7 @@ new MutationObserver(changes=>{
   const parent=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;
   if (infoDock.parentElement===parent) return;
   parent.append(infoDock);
+  editorHelpOpen=false;
   showInfo();
 }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
 function transportContext(){return transportClip || contextClip()}

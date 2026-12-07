@@ -249,10 +249,28 @@ body.dark .creatorFooter #transportToggle{color:#1c1137}
 #editor .tools:has(> .fadeMenu){align-items:flex-start}
 .fadeChoices{display:grid;gap:6px;margin-top:6px;padding:8px;border:1px solid #a68fc678;border-radius:10px;background:#fff}
 .dark .fadeChoices{background:#302d3e}
-</style><header><h1 class="brand"><img alt="" src="./assets/brand/motif-symbol.svg">motif<span>.</span></h1><small>Version 0.9.4.2</small><input id="projectName" placeholder="Nom du projet" aria-label="Nom du projet"><span id="status">Prêt</span><button id="theme">Clair / sombre</button><button id="preview" aria-haspopup="dialog">Aperçu élève</button><details id="saveMenu" class="motifShare">
+#editor #multi .waveTimeline{display:block;width:100%;height:25px;border:0;border-radius:0;background:transparent;color:inherit;opacity:.76;cursor:default;margin-top:3px}
+#editor #multi article>small{display:none}
+.editorViews{display:flex;justify-content:flex-end;gap:4px;padding-top:8px;margin-top:8px;border-top:1px solid var(--halo-border)}
+.editorViews button{display:grid;place-items:center;min-width:36px;min-height:32px;padding:4px 7px}
+.editorViews svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.editorViews button[aria-pressed=true]{background:var(--halo-accent);color:#fff}
+#saveBrowser{outline:1px solid var(--halo-border);font-weight:650}
+body:not(.homeMode)[data-editor-size=cinema]>main{grid-template-columns:minmax(195px,260px) minmax(0,1fr);grid-template-areas:"editor editor" "sources sheet"}
+body[data-editor-size=cinema] #haloWorkspace{display:contents}
+body:not(.homeMode)[data-editor-size=cinema]>main>aside{grid-area:sources}
+body[data-editor-size=cinema] #editor{grid-area:editor;position:static;max-height:none;overflow:visible}
+body[data-editor-size=cinema] #supportPanel{grid-area:sheet}
+body[data-editor-size=fullscreen] #editor{position:fixed;inset:0 0 var(--atelier-player-height,96px);max-height:none;overflow:auto;z-index:101;border-radius:0;padding:16px}
+body[data-editor-size=fullscreen] .creatorFooter{z-index:102}
+body[data-editor-size=cinema] #editor #multi .waveform,body[data-editor-size=fullscreen] #editor #multi .waveform{height:clamp(110px,19vh,225px)}
+@media(max-width:750px){
+  body:not(.homeMode)[data-editor-size=cinema]>main{grid-template-columns:minmax(0,1fr);grid-template-areas:"editor" "sources" "sheet"}
+}
+</style><header><h1 class="brand"><img alt="" src="./assets/brand/motif-symbol.svg">motif<span>.</span></h1><small>Version 0.9.4.2</small><input id="projectName" placeholder="Nom du projet" aria-label="Nom du projet"><span id="status">Prêt</span><button id="theme">Clair / sombre</button><button id="preview" aria-haspopup="dialog">Aperçu élève</button><button id="saveBrowser" type="button" aria-keyshortcuts="Control+s Meta+s" title="Sauvegarder dans ce navigateur (Ctrl/⌘ S)">Sauvegarder</button><details id="saveMenu" class="motifShare">
 <summary>Projet</summary>
 <div class="motifShareChoices">
-<button id="openFromEditor" type="button">Ouvrir un projet (.motif)</button><hr><button id="saveBrowser">Sauvegarder dans ce navigateur</button>
+<button id="openFromEditor" type="button">Ouvrir un projet (.motif)</button><hr>
 <button id="save">Télécharger le projet modifiable (.motif)</button>
 </div>
 </details><details id="shareMenu" class="motifShare">
@@ -265,7 +283,11 @@ body.dark .creatorFooter #transportToggle{color:#1c1137}
 <button id="exportWeb">Préparer un ZIP pour le Web</button></details>
 <button id="publishDemo" hidden></button><button id="disconnectDemo" hidden></button>
 </div>
-</details></header><main><aside><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus (F)</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
+</details></header><main><aside><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div><div class="editorViews" role="group" aria-label="Affichage de l’éditeur">
+<button type="button" data-editor-view="default" aria-label="Mode standard" title="Mode standard" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14"/></svg></button>
+<button type="button" data-editor-view="cinema" aria-label="Mode cinéma" aria-keyshortcuts="T" title="Mode cinéma (T)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18"/></svg></button>
+<button type="button" data-editor-view="fullscreen" aria-label="Plein écran" aria-keyshortcuts="F" title="Plein écran (F)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+</div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
 <script src="./sharing-config.js"></script><script type="module">
 const $=id=>document.getElementById(id);let pages=[],documentParts=[],pageParts=[],legacyDocumentParts=[],analysisSource=null,sources=[],clips=[],zones=[],selected=-1,zoneSelected=-1,drawing=false,preview=false,ctx,playing,bufferCache=new Map();const status=s=>$('status').textContent=s;const read=f=>new Promise((r,j)=>{let x=new FileReader;x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)});const ac=()=>ctx??=new AudioContext();let brandWork=0;
 function startBrandWork() {
@@ -2480,12 +2502,66 @@ function waveFadeHit(canvas,from,to,event) {
   return hit;
 }
 
+function formatRulerTime(time,step,minutes) {
+  const decimals=Math.max(0,Math.ceil(-Math.log10(step)));
+  const seconds=time.toFixed(decimals).replace('.',',');
+  if(!minutes)return seconds+' s';
+  const rounded=Number(time.toFixed(decimals));
+  const remainder=(rounded%60).toFixed(decimals).replace('.',',');
+  return Math.floor(rounded/60)+':'+remainder.padStart(decimals?3+decimals:2,'0');
+}
+function paintTimeRuler(canvas,start,span) {
+  if(!canvas)return;
+  const width=canvas.clientWidth;
+  if(!width||span<=0)return;
+  const height=25, ratio=window.devicePixelRatio||1;
+  if(canvas.width!==Math.round(width*ratio)||canvas.height!==Math.round(height*ratio)){
+    canvas.width=Math.round(width*ratio);
+    canvas.height=Math.round(height*ratio);
+  }
+  const context=canvas.getContext('2d');
+  context.setTransform(ratio,0,0,ratio,0,0);
+  context.clearRect(0,0,width,height);
+  const target=Math.max(.001,span*80/width);
+  const order=10**Math.floor(Math.log10(target));
+  const step=[1,2,5,10].find(factor=>factor*order>=target)*order;
+  const minor=step/5, end=start+span;
+  const color=getComputedStyle(canvas).color;
+  context.strokeStyle=context.fillStyle=color;
+  context.font='11px system-ui, sans-serif';
+  context.textBaseline='top';
+  context.beginPath();
+  let labelEnd=-Infinity;
+  for(let i=Math.ceil(start/minor-1e-8);i<=Math.floor(end/minor+1e-8);i++){
+    const x=(i*minor-start)/span*width;
+    const major=i%5===0;
+    context.moveTo(x,height);
+    context.lineTo(x,height-(major?8:4));
+    if(!major)continue;
+    const label=formatRulerTime(i*minor,step,scaleMax()>=60);
+    const labelWidth=context.measureText(label).width;
+    const left=Math.max(1,Math.min(width-labelWidth-1,x+3));
+    if(left<labelEnd+8)continue;
+    context.fillText(label,left,2);
+    labelEnd=left+labelWidth;
+  }
+  context.stroke();
+  canvas.setAttribute('aria-label','Timeline de '+formatRulerTime(start,step,scaleMax()>=60)+' à '+formatRulerTime(end,step,scaleMax()>=60));
+}
+let timelineObserver;
+function observeTimeRulers(panel) {
+  timelineObserver??=new ResizeObserver(entries=>{
+    for(const entry of entries)paintTimeRuler(entry.target,viewStart(),viewSpan());
+  });
+  timelineObserver.observe(panel.querySelector('.waveTimeline'));
+}
+
 function paintAll(){const start = viewStart(), span = viewSpan();for(let i of activeIds){let c=$('multi').querySelector('[data-wave="'+i+'"]'),buf=decoded.get(i);if(!c||!buf)continue;let [a,b]=bounds.get(i)||[0,0],g=c.getContext('2d'),col=colorFor(i),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle=col+'33';g.fillRect((a-start)/span*w,0,(b-a)/span*w,h);g.strokeStyle=col;g.beginPath();const peaks = waveformPeaks(c, buf, start, span);
 for (let x = 0; x < w; x++) {
   g.moveTo(x, h / 2 + peaks[x * 2] * h * .47);
   g.lineTo(x, h / 2 + peaks[x * 2 + 1] * h * .47);
-}g.stroke();g.fillStyle=col;for(let t of [a,b])g.fillRect((t-start)/span*w-2,0,4,h);for(let m of (advancedMode?allMarkers(i):[])){let x=(m.time-start)/span*w;g.fillStyle='#b67b20';g.fillRect(x,0,3,h);g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x,12);g.fill()}paintWaveHandles(c,start,span,a,b,col);paintWaveFade(c,a,b,waveFadeSides.get(c),col);let panel=c.parentElement;panel.querySelector('strong').style.color=col;panel.querySelector('.a').value=a.toFixed(2);panel.querySelector('.b').value=b.toFixed(2);panel.querySelector('small').textContent=start.toFixed(2)+' — '+(start+span).toFixed(2)+' s'}}
-async function buildMulti(){activeIds=normalizeResourceOrder(resourceOrder,sources.length).filter(i=>activeIds.includes(i));let rev=++multiEpoch;for(let i of activeIds){let b=await decode(i);if(rev!==multiEpoch)return;decoded.set(i,b);if(!bounds.has(i))bounds.set(i,[0,0])}if(rev!==multiEpoch)return;let root=$('multi');root.replaceChildren();for(let i of activeIds){let panel=document.createElement('article');panel.innerHTML='<strong></strong><canvas width="1200" height="120"></canvas><small></small><div class="tools trackTimes"><label class="timeField"><span>Début</span><input class="a" type="number" aria-label="Début (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><label class="timeField"><span>Fin</span><input class="b" type="number" aria-label="Fin (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><button type="button" aria-label="Lecture/Pause de la piste">Lecture/Pause</button></div>';panel.querySelector('strong').textContent=sources[i].label||sources[i].name;let c=panel.querySelector('canvas');c.dataset.wave=i;c.tabIndex=0;c.setAttribute('aria-label','Onde audio de '+(sources[i].label||sources[i].name));let a=panel.querySelector('.a'),b=panel.querySelector('.b');a.onchange=b.onchange=()=>{
+}g.stroke();g.fillStyle=col;for(let t of [a,b])g.fillRect((t-start)/span*w-2,0,4,h);for(let m of (advancedMode?allMarkers(i):[])){let x=(m.time-start)/span*w;g.fillStyle='#b67b20';g.fillRect(x,0,3,h);g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x,12);g.fill()}paintWaveHandles(c,start,span,a,b,col);paintWaveFade(c,a,b,waveFadeSides.get(c),col);let panel=c.parentElement;paintTimeRuler(panel.querySelector(".waveTimeline"),start,span);panel.querySelector('strong').style.color=col;panel.querySelector('.a').value=a.toFixed(2);panel.querySelector('.b').value=b.toFixed(2);panel.querySelector('small').textContent=start.toFixed(2)+' — '+(start+span).toFixed(2)+' s'}}
+async function buildMulti(){activeIds=normalizeResourceOrder(resourceOrder,sources.length).filter(i=>activeIds.includes(i));let rev=++multiEpoch;for(let i of activeIds){let b=await decode(i);if(rev!==multiEpoch)return;decoded.set(i,b);if(!bounds.has(i))bounds.set(i,[0,0])}if(rev!==multiEpoch)return;let root=$('multi');timelineObserver?.disconnect();root.replaceChildren();for(let i of activeIds){let panel=document.createElement('article');panel.innerHTML='<strong></strong><canvas class="waveTimeline" role="img"></canvas><canvas class="waveform" width="1200" height="120"></canvas><small></small><div class="tools trackTimes"><label class="timeField"><span>Début</span><input class="a" type="number" aria-label="Début (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><label class="timeField"><span>Fin</span><input class="b" type="number" aria-label="Fin (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><button type="button" aria-label="Lecture/Pause de la piste">Lecture/Pause</button></div>';panel.querySelector('strong').textContent=sources[i].label||sources[i].name;let c=panel.querySelector('.waveform');c.dataset.wave=i;c.tabIndex=0;c.setAttribute('aria-label','Onde audio de '+(sources[i].label||sources[i].name));let a=panel.querySelector('.a'),b=panel.querySelector('.b');a.onchange=b.onchange=()=>{
   if (!editingClipOn(i)) clearSelection();
   draftTrack=i;
   const before=snap75();
@@ -2646,7 +2722,7 @@ c.onpointercancel=c.onlostpointercapture=()=>{
   gesture=null;
   lastSelectionClick=null;
 };
-root.append(panel)}if(selected<0&&$('sync').checked&&activeIds.length){let [a,b]=bounds.get(activeIds[0]);setBounds(activeIds[0],a,b)}else paintAll();showResources()}
+root.append(panel);observeTimeRulers(panel)}if(selected<0&&$('sync').checked&&activeIds.length){let [a,b]=bounds.get(activeIds[0]);setBounds(activeIds[0],a,b)}else paintAll();showResources()}
 function trackClip(i){let [start,end]=bounds.get(i)||[0,0];return {...current(),source:i,start,end,label:sources[i].label||sources[i].name}}
 pairCurrent=async function(){if(!activeIds.length)throw Error('Coche au moins une ressource.');let all=await Promise.all(activeIds.map(i=>valid(trackClip(i))));let c=all.shift();c.variants=all;return c};
 $('addAudio').onclick=()=>{$('audio').value='';$('audio').click()};async function importAudioFiles(files){for(let f of files){let b=await ac().decodeAudioData(await f.arrayBuffer());let data=await read(f);let i=sources.length;sources.push({name:f.name,data});bufferCache.set(i,b);decoded.set(i,b);activeIds.push(i);bounds.set(i,[0,0]);refreshSources();await buildMulti();capture75()}status(sources.length+' ressources importées')} $('audio').onchange=safe(async()=>{let files=Array.from($('audio').files);$('audio').value='';await importAudioFiles(files)});
@@ -2727,6 +2803,10 @@ async function applyProject(projectData) {
   ({pages, sources, clips, zones, documentParts, pageParts, legacyDocumentParts, analysisSource} = projectData);
   studentMarks=projectData.studentMarks;
   resourceOrder=projectData.resourceOrder;
+  zoomFactor=1;
+  panFraction=0;
+  $('zoom75').value='1';
+  $('pan75').value='0';
   editorClipboard=null;
   $('placementHint').textContent='';
   $('sync').checked = projectData.sync;
@@ -2906,7 +2986,7 @@ $('returnToWave').onclick=()=>{
   drawing=false;
   $('placementHint').textContent='';
   const index=clips[selected]?.source??draftTrack;
-  const wave=$('multi').querySelector('[data-wave="'+index+'"]')||$('multi').querySelector('canvas');
+  const wave=$('multi').querySelector('[data-wave="'+index+'"]')||$('multi').querySelector('canvas[data-wave]');
   (wave||$('editor')).scrollIntoView({block:'center'});
   wave?.focus({preventScroll:true});
 };
@@ -3389,7 +3469,7 @@ document.addEventListener('keydown',safe(async e=>{
  }
  if(e.altKey)return;
  if(k==='b'){e.preventDefault();if(!e.repeat)setPencil(!drawing);return}
- if(k==='f'){e.preventDefault();if(!e.repeat){$('fadeMenu').open=!$('fadeMenu').open;$('fadeMenu').querySelector('summary').focus()}return}
+ if(k==='f'||k==='t'){e.preventDefault();if(!e.repeat)void setEditorView(k==='f'?'fullscreen':'cinema');return}
  if(k==='?'){e.preventDefault();if(!e.repeat)openEditShortcuts();return}
  if(k==='escape'){clearSelection();return}
  if (['delete','backspace'].includes(k) && (z || selectedZones.size || clips[selected])) {
@@ -3503,7 +3583,8 @@ const editorHints=[
   ['.markerRuler button','Clique pour placer le curseur au repère. Double-clique pour le renommer.'],
   ['.markerRuler','Double-clique dans la règle pour poser un repère audio.'],
   ['#sync,label:has(#sync)','Répercute les bornes de sélection sur les pistes actives. Enregistrer l’extrait applique les bornes à l’extrait sélectionné.'],
-  ['#multi canvas',selectionHelp+' Près des bords supérieurs de la sélection, glisse une poignée pour régler le fondu (Maj pour affiner).'],
+  ['.waveTimeline','Repère le minutage. Pince sur le pavé tactile ou utilise Ctrl/⌘ et la molette pour zoomer sur l’onde.'],
+  ['#multi .waveform',selectionHelp+' Près des bords supérieurs de la sélection, glisse une poignée pour régler le fondu (Maj pour affiner).'],
   ['.timeField,#start,#end,#ks,#ke','Règle le début ou la fin en secondes. Valide avec Entrée ou quitte le champ.'],
   ['#multi .trackTimes button,#listenK','Écoute le passage sélectionné sur cette piste.'],
   ['#fi,#prefFi','Règle la durée de la montée progressive du son au début de l’extrait, en secondes.'],
@@ -3904,7 +3985,7 @@ function openEditShortcuts() {
   const list=document.createElement('dl');
   for(const [keys,action] of [
     ['Espace','Lecture / pause'],['B','Activer ou désactiver le crayon'],
-    ['F','Ouvrir ou fermer les fondus'],['Alt + ↑ / ↓','Déplacer un extrait, avec sa poignée sélectionnée'],
+    ['T','Mode cinéma / affichage précédent'],['F','Plein écran / affichage précédent'],['Ctrl/⌘ + S','Sauvegarder dans ce navigateur'],['Ctrl/⌘ + + / −','Zoomer ou dézoomer sur l’onde'],['Alt + ↑ / ↓','Déplacer un extrait, avec sa poignée sélectionnée'],
     ['Maj + clic','Ajouter ou retirer une zone de la sélection'],
     ['Ctrl/⌘ + Z','Annuler'],['Ctrl/⌘ + Maj + Z','Rétablir'],['Échap','Quitter le crayon ou effacer la sélection'],
   ]) {
@@ -3975,7 +4056,7 @@ function viewSpan(){return scaleMax()/zoomFactor}function viewStart(){return (sc
 const readerOptions={loop:true,speed:true,practice:false};
 const bar75=document.createElement('div');bar75.className='tools';bar75.innerHTML=`<label>Atelier <select id="mode75"><option value="essential">Essentiel</option><option value="advanced">Avancé</option></select></label><div class="historyPair" role="group" aria-label="Historique"><button id="undo75" aria-label="Annuler" title="Annuler (Ctrl/⌘ Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></svg></button><button id="redo75" aria-label="Rétablir" title="Rétablir (Ctrl/⌘ Maj Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/></svg></button></div><span class="advancedOnly"><label>Zoom <select id="zoom75"><option>1</option><option>2</option><option>4</option><option>8</option></select>×</label> <label>Navigation <input id="pan75" type="range" min="0" max="100" value="0"></label> <button id="zoomClip75">Zoom sur l’extrait</button> <button id="marker75">+ Marqueur</button></span>`;v7.before(bar75);
 const css75=document.createElement('style');css75.textContent=`body:not(.advanced75) .advancedOnly,body:not(.advanced75) #v7Advanced{display:none!important}.markerRuler{position:relative;height:30px;background:rgba(125,100,170,.13);overflow:hidden;border-radius:5px;cursor:crosshair}.markerRuler button{position:absolute;top:2px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;font-size:11px;border-left:3px solid #d9a442;touch-action:none;cursor:grab}.tools{flex-wrap:wrap}.pages75grid{display:flex;flex-wrap:wrap;gap:12px}.pages75grid button{width:110px}.pages75grid img{width:100%;height:100px;object-fit:contain}`;document.head.append(css75);
-function apply75(){document.body.classList.toggle('advanced75',advancedMode);document.body.classList.toggle('dark',advancedMode);$('mode75').value=advancedMode?'advanced':'essential';if(!advancedMode){zoomFactor=1;panFraction=0;$('zoom75').value='1';$('pan75').value=0}refreshRulers()}
+function apply75(){document.body.classList.toggle('advanced75',advancedMode);document.body.classList.toggle('dark',advancedMode);$('mode75').value=advancedMode?'advanced':'essential';refreshRulers()}
 $('mode75').onchange=()=>{advancedMode=$('mode75').value==='advanced';try{localStorage.setItem('motif-mode',advancedMode?'advanced':'essential')}catch{}apply75()};
 $('zoom75').onchange=()=>{zoomFactor=+$('zoom75').value;refreshRulers()};$('pan75').oninput=()=>{panFraction=+$('pan75').value/100;refreshRulers()};$('zoomClip75').onclick=()=>{let c=contextClip();if(!c||c.end<=c.start)return;zoomFactor=[8,4,2,1].find(z=>scaleMax()/z>=c.end-c.start)||1;panFraction=zoomFactor===1?0:Math.max(0,Math.min(1,((c.start+c.end)/2-viewSpan()/2)/(scaleMax()-viewSpan())));$('zoom75').value=zoomFactor;$('pan75').value=panFraction*100;refreshRulers()};
 $('marker75').onclick=()=>{let c=contextClip();if(c)addMarker(c.source,sameTransport(c)?c.start+position():c.start)};
@@ -4185,14 +4266,83 @@ const mode77=$('mode75');const modeLabel77=mode77.parentElement;modeLabel77.remo
 const homeMode77=modeLabel77.cloneNode(true);homeMode77.querySelector('select').id='homeMode77';$('homeSettings').before(homeMode77);const homeSelect77=$('homeMode77');homeSelect77.value=mode77.value;homeSelect77.onchange=()=>{mode77.value=homeSelect77.value;mode77.onchange()};const originalApply77=apply75;apply75=function(){originalApply77();homeSelect77.value=mode77.value};
 const style77=document.createElement('style');style77.textContent='.mode77{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid #9474c9;border-radius:8px;font-weight:600}.mode77 select{font-weight:700}body.advanced75 .mode77{background:#49336b;color:#fff}.markerEdit77{position:absolute;top:1px;width:115px;max-width:100%;height:27px;z-index:5;font-size:12px}.markerRuler:focus-within{overflow:visible;z-index:5}';document.head.append(style77);
 const clamp77=(x,a,b)=>Math.max(a,Math.min(b,x));
-function updateView77(z,start){zoomFactor=clamp77(z,1,8);let max=scaleMax()-viewSpan();panFraction=max>0?clamp77(start/max,0,1):0;$('pan75').value=panFraction*100;let sel=$('zoom75');for(let o of [...sel.options])if(o.dataset.custom)o.remove();if(![1,2,4,8].includes(zoomFactor)){let o=new Option(zoomFactor.toFixed(2),String(zoomFactor));o.dataset.custom='1';sel.add(o)}sel.value=String(zoomFactor);refreshRulers()}
-function zoom77(f,anchor=.5){let old=viewSpan(),at=viewStart()+old*anchor,z=clamp77(zoomFactor*f,1,8);updateView77(z,at-scaleMax()/z*anchor)}
-const multi77=$('multi');function surface77(e){return e.target.closest?.('canvas[data-wave],.markerRuler')}
-multi77.addEventListener('wheel',e=>{let el=surface77(e);if(!advancedMode||!el)return;let r=el.getBoundingClientRect(),unit=e.deltaMode===1?16:e.deltaMode===2?r.width:1;if(e.ctrlKey||e.metaKey){e.preventDefault();zoom77(Math.exp(-e.deltaY*unit*.005),clamp77((e.clientX-r.left)/r.width,0,1))}else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){e.preventDefault();updateView77(zoomFactor,viewStart()+(e.deltaX||e.deltaY)*unit/r.width*viewSpan())}},{passive:false});
+const maxWaveZoom=()=>Math.max(8,Math.min(4096,scaleMax()/.08));
+function updateView77(z,start){zoomFactor=clamp77(z,1,maxWaveZoom());let max=scaleMax()-viewSpan();panFraction=max>0?clamp77(start/max,0,1):0;$('pan75').value=panFraction*100;let sel=$('zoom75');for(let o of [...sel.options])if(o.dataset.custom)o.remove();if(![1,2,4,8].includes(zoomFactor)){let o=new Option(zoomFactor.toFixed(2),String(zoomFactor));o.dataset.custom='1';sel.add(o)}sel.value=String(zoomFactor);refreshRulers()}
+function zoom77(f,anchor=.5){let old=viewSpan(),at=viewStart()+old*anchor,z=clamp77(zoomFactor*f,1,maxWaveZoom());updateView77(z,at-scaleMax()/z*anchor)}
+const multi77=$('multi');function surface77(e){return e.target.closest?.('canvas[data-wave],.markerRuler,.waveTimeline')}
+multi77.addEventListener('wheel',e=>{let el=surface77(e);if(!el)return;let r=el.getBoundingClientRect(),unit=e.deltaMode===1?16:e.deltaMode===2?r.width:1;if(e.ctrlKey||e.metaKey){e.preventDefault();zoom77(Math.exp(-e.deltaY*unit*.005),clamp77((e.clientX-r.left)/r.width,0,1))}else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){e.preventDefault();updateView77(zoomFactor,viewStart()+(e.deltaX||e.deltaY)*unit/r.width*viewSpan())}},{passive:false});
 let middle77=null;multi77.addEventListener('pointerdown',e=>{let el=surface77(e);if(!advancedMode||!el||e.button!==1)return;e.preventDefault();e.stopImmediatePropagation();middle77={x:e.clientX,start:viewStart(),width:el.getBoundingClientRect().width,id:e.pointerId};el.setPointerCapture(e.pointerId) },true);multi77.addEventListener('pointermove',e=>{if(!middle77||e.pointerId!==middle77.id)return;e.preventDefault();e.stopImmediatePropagation();updateView77(zoomFactor,middle77.start-(e.clientX-middle77.x)/middle77.width*viewSpan())},true);for(let type of ['pointerup','pointercancel','lostpointercapture'])multi77.addEventListener(type,e=>{if(middle77?.id===e.pointerId){middle77=null;e.stopImmediatePropagation()}},true);multi77.addEventListener('auxclick',e=>{if(advancedMode&&surface77(e)&&e.button===1)e.preventDefault()});
-let gesture77=null;multi77.addEventListener('gesturestart',e=>{let el=surface77(e);if(!advancedMode||!el)return;e.preventDefault();let r=el.getBoundingClientRect(),a=clamp77((e.clientX-r.left)/r.width,0,1);gesture77={z:zoomFactor,a,at:viewStart()+viewSpan()*a}},{passive:false});multi77.addEventListener('gesturechange',e=>{if(!gesture77)return;e.preventDefault();let z=clamp77(gesture77.z*e.scale,1,8);updateView77(z,gesture77.at-scaleMax()/z*gesture77.a)},{passive:false});multi77.addEventListener('gestureend',e=>{if(gesture77){e.preventDefault();gesture77=null}},{passive:false});
-document.addEventListener('keydown',e=>{if(!advancedMode||preview||document.body.classList.contains('homeMode')||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select,[contenteditable]')||!(e.ctrlKey||e.metaKey))return;if(['+','=','-','_','0'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(e.key==='0')updateView77(1,0);else zoom77(['+','='].includes(e.key)?1.4:1/1.4)}},true);
+let gesture77=null;multi77.addEventListener('gesturestart',e=>{let el=surface77(e);if(!el)return;e.preventDefault();let r=el.getBoundingClientRect(),a=clamp77((e.clientX-r.left)/r.width,0,1);gesture77={z:zoomFactor,a,at:viewStart()+viewSpan()*a}},{passive:false});multi77.addEventListener('gesturechange',e=>{if(!gesture77)return;e.preventDefault();let z=clamp77(gesture77.z*e.scale,1,maxWaveZoom());updateView77(z,gesture77.at-scaleMax()/z*gesture77.a)},{passive:false});multi77.addEventListener('gestureend',e=>{if(gesture77){e.preventDefault();gesture77=null}},{passive:false});
+document.addEventListener('keydown',e=>{
+  if(preview||document.body.classList.contains('homeMode')||document.querySelector('dialog[open]')||!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  const key=e.key.toLowerCase();
+  if(key==='s'){
+    e.preventDefault();
+    if(!e.repeat&&populated())$('saveBrowser').click();
+    return;
+  }
+  if(e.target.closest?.('input,textarea,select,[contenteditable]')||
+    !($('multi').matches(':hover')||e.target.closest?.('#editor'))||!['+','=','-','_','0'].includes(key))return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if(key==='0')updateView77(1,0);
+  else zoom77(['+','='].includes(key)?1.4:1/1.4);
+},true);
+
 apply75();
+
+const editorViewButtons=[...document.querySelectorAll('[data-editor-view]')];
+let editorSize='default';
+const editorViewHistory=[];
+
+function applyEditorSize(size) {
+  editorSize=size;
+  document.body.dataset.editorSize=size;
+  for(const button of editorViewButtons)button.setAttribute('aria-pressed',String(button.dataset.editorView===size));
+  $('supportPanel').inert=size==='fullscreen';
+  document.querySelector('body > header').inert=size==='fullscreen';
+  document.querySelector('body > main > aside').inert=size==='fullscreen';
+  requestAnimationFrame(paintAll);
+}
+
+function nextEditorSize(requested) {
+  if(requested==='default'){
+    editorViewHistory.length=0;
+    return 'default';
+  }
+  if(editorSize===requested)return editorViewHistory.pop()||'default';
+  const previous=editorViewHistory.lastIndexOf(requested);
+  if(previous>=0)editorViewHistory.length=previous;
+  else editorViewHistory.push(editorSize);
+  return requested;
+}
+
+async function setEditorView(requested) {
+  const next=nextEditorSize(requested);
+  if(editorSize==='fullscreen'&&document.fullscreenElement===document.documentElement){
+    applyEditorSize(next);
+    await document.exitFullscreen().catch(()=>{});
+  }else{
+    applyEditorSize(next);
+    if(next==='fullscreen'&&document.documentElement.requestFullscreen) {
+      // The focused layout still works in embedded previews that disallow fullscreen.
+      await document.documentElement.requestFullscreen().catch(()=>{});
+      if(editorSize!=='fullscreen'&&document.fullscreenElement===document.documentElement)await document.exitFullscreen().catch(()=>{});
+    }
+  }
+  if(next==='cinema')$('editor').scrollIntoView({block:'start'});
+}
+for(const button of editorViewButtons)button.onclick=()=>void setEditorView(button.dataset.editorView);
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&editorSize==='fullscreen')applyEditorSize(nextEditorSize('fullscreen'));
+});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||editorSize!=='fullscreen'||document.querySelector('dialog[open]'))return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  void setEditorView('fullscreen');
+},true);
+$('homeBack').addEventListener('click',()=>{if(editorSize!=='default')void setEditorView('default')});
 
 function keepPreviewAnnotations(frame) {
   const button=document.createElement('button');

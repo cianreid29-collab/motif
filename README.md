@@ -6,7 +6,7 @@ MOTIF est un atelier pour les enseignants d’éducation musicale et de chant ch
 
 [Ouvrir l’atelier en ligne](https://cianreid29-collab.github.io/motif/) · [Dépôt sur la Forge](https://forge.apps.education.fr/reidcian/motif)
 
-[Télécharger MOTIF pour Mac](https://raw.githubusercontent.com/cianreid29-collab/motif/7c181e1/APPLICATION/MOTIF-pour-Mac.zip) · [Télécharger MOTIF pour Windows](https://raw.githubusercontent.com/cianreid29-collab/motif/25c12a2/APPLICATION/MOTIF-pour-Windows.zip)
+[Télécharger MOTIF pour Mac](https://raw.githubusercontent.com/cianreid29-collab/motif/refs/heads/prototype/macos/APPLICATION/MOTIF-pour-Mac.zip) · [Télécharger MOTIF pour Windows](https://raw.githubusercontent.com/cianreid29-collab/motif/refs/heads/prototype/eleve/APPLICATION/MOTIF-pour-Windows.zip)
 
 ## Créer une première fiche
 
@@ -31,6 +31,12 @@ En atelier, l’analyse de forme musicale repose sur un traitement local du sign
 ## Vérifier l’analyse de forme
 
 Depuis la racine du dépôt, lance `node --test` avec Node.js. Les tests génèrent des signaux en mémoire pour vérifier le regroupement A/B/A, un signal homogène et un son très court. Ils servent à détecter des régressions entre versions. L’évaluation musicale se fait à l’écoute sur des morceaux variés.
+
+## Découper plusieurs plages en plein écran
+
+Appuie sur **F** pour agrandir l’éditeur. Trace une première plage sur l’onde, puis ajoute les suivantes avec **Maj + glisser**. Dès qu’il y a plusieurs plages, un clic ajoute ou retire une plage de la sélection. Glisse une plage sélectionnée pour déplacer le groupe.
+
+**Suppr** et **Retour arrière** effacent les plages sélectionnées. Utilise **Ctrl+Z / Ctrl+Y** sur Windows ou **⌘Z / ⌘⇧Z** sur Mac pour annuler et rétablir. Un clic droit sur une plage ouvre les mêmes actions.
 
 ## Distribuer et récupérer les travaux
 

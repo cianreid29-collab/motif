@@ -6,6 +6,8 @@
     <string>fr</string>
     <key>CFBundleExecutable</key>
     <string>MOTIF</string>
+    <key>CFBundleIconFile</key>
+    <string>MOTIF.icns</string>
     <key>CFBundleIdentifier</key>
     <string>com.cianreid.motif.prototype</string>
     <key>CFBundleName</key>

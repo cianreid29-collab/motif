@@ -6,7 +6,7 @@ Le prototype ouvre l’atelier existant dans une fenêtre macOS. Il utilise AppK
 
 Sur la branche [prototype/macos](https://github.com/cianreid29-collab/motif/tree/prototype/macos), clique sur **Code → Download ZIP**. Décompresse le ZIP, ouvre **APPLICATION**, puis glisse **MOTIF.app** dans **Applications** sur ton Mac.
 
-L’application fournie dans ce dossier a été compilée à partir du commit `2dac2ad`. Elle fonctionne sur les Mac Apple Silicon et Intel sous macOS 14.4 ou ultérieur.
+L’application fournie dans ce dossier fonctionne sur les Mac Apple Silicon et Intel sous macOS 14.4 ou ultérieur.
 
 ## Télécharger uniquement le ZIP de l’application
 

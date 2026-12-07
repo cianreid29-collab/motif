@@ -22,6 +22,7 @@ app="$staging/MOTIF.app"
 contents="$app/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 cp "$macos_dir/Info.plist" "$contents/Info.plist"
+cp "$macos_dir/MOTIF.icns" "$contents/Resources/MOTIF.icns"
 xcrun python3 "$macos_dir/prepare-web.py" "$contents/Resources/Atelier"
 xcrun swiftc -target "$(uname -m)-apple-macosx14.4" -O \
     -framework AppKit -framework WebKit "$macos_dir/Motif.swift" -o "$contents/MacOS/MOTIF"

@@ -10,7 +10,7 @@
 		</data>
 		<key>Resources/Atelier/index.html</key>
 		<data>
-		Izw6qso9TZrhrcuFJjTaj1h7V4A=
+		rBPbC7f/oSVHVnZ2Qn00C+M1wx8=
 		</data>
 		<key>Resources/Atelier/pdf-local.js</key>
 		<data>
@@ -19,6 +19,10 @@
 		<key>Resources/Atelier/sharing-config.js</key>
 		<data>
 		+WIH6+JdukpQ2c9SZBi1YdZC/Ho=
+		</data>
+		<key>Resources/MOTIF.icns</key>
+		<data>
+		xGlBioZPKd0J4R6NaQMTA8+jm9s=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -34,7 +38,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			zMUwaMA4eXYQzsLuHi+NMDLx6oPVsDyEBvS56duF6Zs=
+			x3dbyT7TCAXHsp87Nvq0/TXGM7o1AcgrG3AZegjLgAM=
 			</data>
 		</dict>
 		<key>Resources/Atelier/pdf-local.js</key>
@@ -49,6 +53,13 @@
 			<key>hash2</key>
 			<data>
 			duOrdRyoHSckIkIkaGP87UGbfE7mp1DjcCk/bl5fkNM=
+			</data>
+		</dict>
+		<key>Resources/MOTIF.icns</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			LOwJ4mvr+rhHYdKrlUSSUS/KIDrJfQpKf4WRFn5e8N4=
 			</data>
 		</dict>
 	</dict>

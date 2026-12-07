@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"math/big"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,11 +17,14 @@ import (
 const saltSize = 16
 const digestSize = 32
 const iterations = 600000
-const recordSize = saltSize + 2*digestSize
+const legacyRecordSize = saltSize + 2*digestSize
+const numericRecordSize = legacyRecordSize + 1
+const numericVersion = 1
 
 func readLock(path string) ([]byte, error) {
 	record, err := os.ReadFile(path)
-	if err != nil || len(record) != recordSize {
+	valid := len(record) == legacyRecordSize || len(record) == numericRecordSize && record[legacyRecordSize] == numericVersion
+	if err != nil || !valid {
 		return nil, errors.New("Le verrou Atelier est inaccessible. Vérifie le profil Windows utilisé.")
 	}
 	return record, nil
@@ -56,35 +60,59 @@ func setPassword(path, password, confirmation, recovery string, create bool) (st
 		if err != nil {
 			return "", err
 		}
-		code, err := hex.DecodeString(strings.ReplaceAll(strings.TrimSpace(recovery), "-", ""))
-		if err != nil || len(code) != saltSize {
-			return "", errors.New("Le code de récupération est incorrect.")
+		digest, err := recoveryDigest(record, recovery)
+		if err != nil {
+			return "", err
 		}
-		digest := sha256.Sum256(code)
-		if subtle.ConstantTimeCompare(digest[:], record[saltSize+digestSize:]) != 1 {
+		if subtle.ConstantTimeCompare(digest, record[saltSize+digestSize:legacyRecordSize]) != 1 {
 			return "", errors.New("Le code de récupération est incorrect.")
 		}
 	}
 
 	salt := make([]byte, saltSize)
-	code := make([]byte, saltSize)
 	if _, err := rand.Read(salt); err != nil {
 		return "", err
 	}
-	if _, err := rand.Read(code); err != nil {
+	number, err := rand.Int(rand.Reader, big.NewInt(100000000))
+	if err != nil {
 		return "", err
 	}
+	code := fmt.Sprintf("%08d", number.Int64())
 	derived, err := pbkdf2.Key(sha256.New, password, salt, iterations, digestSize)
 	if err != nil {
 		return "", err
 	}
-	digest := sha256.Sum256(code)
-	record := append(append(salt, derived...), digest[:]...)
+	digest, err := numericRecoveryDigest(salt, code)
+	if err != nil {
+		return "", err
+	}
+	record := append(append(append(salt, derived...), digest...), numericVersion)
 	if err := writeLock(path, record, create); err != nil {
 		return "", err
 	}
-	encoded := strings.ToUpper(hex.EncodeToString(code))
-	return strings.Join([]string{encoded[:8], encoded[8:16], encoded[16:24], encoded[24:]}, "-"), nil
+	return code, nil
+}
+
+func recoveryDigest(record []byte, recovery string) ([]byte, error) {
+	code := strings.ReplaceAll(strings.TrimSpace(recovery), "-", "")
+	if len(record) == legacyRecordSize {
+		decoded, err := hex.DecodeString(code)
+		if err != nil || len(decoded) != saltSize {
+			return nil, errors.New("Le code de récupération est incorrect.")
+		}
+		digest := sha256.Sum256(decoded)
+		return digest[:], nil
+	}
+	return numericRecoveryDigest(record[:saltSize], code)
+}
+
+func numericRecoveryDigest(salt []byte, code string) ([]byte, error) {
+	if len(code) != 8 || strings.ContainsFunc(code, func(c rune) bool { return c < '0' || c > '9' }) {
+		return nil, errors.New("Le code de récupération doit contenir 8 chiffres.")
+	}
+	// Give short codes a separate, salted derivation with the same work factor as passwords.
+	recoverySalt := append([]byte("MOTIF-recovery:"), salt...)
+	return pbkdf2.Key(sha256.New, code, recoverySalt, iterations, digestSize)
 }
 
 func writeLock(path string, record []byte, create bool) error {

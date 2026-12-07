@@ -261,8 +261,13 @@ body[data-editor-size=cinema] #haloWorkspace{display:contents}
 body:not(.homeMode)[data-editor-size=cinema]>main>aside{grid-area:sources}
 body[data-editor-size=cinema] #editor{grid-area:editor;position:static;max-height:none;overflow:visible}
 body[data-editor-size=cinema] #supportPanel{grid-area:sheet}
-body[data-editor-size=fullscreen] #editor{position:fixed;inset:0 0 var(--atelier-player-height,96px);max-height:none;overflow:auto;z-index:101;border-radius:0;padding:16px}
-body[data-editor-size=fullscreen] .creatorFooter{z-index:102}
+body[data-editor-size=fullscreen] #editor{position:fixed;inset:0;margin:0;max-height:none;overflow:auto;z-index:101;border:0;border-radius:0;padding:16px 16px calc(var(--atelier-player-height,96px) + 22px);background:#f8f6fc}
+body.dark[data-editor-size=fullscreen] #editor{background:#211b2e}
+body[data-editor-size=fullscreen] .creatorFooter{z-index:102;left:0;right:0;bottom:0;width:100%;transform:none;border-radius:0;background:#fff;padding:10px 16px max(10px,env(safe-area-inset-bottom))}
+body.dark[data-editor-size=fullscreen] .creatorFooter{background:#292238}
+.fullscreenRangeBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;color:var(--halo-muted);font-size:12px}
+.fullscreenRangeBar[hidden],.fullscreenRangeBar button[hidden]{display:none}
+body[data-editor-size=fullscreen] #infoDock{z-index:103}
 body[data-editor-size=cinema] #editor #multi .waveform,body[data-editor-size=fullscreen] #editor #multi .waveform{height:clamp(110px,19vh,225px)}
 @media(max-width:750px){
   body:not(.homeMode)[data-editor-size=cinema]>main{grid-template-columns:minmax(0,1fr);grid-template-areas:"editor" "sources" "sheet"}
@@ -283,7 +288,7 @@ body[data-editor-size=cinema] #editor #multi .waveform,body[data-editor-size=ful
 <button id="exportWeb">Préparer un ZIP pour le Web</button></details>
 <button id="publishDemo" hidden></button><button id="disconnectDemo" hidden></button>
 </div>
-</details></header><main><aside><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div><div class="editorViews" role="group" aria-label="Affichage de l’éditeur">
+</details></header><main><aside><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div><div class="fullscreenRangeBar" id="fullscreenRangeHelp" hidden><span>Maj + glisser : ajouter une plage · Échap : retirer la plage active ou sélectionner la dernière</span><button id="fullscreenRangeRemove" type="button" hidden>Retirer la plage active</button></div><div class="editorViews" role="group" aria-label="Affichage de l’éditeur">
 <button type="button" data-editor-view="cinema" aria-label="Mode cinéma" aria-keyshortcuts="T" title="Mode cinéma (T)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18"/></svg></button>
 <button type="button" data-editor-view="fullscreen" aria-label="Plein écran" aria-keyshortcuts="F" title="Plein écran (F)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
 </div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
@@ -2272,6 +2277,7 @@ async function removeResource(index) {
   clips=kept;
   for(const clip of clips)for(const part of variants(clip))part.source=remap(part.source);
   sources=sources.filter((_,i)=>i!==index);
+  fullscreenRanges=[];activeFullscreenRange=null;updateFullscreenRangeControls();
   resourceOrder=resourceOrder.filter(i=>i!==index).map(remap);
   activeIds=activeIds.filter(i=>i!==index).map(remap);
   bufferCache=remapMap(bufferCache);
@@ -2363,6 +2369,74 @@ function showResources() {
 const baseRefresh=refreshSources;refreshSources=function(){baseRefresh();showResources()};
 function commonMax(){return Math.min(...activeIds.map(i=>decoded.get(i)?.duration||0))}
 function scaleMax(){return Math.max(.01,...activeIds.map(i=>decoded.get(i)?.duration||0))}
+let fullscreenRanges=[], activeFullscreenRange=null;
+const inFullscreenEditor=()=>document.body.dataset.editorSize==='fullscreen';
+
+function rememberFullscreenRange(source,from,to) {
+  const tracks=usesSyncedBounds(source)?activeIds.slice():[source];
+  const existing=fullscreenRanges.find(range=>range.source===source&&range.from===from&&range.to===to);
+  if(existing)return existing;
+  const range={source,tracks,from,to};
+  fullscreenRanges.push(range);
+  return range;
+}
+
+function updateFullscreenRangeControls() {
+  const on=inFullscreenEditor(), count=on?fullscreenRanges.length:0;
+  $('add').textContent=count>1?'Créer les '+count+' extraits':'Créer l’extrait';
+  $('fullscreenRangeHelp').hidden=!on;
+  $('fullscreenRangeRemove').hidden=!on||!activeFullscreenRange;
+}
+
+function activateFullscreenRange(range) {
+  clearSelection();
+  activeFullscreenRange=range;
+  draftTrack=range.source;
+  for(const track of range.tracks)bounds.set(track,[range.from,range.to]);
+  if(transportClip?.draft)stop();
+  paintAll();
+  paintTransport();
+}
+
+function removeFullscreenRange() {
+  if(activeFullscreenRange) {
+    const removed=activeFullscreenRange;
+    fullscreenRanges=fullscreenRanges.filter(range=>range!==removed);
+    for(const track of removed.tracks)bounds.set(track,[0,0]);
+    activeFullscreenRange=null;
+    stop();
+    paintAll();
+    paintTransport();
+    updateFullscreenRangeControls();
+    return true;
+  }
+  const last=fullscreenRanges.at(-1);
+  if(last){activateFullscreenRange(last);updateFullscreenRangeControls();return true}
+  const track=selected>=0?clips[selected]?.source:activeIds.includes(draftTrack)?draftTrack:activeIds[0];
+  const range=bounds.get(track);
+  if(!range||range[1]<=range[0])return false;
+  clearSelection();
+  setBounds(track,0,0);
+  stop();
+  paintTransport();
+  return true;
+}
+
+function paintQueuedRanges(canvas,source,start,span,color) {
+  if(!inFullscreenEditor())return;
+  const context=canvas.getContext('2d'), scale=canvas.width/span;
+  context.save();
+  context.fillStyle=color+'38';
+  context.strokeStyle=color+'95';
+  for(const range of fullscreenRanges){
+    if(range===activeFullscreenRange||!range.tracks.includes(source))continue;
+    const x=(range.from-start)*scale, w=(range.to-range.from)*scale;
+    context.fillRect(x,0,w,canvas.height);
+    context.strokeRect(x,1,w,canvas.height-2);
+  }
+  context.restore();
+}
+
 function setBounds(i,a,b) {
   const sync=usesSyncedBounds(i);
   const max=sync ? commonMax() : decoded.get(i).duration;
@@ -2370,6 +2444,10 @@ function setBounds(i,a,b) {
   b=Math.max(a,Math.min(max,b));
   const tracks=sync ? activeIds : [i];
   for (const track of tracks) bounds.set(track,[a,b]);
+  if(inFullscreenEditor()&&activeFullscreenRange?.tracks.includes(i)){
+    activeFullscreenRange.from=a;
+    activeFullscreenRange.to=b;
+  }
 
   // A cursor belongs to the current draft bounds. Editing another clip
   // while listening to an existing excerpt must leave that excerpt playing.
@@ -2555,7 +2633,7 @@ function observeTimeRulers(panel) {
   timelineObserver.observe(panel.querySelector('.waveTimeline'));
 }
 
-function paintAll(){const start = viewStart(), span = viewSpan();for(let i of activeIds){let c=$('multi').querySelector('[data-wave="'+i+'"]'),buf=decoded.get(i);if(!c||!buf)continue;let [a,b]=bounds.get(i)||[0,0],g=c.getContext('2d'),col=colorFor(i),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle=col+'33';g.fillRect((a-start)/span*w,0,(b-a)/span*w,h);g.strokeStyle=col;g.beginPath();const peaks = waveformPeaks(c, buf, start, span);
+function paintAll(){const start = viewStart(), span = viewSpan();for(let i of activeIds){let c=$('multi').querySelector('[data-wave="'+i+'"]'),buf=decoded.get(i);if(!c||!buf)continue;let [a,b]=bounds.get(i)||[0,0],g=c.getContext('2d'),col=colorFor(i),w=c.width,h=c.height;g.clearRect(0,0,w,h);paintQueuedRanges(c,i,start,span,col);g.fillStyle=col+'33';g.fillRect((a-start)/span*w,0,(b-a)/span*w,h);g.strokeStyle=col;g.beginPath();const peaks = waveformPeaks(c, buf, start, span);
 for (let x = 0; x < w; x++) {
   g.moveTo(x, h / 2 + peaks[x * 2] * h * .47);
   g.lineTo(x, h / 2 + peaks[x * 2 + 1] * h * .47);
@@ -2622,8 +2700,15 @@ c.onpointerdown = event => {
     lastSelectionClick=null;
     return;
   }
+  const at=pointerTime(event);
+  const addRange=inFullscreenEditor()&&event.shiftKey;
+  if(inFullscreenEditor()&&!addRange){
+    const picked=activeFullscreenRange?.tracks.includes(i)&&at>=activeFullscreenRange.from&&at<=activeFullscreenRange.to
+      ?activeFullscreenRange:fullscreenRanges.findLast(range=>range.tracks.includes(i)&&at>=range.from&&at<=range.to);
+    if(picked&&picked!==activeFullscreenRange)activateFullscreenRange(picked);
+  }
   const [fadeFrom,fadeTo]=bounds.get(i);
-  const side=(selected<0||editingClipOn(i))?waveFadeHit(c,fadeFrom,fadeTo,event):null;
+  const side=!addRange&&(selected<0||editingClipOn(i))?waveFadeHit(c,fadeFrom,fadeTo,event):null;
   if(side){
     event.preventDefault();
     c.focus({preventScroll:true});
@@ -2638,12 +2723,18 @@ c.onpointerdown = event => {
     return;
   }
   c.focus({preventScroll:true});
-  if (!editingClipOn(i)) clearSelection();
+  const before=snap75();
+  if(addRange){
+    if(selected<0&&fadeTo-fadeFrom>=.02&&!activeFullscreenRange?.tracks.includes(i))rememberFullscreenRange(i,fadeFrom,fadeTo);
+    activeFullscreenRange=null;
+  }else if(activeFullscreenRange&&!activeFullscreenRange.tracks.includes(i))activeFullscreenRange=null;
+  if (!editingClipOn(i)||addRange) clearSelection();
   draftTrack=i;
   const start = pointerTime(event);
   const [a,b] = bounds.get(i);
-  const mode=waveDragMode(start,a,b);
-  gesture = {id:event.pointerId,x:event.clientX,start,a,b,mode,moved:false,before:snap75()};
+  const mode=addRange?'new':waveDragMode(start,a,b);
+  gesture = {id:event.pointerId,x:event.clientX,start,a,b,mode,addRange,moved:false,before};
+  updateFullscreenRangeControls();
   c.setPointerCapture(event.pointerId);
 };
 function moveWaveSelection(event) {
@@ -2688,8 +2779,14 @@ c.onpointerup=event=>{
   }
   if (gesture?.id !== event.pointerId) return;
   moveWaveSelection(event);
-  const {start,a,b,moved,before}=gesture;
+  const {start,a,b,moved,before,addRange}=gesture;
   gesture=null;
+  if(addRange&&moved){
+    const [from,to]=bounds.get(i);
+    if(to-from>=.02)activeFullscreenRange=rememberFullscreenRange(i,from,to);
+    updateFullscreenRangeControls();
+    paintAll();
+  }
   if (moved) capture75(before);
   if (!moved && start>=a && start<b) {
     const doubleClick=lastSelectionClick &&
@@ -2796,6 +2893,7 @@ async function prepareProject(projectData) {
 }
 
 async function applyProject(projectData) {
+  fullscreenRanges=[];activeFullscreenRange=null;updateFullscreenRangeControls();
   selectedZones.clear();
   if (analysisJob) finishAnalysis(analysisJob, '');
   stop();
@@ -3010,6 +3108,19 @@ function addIndependentClips(tracks, name) {
 }
 
 $('add').onclick = safe(async () => {
+  if(inFullscreenEditor()&&fullscreenRanges.length){
+    const ranges=fullscreenRanges.slice(), sourceList=sources, settings=current();
+    const groups=await Promise.all(ranges.map(range=>Promise.all(range.tracks.map(i=>
+      valid({...settings,source:i,start:range.from,end:range.to,label:sources[i].label||sources[i].name})))));
+    if(sources!==sourceList)return;
+    const before=snap75();
+    fullscreenRanges=[];activeFullscreenRange=null;updateFullscreenRangeControls();
+    for(const tracks of groups)addIndependentClips(tracks,nextName());
+    paintAll();
+    capture75(before);
+    status(groups.length+' plage(s) créée(s) dans Extraits.');
+    return;
+  }
   let name = $('name').value.trim() || nextName();
   if (selected >= 0 && name === clips[selected].name) name = nextName();
   addIndependentClips(variants(await pairCurrent()), name);
@@ -4184,6 +4295,7 @@ function snap75() {
     document:JSON.stringify({clips,zones,resourceOrder,markers:sources.map(source=>source.markers||[])}),
     bounds:JSON.stringify([...bounds]), sync:$('sync').checked, fadeIn:$('fi').value, fadeOut:$('fo').value,
     selected, zoneSelected, drawing, draftTrack, name:$('name').value,
+    fullscreenRanges:structuredClone(fullscreenRanges),fullscreenRangeIndex:fullscreenRanges.indexOf(activeFullscreenRange),
   };
 }
 function capture75(before) {
@@ -4199,7 +4311,7 @@ function capture75(before) {
   } else {
     const previous=before||last75;
     if (now.document!==previous.document||
-        (before&&(now.bounds!==before.bounds||now.sync!==before.sync||now.fadeIn!==before.fadeIn||now.fadeOut!==before.fadeOut))) {
+        (before&&(now.bounds!==before.bounds||now.sync!==before.sync||now.fadeIn!==before.fadeIn||now.fadeOut!==before.fadeOut||JSON.stringify(now.fullscreenRanges)!==JSON.stringify(before.fullscreenRanges)))) {
       undo75.push({before:previous,after:now});
       if (undo75.length>60) undo75.shift();
       redo75=[];
@@ -4210,6 +4322,9 @@ function capture75(before) {
   $('redo75').disabled=!redo75.length;
 }
 function restore75(state) {
+  fullscreenRanges=structuredClone(state.fullscreenRanges||[]);
+  activeFullscreenRange=fullscreenRanges[state.fullscreenRangeIndex]||null;
+  updateFullscreenRangeControls();
   selectedZones.clear();
   const project=JSON.parse(state.document);
   stop();
@@ -4301,6 +4416,7 @@ function applyEditorSize(size) {
   $('supportPanel').inert=size==='fullscreen';
   document.querySelector('body > header').inert=size==='fullscreen';
   document.querySelector('body > main > aside').inert=size==='fullscreen';
+  updateFullscreenRangeControls();
   requestAnimationFrame(paintAll);
 }
 
@@ -4318,6 +4434,7 @@ function nextEditorSize(requested) {
 
 async function setEditorView(requested) {
   const next=nextEditorSize(requested);
+  if(editorSize==='fullscreen'&&next!=='fullscreen')navigator.keyboard?.unlock?.();
   if(editorSize==='fullscreen'&&document.fullscreenElement===document.documentElement){
     applyEditorSize(next);
     await document.exitFullscreen().catch(()=>{});
@@ -4326,6 +4443,9 @@ async function setEditorView(requested) {
     if(next==='fullscreen'&&document.documentElement.requestFullscreen) {
       // The focused layout still works in embedded previews that disallow fullscreen.
       await document.documentElement.requestFullscreen().catch(()=>{});
+      if(editorSize==='fullscreen'&&document.fullscreenElement===document.documentElement){
+        await navigator.keyboard?.lock?.(['Escape'])?.catch(()=>{});
+      }
       if(editorSize!=='fullscreen'&&document.fullscreenElement===document.documentElement)await document.exitFullscreen().catch(()=>{});
     }
   }
@@ -4333,14 +4453,20 @@ async function setEditorView(requested) {
 }
 for(const button of editorViewButtons)button.onclick=()=>void setEditorView(button.dataset.editorView);
 document.addEventListener('fullscreenchange',()=>{
-  if(!document.fullscreenElement&&editorSize==='fullscreen')applyEditorSize(nextEditorSize('fullscreen'));
+  if(!document.fullscreenElement&&editorSize==='fullscreen'){
+    navigator.keyboard?.unlock?.();
+    applyEditorSize(nextEditorSize('fullscreen'));
+  }
 });
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||editorSize!=='fullscreen'||document.querySelector('dialog[open]'))return;
   event.preventDefault();
   event.stopImmediatePropagation();
+  const before=snap75();
+  if(removeFullscreenRange()){capture75(before);return}
   void setEditorView('fullscreen');
 },true);
+$('fullscreenRangeRemove').onclick=()=>{const before=snap75();if(removeFullscreenRange())capture75(before)};
 $('homeBack').addEventListener('click',()=>{if(editorSize!=='default')void setEditorView('default')});
 
 function keepPreviewAnnotations(frame) {

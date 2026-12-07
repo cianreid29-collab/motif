@@ -2414,11 +2414,77 @@ function paintWaveHandles(canvas,start,span,from,to,color) {
   ctx.restore();
 }
 
+const waveFadeSides=new WeakMap();
+
+function waveFadeGeometry(canvas,from,to,side) {
+  const scale=canvas.width/viewSpan(), origin=viewStart();
+  const field=$(side==='in'?'fi':'fo');
+  const duration=Math.min((to-from)/2,Math.max(0,Number(field.value)||0));
+  const edge=((side==='in'?from:to)-origin)*scale;
+  const end=edge+(side==='in'?1:-1)*duration*scale;
+  return {field,duration,edge,end,scale};
+}
+
+function paintWaveFade(canvas,from,to,side,color) {
+  if(!side||to<=from)return;
+  const {edge,end,duration}=waveFadeGeometry(canvas,from,to,side);
+  const g=canvas.getContext('2d'), top=14, bottom=canvas.height-12;
+  const handle=Math.max(8,Math.min(canvas.width-8,end));
+  g.save();
+  g.lineJoin='round';
+  g.lineWidth=2.5;
+  g.fillStyle=color+'38';
+  g.strokeStyle=color;
+  if(duration>0){
+    g.beginPath();
+    g.moveTo(edge,bottom);
+    g.lineTo(end,top);
+    g.lineTo(end,bottom);
+    g.closePath();
+    g.fill();
+    g.beginPath();
+    g.moveTo(edge,bottom);
+    g.lineTo(end,top);
+    g.stroke();
+  }
+  g.fillStyle='#fff';
+  g.beginPath();
+  g.roundRect(handle-6,top-6,12,12,3);
+  g.fill();
+  g.stroke();
+  const label=duration.toLocaleString('fr-FR',{maximumFractionDigits:2})+' s';
+  g.font='600 15px system-ui';
+  const w=g.measureText(label).width+14;
+  const x=Math.max(2,Math.min(canvas.width-w-2,handle-w/2));
+  g.fillStyle=color;
+  g.beginPath();
+  g.roundRect(x,top+10,w,21,5);
+  g.fill();
+  g.fillStyle='#fff';
+  g.fillText(label,x+7,top+25);
+  g.restore();
+}
+
+function waveFadeHit(canvas,from,to,event) {
+  if(to-from<.02)return null;
+  const rect=canvas.getBoundingClientRect();
+  if(event.clientY-rect.top>Math.min(28,rect.height*.42))return null;
+  const x=(event.clientX-rect.left)*canvas.width/rect.width;
+  const tolerance=14*canvas.width/rect.width;
+  let hit=null,best=tolerance;
+  for(const side of ['in','out']){
+    const {edge,end}=waveFadeGeometry(canvas,from,to,side);
+    const distance=Math.min(Math.abs(edge-x),Math.abs(end-x));
+    if(distance<best){best=distance;hit=side}
+  }
+  return hit;
+}
+
 function paintAll(){const start = viewStart(), span = viewSpan();for(let i of activeIds){let c=$('multi').querySelector('[data-wave="'+i+'"]'),buf=decoded.get(i);if(!c||!buf)continue;let [a,b]=bounds.get(i)||[0,0],g=c.getContext('2d'),col=colorFor(i),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle=col+'33';g.fillRect((a-start)/span*w,0,(b-a)/span*w,h);g.strokeStyle=col;g.beginPath();const peaks = waveformPeaks(c, buf, start, span);
 for (let x = 0; x < w; x++) {
   g.moveTo(x, h / 2 + peaks[x * 2] * h * .47);
   g.lineTo(x, h / 2 + peaks[x * 2 + 1] * h * .47);
-}g.stroke();g.fillStyle=col;for(let t of [a,b])g.fillRect((t-start)/span*w-2,0,4,h);for(let m of (advancedMode?allMarkers(i):[])){let x=(m.time-start)/span*w;g.fillStyle='#b67b20';g.fillRect(x,0,3,h);g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x,12);g.fill()}paintWaveHandles(c,start,span,a,b,col);let panel=c.parentElement;panel.querySelector('strong').style.color=col;panel.querySelector('.a').value=a.toFixed(2);panel.querySelector('.b').value=b.toFixed(2);panel.querySelector('small').textContent=start.toFixed(2)+' — '+(start+span).toFixed(2)+' s'}}
+}g.stroke();g.fillStyle=col;for(let t of [a,b])g.fillRect((t-start)/span*w-2,0,4,h);for(let m of (advancedMode?allMarkers(i):[])){let x=(m.time-start)/span*w;g.fillStyle='#b67b20';g.fillRect(x,0,3,h);g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x,12);g.fill()}paintWaveHandles(c,start,span,a,b,col);paintWaveFade(c,a,b,waveFadeSides.get(c),col);let panel=c.parentElement;panel.querySelector('strong').style.color=col;panel.querySelector('.a').value=a.toFixed(2);panel.querySelector('.b').value=b.toFixed(2);panel.querySelector('small').textContent=start.toFixed(2)+' — '+(start+span).toFixed(2)+' s'}}
 async function buildMulti(){activeIds=normalizeResourceOrder(resourceOrder,sources.length).filter(i=>activeIds.includes(i));let rev=++multiEpoch;for(let i of activeIds){let b=await decode(i);if(rev!==multiEpoch)return;decoded.set(i,b);if(!bounds.has(i))bounds.set(i,[0,0])}if(rev!==multiEpoch)return;let root=$('multi');root.replaceChildren();for(let i of activeIds){let panel=document.createElement('article');panel.innerHTML='<strong></strong><canvas width="1200" height="120"></canvas><small></small><div class="tools trackTimes"><label class="timeField"><span>Début</span><input class="a" type="number" aria-label="Début (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><label class="timeField"><span>Fin</span><input class="b" type="number" aria-label="Fin (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><button type="button" aria-label="Lecture/Pause de la piste">Lecture/Pause</button></div>';panel.querySelector('strong').textContent=sources[i].label||sources[i].name;let c=panel.querySelector('canvas');c.dataset.wave=i;c.tabIndex=0;c.setAttribute('aria-label','Onde audio de '+(sources[i].label||sources[i].name));let a=panel.querySelector('.a'),b=panel.querySelector('.b');a.onchange=b.onchange=()=>{
   if (!editingClipOn(i)) clearSelection();
   draftTrack=i;
@@ -2434,7 +2500,7 @@ async function buildMulti(){activeIds=normalizeResourceOrder(resourceOrder,sourc
   const clip=trackPlaybackClip(i);
   await toggleCreatorPlayback(clip);
 });installMarkerTools(panel,c,i);
-let gesture, lastSelectionClick;
+let gesture, fadeGesture, lastSelectionClick;
 const trackLimit = () => usesSyncedBounds(i) ? commonMax() : decoded.get(i).duration;
 c.onkeydown=event=>{
   if (!(event.ctrlKey||event.metaKey)||event.altKey||event.key.toLowerCase()!=='a') return;
@@ -2459,8 +2525,40 @@ function waveDragMode(time,a,b) {
   if (Math.min(left,right)<tolerance) return left<=right?'left':'right';
   return time>a&&time<b?'move':'new';
 }
+function setFadeHover(side) {
+  if(side===(waveFadeSides.get(c)??null))return;
+  if(side)waveFadeSides.set(c,side);else waveFadeSides.delete(c);
+  paintAll();
+}
+function moveFade(event) {
+  if(fadeGesture.id!==event.pointerId)return;
+  const {side,x,field,value,max,secondsPerPixel}=fadeGesture;
+  const delta=(event.clientX-x)*secondsPerPixel*(side==='in'?1:-1);
+  if(!delta)return;
+  const quantum=event.shiftKey?.001:.01;
+  const next=Math.max(0,Math.min(max,Math.round((value+delta)/quantum)*quantum));
+  if(+field.value===next)return;
+  field.value=String(Number(next.toFixed(3)));
+  paintAll();
+}
+c.onpointerleave=()=>{if(!fadeGesture)setFadeHover(null)};
 c.onpointerdown = event => {
   if (event.button !== 0 || c.dataset.markerMode === '1') {
+    lastSelectionClick=null;
+    return;
+  }
+  const [fadeFrom,fadeTo]=bounds.get(i);
+  const side=(selected<0||editingClipOn(i))?waveFadeHit(c,fadeFrom,fadeTo,event):null;
+  if(side){
+    event.preventDefault();
+    c.focus({preventScroll:true});
+    const {field,duration}=waveFadeGeometry(c,fadeFrom,fadeTo,side);
+    fadeGesture={id:event.pointerId,side,field,value:duration,x:event.clientX,max:(fadeTo-fadeFrom)/2,
+      secondsPerPixel:viewSpan()/c.getBoundingClientRect().width,before:snap75()};
+    if(selected<0)draftTrack=i;
+    setFadeHover(side);
+    c.style.cursor='ew-resize';
+    c.setPointerCapture(event.pointerId);
     lastSelectionClick=null;
     return;
   }
@@ -2493,13 +2591,26 @@ function moveWaveSelection(event) {
   setBounds(i,a,b);
 }
 c.onpointermove=event=>{
+  if(fadeGesture){moveFade(event);return}
   if (gesture) { moveWaveSelection(event); return; }
   if (c.dataset.markerMode==='1') {c.style.cursor='';return;}
   const [a,b]=bounds.get(i);
+  const side=(selected<0||editingClipOn(i))?waveFadeHit(c,a,b,event):null;
+  setFadeHover(side);
+  if(side){c.style.cursor='ew-resize';return}
   const mode=waveDragMode(pointerTime(event),a,b);
   c.style.cursor=mode==='move'?'grab':mode==='new'?'crosshair':'ew-resize';
 };
 c.onpointerup=event=>{
+  if(fadeGesture?.id===event.pointerId){
+    moveFade(event);
+    const {before,side,field}=fadeGesture;
+    fadeGesture=null;
+    capture75(before);
+    const label=side==='in'?'Fondu d’entrée':'Fondu de sortie';
+    status(label+' : '+Number(field.value).toLocaleString('fr-FR')+' s'+(editingClipOn(i)?' · Enregistre l’extrait pour appliquer le changement.':''));
+    return;
+  }
   if (gesture?.id !== event.pointerId) return;
   moveWaveSelection(event);
   const {start,a,b,moved,before}=gesture;
@@ -2524,6 +2635,12 @@ c.onpointerup=event=>{
   }
 };
 c.onpointercancel=c.onlostpointercapture=()=>{
+  if(fadeGesture){
+    const {before,field,side}=fadeGesture;
+    field.value=side==='in'?before.fadeIn:before.fadeOut;
+    fadeGesture=null;
+    setFadeHover(null);
+  }
   if (!gesture) return;
   if (gesture.moved) capture75(gesture.before);
   gesture=null;
@@ -3386,7 +3503,7 @@ const editorHints=[
   ['.markerRuler button','Clique pour placer le curseur au repère. Double-clique pour le renommer.'],
   ['.markerRuler','Double-clique dans la règle pour poser un repère audio.'],
   ['#sync,label:has(#sync)','Répercute les bornes de sélection sur les pistes actives. Enregistrer l’extrait applique les bornes à l’extrait sélectionné.'],
-  ['#multi canvas',selectionHelp],
+  ['#multi canvas',selectionHelp+' Près des bords supérieurs de la sélection, glisse une poignée pour régler le fondu (Maj pour affiner).'],
   ['.timeField,#start,#end,#ks,#ke','Règle le début ou la fin en secondes. Valide avec Entrée ou quitte le champ.'],
   ['#multi .trackTimes button,#listenK','Écoute le passage sélectionné sur cette piste.'],
   ['#fi,#prefFi','Règle la durée de la montée progressive du son au début de l’extrait, en secondes.'],
@@ -3985,7 +4102,7 @@ let undo75=[],redo75=[],last75,historySources,historyPages,historySourceCount,hi
 function snap75() {
   return {
     document:JSON.stringify({clips,zones,resourceOrder,markers:sources.map(source=>source.markers||[])}),
-    bounds:JSON.stringify([...bounds]), sync:$('sync').checked,
+    bounds:JSON.stringify([...bounds]), sync:$('sync').checked, fadeIn:$('fi').value, fadeOut:$('fo').value,
     selected, zoneSelected, drawing, draftTrack, name:$('name').value,
   };
 }
@@ -4002,7 +4119,7 @@ function capture75(before) {
   } else {
     const previous=before||last75;
     if (now.document!==previous.document||
-        (before&&(now.bounds!==before.bounds||now.sync!==before.sync))) {
+        (before&&(now.bounds!==before.bounds||now.sync!==before.sync||now.fadeIn!==before.fadeIn||now.fadeOut!==before.fadeOut))) {
       undo75.push({before:previous,after:now});
       if (undo75.length>60) undo75.shift();
       redo75=[];
@@ -4024,6 +4141,8 @@ function restore75(state) {
   bounds=new Map(JSON.parse(state.bounds));
   for (const i of activeIds) if (!bounds.has(i)) bounds.set(i,[0,0]);
   $('sync').checked=state.sync;
+  $('fi').value=state.fadeIn;
+  $('fo').value=state.fadeOut;
   $('name').value=state.name;
   refreshClips();
   render();

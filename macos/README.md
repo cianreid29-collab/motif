@@ -2,6 +2,10 @@
 
 Le prototype ouvre l’atelier existant dans une fenêtre macOS. Il utilise AppKit et le WebKit fourni par le système. Les formats du projet `.motif` et de la fiche élève HTML sont ceux de l’atelier web.
 
+## Télécharger le ZIP
+
+Quand la compilation GitHub Actions est terminée, télécharge `MOTIF-macOS.zip` dans les artefacts du workflow **ZIP MOTIF pour Mac**. Décompresse-le puis glisse `MOTIF.app` dans **Applications**. Cette archive est prévue pour les Mac Apple Silicon et Intel sous macOS 14.4 ou ultérieur.
+
 ## Construire et installer
 
 Il faut macOS 14.4 ou ultérieur, Git et les outils en ligne de commande d’Apple. Dans Terminal, vérifie leur présence avec `xcode-select -p`. Si la commande renvoie une erreur, lance `xcode-select --install` et termine l’installation.

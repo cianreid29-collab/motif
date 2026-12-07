@@ -3092,7 +3092,7 @@ c.oncontextmenu=event=>{
   ]);
 };
 c.onpointercancel=c.onlostpointercapture=event=>{
-  if(event.motifGesture&&gesture){const {before}=gesture;gesture=null;restore75(before);return}
+  if(event.motifGesture&&gesture){const {before}=gesture;gesture=null;restore75(before,{rebuild:false});return}
   if(rangeGesture){
     if(rangeGesture.moved)capture75(rangeGesture.before);
     rangeGesture=null;
@@ -4635,7 +4635,7 @@ function capture75(before) {
   $('undo75').disabled=!undo75.length;
   $('redo75').disabled=!redo75.length;
 }
-function restore75(state) {
+function restore75(state,{rebuild=true}={}) {
   fullscreenRanges=structuredClone(state.fullscreenRanges||[]);
   activeFullscreenRange=fullscreenRanges[state.fullscreenRangeIndex]||null;
   selectedFullscreenRanges.clear();
@@ -4645,8 +4645,10 @@ function restore75(state) {
   const project=JSON.parse(state.document);
   stop();
   ({clips,zones,resourceOrder}=project);
-  showResources();
-  void buildMulti().catch(error=>status(error.message));
+  if(rebuild){
+    showResources();
+    void buildMulti().catch(error=>status(error.message));
+  }
   sources.forEach((source,i)=>source.markers=project.markers[i]||[]);
   ({selected,zoneSelected,drawing,draftTrack}=state);
   bounds=new Map(JSON.parse(state.bounds));
@@ -4656,7 +4658,7 @@ function restore75(state) {
   $('fo').value=state.fadeOut;
   $('name').value=state.name;
   refreshClips();
-  render();
+  if(rebuild)render();
   refreshRulers();
   paintAll();
   paintTransport();
@@ -4749,7 +4751,7 @@ function bindAtelierPinch(root,surface,start,update){
     gesture={point,initial:point,settings:start(target,point)};
     event.preventDefault();
   },options);
-  root.addEventListener('touchmove',event=>{
+  document.addEventListener('touchmove',event=>{
     if(!gesture)return;
     event.preventDefault();
     if(event.touches.length!==2)return;
@@ -4757,7 +4759,7 @@ function bindAtelierPinch(root,surface,start,update){
     update(gesture.settings,gesture.initial,gesture.point,point);
     gesture.point=point;
   },options);
-  for(const name of ['touchend','touchcancel'])root.addEventListener(name,event=>{
+  for(const name of ['touchend','touchcancel'])document.addEventListener(name,event=>{
     if(!gesture)return;
     event.preventDefault();
     if(!event.touches.length||name==='touchcancel')gesture=null;

@@ -30,7 +30,7 @@ jobs:
           mv build/MOTIF-universal "$executable"
           codesign --force --sign - "$app"
           codesign --verify --strict "$app"
-          xcrun lipo -verify_arch arm64 x86_64 "$executable"
+          xcrun lipo "$executable" -verify_arch arm64 x86_64
       - name: Créer et vérifier le ZIP Finder
         run: |
           ditto -c -k --keepParent build/MOTIF.app build/MOTIF-macOS.zip

@@ -13,6 +13,12 @@ MOTIF est un atelier pour les enseignants d’éducation musicale et de chant ch
 
 Pour essayer l’atelier localement, télécharger l’ensemble du dépôt, garder ses fichiers ensemble, puis ouvrir `index.html`. Pour le servir sur localhost, lancer `python3 -m http.server 3000 --bind 127.0.0.1` à la racine du dépôt et ouvrir `http://localhost:3000`. La section suivante indique les fonctionnalités qui nécessitent Internet.
 
+## Usage de l’intelligence artificielle
+
+MOTIF est conçu et dirigé par Cian Reid. Une IA générative (Codex) a assisté le développement, notamment pour le code, la documentation et les vérifications techniques. L’enseignant choisit les supports, les extraits et les activités pédagogiques.
+
+En atelier, l’analyse de forme musicale repose sur un traitement local du signal. L’enseignant peut revoir et corriger les sections proposées. L’atelier et le document élève n’envoient aucun document ou enregistrement à un service d’IA générative. Les services web utilisés pour le PDF, le QR code ou la publication sont décrits ci-dessous. Cette distinction entre l’aide au développement et l’usage de l’application est documentée en référence au [cadre ministériel d’usage de l’IA en éducation](https://www.education.gouv.fr/cadre-d-usage-de-l-ia-en-education-450647).
+
 ## Documents, audio et connexion Internet
 
 - **Import PDF.** Au premier import, le navigateur charge PDF.js depuis `cdn.jsdelivr.net`. PDF.js lit et convertit le fichier sur ton appareil. Le PDF et les pistes audio restent sur ton appareil. Si le réseau de l’établissement bloque ce chargement, tu peux importer les pages sous forme d’images PNG ou JPEG.

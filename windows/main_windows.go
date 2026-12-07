@@ -22,7 +22,7 @@ const title = "MOTIF"
 //go:embed accueil.html
 var home string
 
-//go:embed logo.png
+//go:embed web/assets/brand/pwa-192.png
 var logo []byte
 
 func main() {

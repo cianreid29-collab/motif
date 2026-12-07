@@ -3,7 +3,7 @@ deploy-pages:
   stage: deploy
   script:
     - mkdir -p public
-    - cp -r index.html sharing-config.js manifest.webmanifest assets vendor public/
+    - cp -r index.html sharing-config.js manifest.webmanifest exemple.motif assets vendor public/
   pages: true
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

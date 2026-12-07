@@ -1,5 +1,7 @@
 # MOTIF
 
+**Version 0.9.8.** Timeline avec zoom, fondus réglables sur l’onde, modes cinéma et plein écran, et création de plusieurs extraits en une passe.
+
 MOTIF est un atelier pour les enseignants d’éducation musicale et de chant choral. Il transforme une partition, une fiche ou une image en document interactif. Les élèves cliquent sur des zones pour écouter les extraits associés dans leur navigateur.
 
 [Ouvrir l’atelier en ligne](https://cianreid29-collab.github.io/motif/) · [Dépôt sur la Forge](https://forge.apps.education.fr/reidcian/motif)

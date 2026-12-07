@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="name">
+<title id="name">Motif.</title>
+<defs>
+  <radialGradient id="frame" cx=".28" cy=".13" r="1">
+    <stop stop-color="#481081"/><stop offset=".62" stop-color="#19092e"/><stop offset="1" stop-color="#11081e"/>
+  </radialGradient>
+  <linearGradient id="rim" x2="1" y2="1" gradientUnits="objectBoundingBox">
+    <stop stop-color="#f750ee"/><stop offset=".48" stop-color="#7d21ca"/><stop offset="1" stop-color="#ad2ef3"/>
+  </linearGradient>
+  <linearGradient id="back" x2="1" y2="1" gradientUnits="objectBoundingBox">
+    <stop stop-color="#6224f3"/><stop offset="1" stop-color="#a916df"/>
+  </linearGradient>
+  <linearGradient id="mid" x1="0" x2="1" y1="1" y2="0" gradientUnits="objectBoundingBox">
+    <stop stop-color="#7711d2"/><stop offset="1" stop-color="#ce29f9"/>
+  </linearGradient>
+  <linearGradient id="front" x1="0" y1=".78" x2="1" y2=".14" gradientUnits="objectBoundingBox">
+    <stop stop-color="#911ad7"/><stop offset=".49" stop-color="#7822ef"/><stop offset="1" stop-color="#ec28ed"/>
+  </linearGradient>
+</defs>
+<rect id="plate" x="6" y="6" width="1012" height="1012" rx="230" fill="url(#frame)" stroke="url(#rim)" stroke-width="9"/>
+<g id="mark">
+  <g id="back-layer"><rect x="223" y="167" width="551" height="402" rx="69" transform="rotate(-16 498.5 368)" fill="url(#back)" stroke="#d64af1" stroke-opacity=".53" stroke-width="3"/></g>
+  <g id="mid-layer"><rect x="178" y="240" width="660" height="405" rx="76" transform="rotate(-10 508 442.5)" fill="url(#mid)" stroke="#ef65f2" stroke-opacity=".42" stroke-width="4"/></g>
+  <rect id="front-layer" x="169" y="310" width="686" height="382" rx="78" fill="url(#front)" stroke="#ef75fa" stroke-opacity=".55" stroke-width="4"/>
+  <g id="bars" fill="#fff">
+    <rect x="309" y="473" width="34" height="56" rx="17"/>
+    <rect x="371" y="449" width="34" height="104" rx="17"/>
+    <rect x="433" y="415" width="34" height="172" rx="17"/>
+    <rect x="495" y="385" width="34" height="232" rx="17"/>
+    <rect x="557" y="415" width="34" height="172" rx="17"/>
+    <rect x="619" y="449" width="34" height="104" rx="17"/>
+    <rect x="681" y="473" width="34" height="56" rx="17"/>
+  </g>
+</g>
+<g id="wordmark" aria-label="Motif." fill="none" stroke="#fff" stroke-width="23" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M288 886v-92l41 52 41-52v92"/>
+  <circle cx="430" cy="851" r="33"/>
+  <path d="M499 805v58q0 32 31 21m-47-62h41M565 821v65m0-91v1M615 886v-66q0-30 27-27m-45 33h41"/>
+  <circle cx="686" cy="880" r="14" fill="#ec39ee" stroke="none"/>
+</g>
+</svg>

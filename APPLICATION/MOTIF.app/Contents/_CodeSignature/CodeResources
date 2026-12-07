@@ -8,9 +8,45 @@
 		<data>
 		WY+H8HL2biJp3WkZKSspNNuyBJI=
 		</data>
+		<key>Resources/Atelier/assets/brand/favicon.ico</key>
+		<data>
+		6dJCS7hV4elgsXsFAR1SEOgejW8=
+		</data>
+		<key>Resources/Atelier/assets/brand/favicon.svg</key>
+		<data>
+		Row4VkV+3eqs/n8uuaVTsaIyGwA=
+		</data>
+		<key>Resources/Atelier/assets/brand/motif-brand.js</key>
+		<data>
+		ceOSDGPoxqLKsX0xJkrIkAYPmXw=
+		</data>
+		<key>Resources/Atelier/assets/brand/motif-busy.svg</key>
+		<data>
+		zjlW1j2LAz8Ysxz5IfDFITWrSyk=
+		</data>
+		<key>Resources/Atelier/assets/brand/motif-icon.svg</key>
+		<data>
+		vshTe8p4WjWMhMJqJf4hBKGMVkA=
+		</data>
+		<key>Resources/Atelier/assets/brand/motif-intro.svg</key>
+		<data>
+		b+i4BY26Mq4RebCWkShCwwhTeDc=
+		</data>
+		<key>Resources/Atelier/assets/brand/motif-logo.svg</key>
+		<data>
+		Bo8IGEVOQc+dr1+7eR7fr56ARWc=
+		</data>
+		<key>Resources/Atelier/assets/brand/motif-symbol.svg</key>
+		<data>
+		Row4VkV+3eqs/n8uuaVTsaIyGwA=
+		</data>
+		<key>Resources/Atelier/assets/brand/pwa-192.png</key>
+		<data>
+		qo+YwlE6oG3uOUKFRTRp6Nd7h7M=
+		</data>
 		<key>Resources/Atelier/index.html</key>
 		<data>
-		rBPbC7f/oSVHVnZ2Qn00C+M1wx8=
+		0C/fxEvWnlnXrejnAHFvxFzJSWA=
 		</data>
 		<key>Resources/Atelier/pdf-local.js</key>
 		<data>
@@ -22,7 +58,7 @@
 		</data>
 		<key>Resources/MOTIF.icns</key>
 		<data>
-		xGlBioZPKd0J4R6NaQMTA8+jm9s=
+		/d3p+NmYuLIFrxxfIvkCI4Jf2KU=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -34,11 +70,74 @@
 			DVQuDIgE45qn836wDaWnYhSdxoLXgpRRKH4RuTjpRZQ=
 			</data>
 		</dict>
+		<key>Resources/Atelier/assets/brand/favicon.ico</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			tiH53hvt1BZhOPjyRFnLiLGF4vHCuSo4p+b/wl3dNwI=
+			</data>
+		</dict>
+		<key>Resources/Atelier/assets/brand/favicon.svg</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			Wt3iFXs+H6tuiEEC+2gjg57tMiIhchQdQl97QQd+MJY=
+			</data>
+		</dict>
+		<key>Resources/Atelier/assets/brand/motif-brand.js</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			bx08TK59xbfBtczwWVV3bqk5XxGDrddtXvNSZZV+d2E=
+			</data>
+		</dict>
+		<key>Resources/Atelier/assets/brand/motif-busy.svg</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			yn0K/sWAnz2BPLDqoxQHhYxwlggtfW1aEEaZ7fkQYms=
+			</data>
+		</dict>
+		<key>Resources/Atelier/assets/brand/motif-icon.svg</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			Ozp7Wb8zFkJrah33UurtNKSEHELsEIE+kCoSeVq5Aas=
+			</data>
+		</dict>
+		<key>Resources/Atelier/assets/brand/motif-intro.svg</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			RHu2/1nnNAwXN9bUL1/5pMwbRaXE58NIjnnKyUUOzpQ=
+			</data>
+		</dict>
+		<key>Resources/Atelier/assets/brand/motif-logo.svg</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			XuqulsfBwT35NeG7Cn46WTepUuMUK0T7Sn2Mvg9MLQk=
+			</data>
+		</dict>
+		<key>Resources/Atelier/assets/brand/motif-symbol.svg</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			Wt3iFXs+H6tuiEEC+2gjg57tMiIhchQdQl97QQd+MJY=
+			</data>
+		</dict>
+		<key>Resources/Atelier/assets/brand/pwa-192.png</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			bKnPKNJjIZx2XZLhvlHTFLaEFKhvnMm3hMrI9+ubg4c=
+			</data>
+		</dict>
 		<key>Resources/Atelier/index.html</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			x3dbyT7TCAXHsp87Nvq0/TXGM7o1AcgrG3AZegjLgAM=
+			58GCn5fsIsyjFjb2KU+FRr165ebwd6G21ydQ1Qc/5Nw=
 			</data>
 		</dict>
 		<key>Resources/Atelier/pdf-local.js</key>
@@ -59,7 +158,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			LOwJ4mvr+rhHYdKrlUSSUS/KIDrJfQpKf4WRFn5e8N4=
+			l8kD7ReTmBjx/BeMFN2x2juz081dEgCD8aB7ULv7yVM=
 			</data>
 		</dict>
 	</dict>

@@ -34,3 +34,7 @@ Pour activer le service sur un hébergement Node.js 22 ou supérieur, configurer
 | `MOTIF_STORAGE` | Dossier persistant et sauvegardé pour les fiches |
 
 Lancer `node publication/server.mjs`. Le service écoute sur `127.0.0.1:8880` par défaut. Deux hôtes virtuels HTTPS du proxy inverse redirigent vers ce serveur en conservant chacun l’en-tête `Host`. Puis renseigner `window.MOTIF_PUBLICATION = {publisherOrigin: 'https://publier.example.org', publicOrigin: 'https://lire.example.org'}` dans `sharing-config.js` et republier l’atelier pour activer le bouton. La connexion GitHub du pilote reste disponible dans le menu en attendant l’activation. Les fiches deviennent accessibles à toute personne ayant leur lien.
+
+## Licences
+
+Le code original du projet est sous [licence MIT](LICENSE). Les dépendances gardent leurs propres licences. Les droits sur les contenus pédagogiques et les médias sont précisés dans [LICENCES-CONTENUS.md](LICENCES-CONTENUS.md).

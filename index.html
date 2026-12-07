@@ -284,17 +284,18 @@ body[data-editor-size=cinema] #editor #multi .waveform,body[data-editor-size=ful
 @media(max-width:750px){
   body:not(.homeMode)[data-editor-size=cinema]>main{grid-template-columns:minmax(0,1fr);grid-template-areas:"editor" "sources" "sheet"}
 }
-.tabletNav,.tabletWaveZoom,#touchZoneActions,.tabletRangeTool,#atelierPen{display:none}
+.tabletNav,.tabletWaveZoom,#touchZoneActions,#touchZoneSelect,.tabletRangeTool,#atelierPen{display:none}
 #pages.is-zoomed{overflow-x:auto}
 #pages.is-zoomed .page{max-width:none;width:var(--atelier-page-width)}
 @media (pointer:coarse) {
   #pages:not(.pencil) .page{touch-action:pan-y pinch-zoom}
   #resourceList .resourceGrip{touch-action:none}
   #pages .zone i{width:min(44px,50%);height:min(44px,50%);background:linear-gradient(135deg,transparent 58%,#6954b5 58%)}
-  #touchZoneActions:not([hidden]),.tabletRangeTool:not([hidden]){display:inline-block;min-height:44px}
+  #touchZoneActions:not([hidden]),#touchZoneSelect:not([hidden]),.tabletRangeTool:not([hidden]){display:inline-block;min-height:44px}
   .tabletWaveZoom{display:inline-flex;gap:4px}
   .tabletWaveZoom button{min-width:44px;min-height:44px}
-  .tabletWaveZoom button,.tabletRangeTool,#touchZoneActions,#atelierPen{touch-action:manipulation}
+  .tabletWaveZoom button,.tabletRangeTool,#touchZoneActions,#touchZoneSelect,#atelierPen{touch-action:manipulation}
+  #touchZoneSelect[aria-pressed=true],.tabletRangeTool[aria-pressed=true]{background:var(--halo-accent);color:white}
   body[data-editor-size=fullscreen] #editor{padding-top:72px}
   body[data-editor-size=fullscreen] .editorViews{
     position:fixed;top:max(8px,env(safe-area-inset-top));right:16px;z-index:1;
@@ -344,7 +345,7 @@ body[data-editor-size=fullscreen]>.tabletNav{display:none!important}
 </details></header><nav class="tabletNav" aria-label="Sections de l’atelier"><a href="#atelierSources">Sources et extraits</a><a href="#editor">Multipiste</a><a href="#supportPanel">Document</a></nav><main><aside id="atelierSources"><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div><div class="fullscreenRangeBar" id="fullscreenRangeHelp" hidden><button type="button" class="tabletRangeTool" id="tabletAddRange" aria-pressed="false">Ajouter une plage</button><button type="button" class="tabletRangeTool" id="tabletSelectRanges" aria-pressed="false" hidden>Sélection multiple</button><span>Maj + glisser pour ajouter une plage. Clique sur une plage pour la sélectionner. Ctrl/⌘ + clic pour en sélectionner plusieurs.</span><span id="fullscreenRangeCount" role="status"></span><button id="fullscreenRangeRemove" type="button" hidden>Supprimer la plage sélectionnée</button></div><div class="editorViews" role="group" aria-label="Affichage de l’éditeur">
 <button type="button" data-editor-view="cinema" aria-label="Mode cinéma" aria-keyshortcuts="T" title="Mode cinéma (T)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18"/></svg></button>
 <button type="button" data-editor-view="fullscreen" aria-label="Plein écran" aria-keyshortcuts="F" title="Plein écran (F)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
-</div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small><button type="button" id="touchZoneActions" hidden>Actions de la zone</button></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
+</div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small><button type="button" id="touchZoneSelect" aria-pressed="false" hidden>Sélection multiple</button><button type="button" id="touchZoneActions" hidden>Actions de la zone</button></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
 <script src="./sharing-config.js"></script><script type="module">
 const $=id=>document.getElementById(id);let pages=[],documentParts=[],pageParts=[],legacyDocumentParts=[],analysisSource=null,sources=[],clips=[],zones=[],selected=-1,zoneSelected=-1,drawing=false,preview=false,ctx,playing,bufferCache=new Map();const status=s=>$('status').textContent=s;const read=f=>new Promise((r,j)=>{let x=new FileReader;x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)});const ac=()=>ctx??=new AudioContext();let brandWork=0;
 function startBrandWork() {
@@ -435,6 +436,8 @@ const selectedZones=new Set();
 
 
 function syncZoneTools() {
+  $('touchZoneSelect').hidden=!pages.length||drawing;
+  if(drawing)$('touchZoneSelect').setAttribute('aria-pressed','false');
   $('touchZoneActions').hidden=!zones[zoneSelected]||drawing;
   $('draw').setAttribute('aria-pressed',String(drawing));
   $('pages').classList.toggle('pencil',drawing);
@@ -497,7 +500,9 @@ function startZoneDrag(node,handle,zone,index,page,position,event) {
   if(ignoresAtelierFinger(event))return;
   if(event.button!==0||drawing)return;
   event.stopPropagation();
-  if(event.shiftKey){
+  const multi=event.pointerType!=='mouse'&&$('touchZoneSelect').getAttribute('aria-pressed')==='true';
+  if(event.shiftKey||multi){
+    event.preventDefault();
     for(const item of selectedZones) if(item.p!==zone.p) selectedZones.delete(item);
     if(selectedZones.has(zone)) selectedZones.delete(zone); else selectedZones.add(zone);
     zoneSelected=zones.indexOf(selectedZones.values().next().value);
@@ -3732,6 +3737,12 @@ document.addEventListener('contextmenu',event=>{
   showZoneMenu(event,index);
 });
 $('touchZoneActions').onclick=event=>showZoneMenu(event,zoneSelected);
+$('touchZoneSelect').onclick=()=>{
+  const button=$('touchZoneSelect');
+  const enabled=button.getAttribute('aria-pressed')!=='true';
+  button.setAttribute('aria-pressed',String(enabled));
+  status(enabled?'Touche les zones à sélectionner. Désactive ensuite la sélection multiple pour déplacer le groupe.':'Tu peux déplacer les zones sélectionnées ensemble.');
+};
 function showZoneMenu(event,index){
   const zone=zones[index];
   showEditorMenu(event,[

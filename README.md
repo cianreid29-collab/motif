@@ -6,6 +6,8 @@ MOTIF est un atelier pour les enseignants d’éducation musicale et de chant ch
 
 [Ouvrir l’atelier en ligne](https://cianreid29-collab.github.io/motif/) · [Dépôt sur la Forge](https://forge.apps.education.fr/reidcian/motif)
 
+[Télécharger MOTIF pour Mac](https://raw.githubusercontent.com/cianreid29-collab/motif/7c181e1/APPLICATION/MOTIF-pour-Mac.zip) · [Télécharger MOTIF pour Windows](https://raw.githubusercontent.com/cianreid29-collab/motif/25c12a2/APPLICATION/MOTIF-pour-Windows.zip)
+
 ## Créer une première fiche
 
 1. Importer un PDF ou une image, puis ajouter les pistes audio.
@@ -19,25 +21,22 @@ Pour essayer l’atelier localement, télécharger l’ensemble du dépôt, gard
 
 MOTIF est conçu et dirigé par Cian Reid. Une IA générative (Codex) a assisté le développement, notamment pour le code, la documentation et les vérifications techniques. L’enseignant choisit les supports, les extraits et les activités pédagogiques.
 
-En atelier, l’analyse de forme musicale repose sur un traitement local du signal. L’enseignant peut revoir et corriger les sections proposées. L’atelier et le document élève n’envoient aucun document ou enregistrement à un service d’IA générative. Les services web utilisés pour le PDF, le QR code ou la publication sont décrits ci-dessous. Cette distinction entre l’aide au développement et l’usage de l’application est documentée en référence au [cadre ministériel d’usage de l’IA en éducation](https://www.education.gouv.fr/cadre-d-usage-de-l-ia-en-education-450647).
+En atelier, l’analyse de forme musicale repose sur un traitement local du signal. L’enseignant peut revoir et corriger les sections proposées. L’atelier et le document élève n’envoient aucun document ou enregistrement à un service d’IA générative. Les services web utilisés pour le PDF ou la publication sont décrits ci-dessous. Cette distinction entre l’aide au développement et l’usage de l’application est documentée en référence au [cadre ministériel d’usage de l’IA en éducation](https://www.education.gouv.fr/cadre-d-usage-de-l-ia-en-education-450647).
 
 ## Documents, audio et connexion Internet
 
 - **Import PDF.** Sur un site ou sur localhost, le navigateur charge PDF.js depuis le dossier `vendor/pdfjs/`. Lors d’une ouverture directe en `file://`, le chargement depuis jsDelivr reste disponible pour la compatibilité avec les restrictions locales sur les modules JavaScript. PDF.js lit et convertit le fichier sur ton appareil. Le PDF et les pistes audio restent sur ton appareil. Pour une utilisation locale sans ce chargement distant, ouvrir l’atelier via localhost ou importer les pages sous forme d’images PNG ou JPEG.
-- **QR code facultatif.** Le code est généré dans le navigateur à partir de l’adresse saisie. L’adresse et le document restent sur l’appareil pendant cette opération.
 - **Fichiers et sauvegardes.** La bibliothèque locale est liée au navigateur et à l’appareil. Télécharge un fichier `.motif` pour conserver une copie modifiable. L’export HTML contient le document et le son nécessaires à l’écoute hors ligne.
 
 ## Vérifier l’analyse de forme
 
 Depuis la racine du dépôt, lance `node --test` avec Node.js. Les tests génèrent des signaux en mémoire pour vérifier le regroupement A/B/A, un signal homogène et un son très court. Ils servent à détecter des régressions entre versions. L’évaluation musicale se fait à l’écoute sur des morceaux variés.
 
-## Pilote de publication sur motif-demo
+## Distribuer et récupérer les travaux
 
-Depuis **Partager → Connecter GitHub pour publier**, configure un jeton à accès limité dans GitHub. Choisis le dépôt `cianreid29-collab/motif-demo` seul et le droit **Contents → Read and write**. Colle le jeton dans l’atelier. L’option **Mémoriser sur cet appareil personnel** le conserve dans le navigateur jusqu’à déconnexion ou expiration. Sur un appareil partagé, utilise la connexion pour l’onglet. Révoque le jeton dans GitHub si nécessaire.
+Dans **Partager aux élèves**, télécharge la fiche HTML pour une lecture dans le navigateur ou la fiche `.motif` pour MOTIF sur Windows. Utilise **Aperçu élève** pour vérifier la fiche avant de la distribuer. Les annotations faites dans l’aperçu restent temporaires, sauf si tu choisis de les inclure dans les prochains exports.
 
-**Partager → Publier et copier le lien** envoie à GitHub une fiche HTML contenant les pages et les seuls extraits liés aux zones, ainsi que sa miniature créée à partir de la première page. Les deux fichiers sont ajoutés ensemble dans `fiches/` sur `main` dans `motif-demo`. GitHub Pages doit servir la racine de cette branche pour que le lien devienne accessible. Le passage en ligne peut prendre quelques minutes. La fiche et sa miniature sont publiques.
-
-La copie .motif, les pistes complètes et les annotations de l’élève sont conservées à part. Le jeton n’entre ni dans le projet ni dans le document élève. L’export HTML local et le ZIP restent utilisables avec la connexion GitHub désactivée.
+Depuis la fiche, l’élève peut télécharger son travail sous forme de fichier `.motif`. Ouvre ce fichier dans l’atelier pour retrouver ses annotations et ses zones de texte avec le document et les écoutes.
 
 ## Service de partage par lien public
 
@@ -53,7 +52,7 @@ Pour activer le service sur un hébergement Node.js 22 ou supérieur, configurer
 | `MOTIF_PUBLISH_PASSWORD` | Mot de passe enseignant aléatoire, d’au moins 20 caractères, renseigné côté serveur |
 | `MOTIF_STORAGE` | Dossier persistant et sauvegardé pour les fiches |
 
-Lancer `node publication/server.mjs`. Le service écoute sur `127.0.0.1:8880` par défaut. Deux hôtes virtuels HTTPS du proxy inverse redirigent vers ce serveur en conservant chacun l’en-tête `Host`. Puis renseigner `window.MOTIF_PUBLICATION = {publisherOrigin: 'https://publier.example.org', publicOrigin: 'https://lire.example.org'}` dans `sharing-config.js` et republier l’atelier pour activer le bouton. La connexion GitHub du pilote reste disponible dans le menu en attendant l’activation. Les fiches deviennent accessibles à toute personne ayant leur lien.
+Lancer `node publication/server.mjs`. Le service écoute sur `127.0.0.1:8880` par défaut. Deux hôtes virtuels HTTPS du proxy inverse redirigent vers ce serveur en conservant chacun l’en-tête `Host`. Puis renseigner `window.MOTIF_PUBLICATION = {publisherOrigin: 'https://publier.example.org', publicOrigin: 'https://lire.example.org'}` dans `sharing-config.js` et republier l’atelier pour activer le bouton. Les fiches deviennent accessibles à toute personne ayant leur lien.
 
 ## Licences
 

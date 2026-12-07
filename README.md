@@ -1,4 +1,6 @@
 # motif
+
+**Version 0.9.8.** Timeline avec zoom, fondus réglables sur l’onde, modes cinéma et plein écran, et création de plusieurs extraits en une passe.
 MOTIF — Des documents qui donnent à entendre. Atelier de création pédagogique musicale.
 
 ## Documents, audio et connexion Internet

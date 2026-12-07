@@ -1,0 +1,42 @@
+name: ZIP MOTIF pour Mac
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    if: github.ref == 'refs/heads/prototype/macos'
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compiler l’application universelle
+        shell: bash
+        run: |
+          ./macos/build.sh
+          app=build/MOTIF.app
+          executable="$app/Contents/MacOS/MOTIF"
+          case "$(uname -m)" in
+            arm64) other=x86_64 ;;
+            x86_64) other=arm64 ;;
+          esac
+          xcrun swiftc -target "$other-apple-macosx14.4" -O \
+            -framework AppKit -framework WebKit macos/Motif.swift -o build/MOTIF-other
+          xcrun lipo -create "$executable" build/MOTIF-other -output build/MOTIF-universal
+          mv build/MOTIF-universal "$executable"
+          codesign --force --sign - "$app"
+          codesign --verify --strict "$app"
+          xcrun lipo -verify_arch arm64 x86_64 "$executable"
+      - name: Créer et vérifier le ZIP Finder
+        run: |
+          ditto -c -k --keepParent build/MOTIF.app build/MOTIF-macOS.zip
+          ditto -x -k build/MOTIF-macOS.zip build/verification
+          codesign --verify --strict build/verification/MOTIF.app
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: build/MOTIF-macOS.zip
+          if-no-files-found: error

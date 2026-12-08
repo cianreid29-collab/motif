@@ -8,6 +8,20 @@ MOTIF est un atelier pour les enseignants d’éducation musicale et de chant ch
 
 [Télécharger MOTIF pour Mac](https://raw.githubusercontent.com/cianreid29-collab/motif/refs/heads/prototype/macos/APPLICATION/MOTIF-pour-Mac.zip) · [Télécharger MOTIF pour Windows](https://raw.githubusercontent.com/cianreid29-collab/motif/refs/heads/prototype/eleve/APPLICATION/MOTIF-pour-Windows.zip)
 
+## Lire et annoter sur tablette ou téléphone
+
+Ouvrir la fiche élève HTML dans Safari sur iPhone ou iPad, ou dans Chrome sur Android. Dans la fiche, pincer avec deux doigts pour zoomer et glisser avec deux doigts pour se déplacer. Les boutons de zoom restent accessibles.
+
+Dans **Annoter**, activer **Stylet seul** pour écrire au stylet tout en faisant défiler au doigt. Désactiver cette option pour annoter au doigt. Dans une zone de texte, la touche micro du clavier peut servir à dicter une réponse si la dictée système est disponible sur l’appareil.
+
+Exporter de nouveau les fiches HTML existantes pour y inclure ces commandes, car chaque fiche embarque son lecteur.
+
+## Utiliser l’atelier sur tablette ou téléphone
+
+Utiliser la barre **Sources et extraits**, **Multipiste** et **Document** pour passer d’une section à l’autre. Sur tablette, le bouton crayon à côté du **i** active le mode **Stylet seul**. Sur le document et la forme d’onde, le pincement change le zoom et un glisser à deux doigts déplace la vue. En plein écran, maintiens un doigt immobile sur l’onde un court instant, puis trace la nouvelle plage horizontalement avec l’autre doigt. Relâche le doigt qui trace pour valider la plage.
+
+Pour ajouter MOTIF à l’écran d’accueil, ouvrir l’atelier **hébergé en HTTPS** dans Safari puis choisir **Partager → Sur l’écran d’accueil**. Activer **Ouvrir comme app** si Safari le propose. Le ZIP GitHub contient les fichiers de l’atelier à héberger.
+
 ## Créer une première fiche
 
 1. Importer un PDF ou une image, puis ajouter les pistes audio.

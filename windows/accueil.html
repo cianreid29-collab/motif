@@ -88,6 +88,7 @@ teacher.addEventListener('click',()=>{
   teacher.setAttribute('aria-expanded',String(!form.hidden));
   if(!form.hidden)password.focus();
 });
+if (__OPEN_PROJECT__) teacher.click();
 async function open(action){
   find('error').textContent='';
   student.disabled=teacher.disabled=unlock.disabled=proceed.disabled=true;

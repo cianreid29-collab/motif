@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"net/url"
 	"os"
@@ -33,6 +34,12 @@ func main() {
 }
 
 func run() error {
+	// A locked-down Windows profile can still use the atelier and its File menu.
+	_ = registerProjectAssociation()
+	var project string
+	if len(os.Args) > 1 && strings.EqualFold(filepath.Ext(os.Args[1]), ".motif") {
+		project = os.Args[1]
+	}
 	local, err := os.UserCacheDir()
 	if err != nil {
 		return fmt.Errorf("Le dossier local de Windows est inaccessible : %w", err)
@@ -132,6 +139,22 @@ func run() error {
 			return "", err
 		}
 		target := fileURL(path)
+		if project != "" {
+			contents, err := os.ReadFile(project)
+			if err != nil {
+				return "", fmt.Errorf("Impossible de lire ce projet MOTIF : %w", err)
+			}
+			window.Init(fmt.Sprintf(`if (self === top && location.href === %q) {
+				window.addEventListener('DOMContentLoaded', () => {
+					const bytes = Uint8Array.from(atob(%q), character => character.charCodeAt(0));
+					const files = new DataTransfer();
+					files.items.add(new File([bytes], %s, {type: 'application/json'}));
+					const input = document.getElementById('load');
+					input.files = files.files;
+					input.dispatchEvent(new Event('change'));
+				}, {once:true});
+			}`, target, base64.StdEncoding.EncodeToString(contents), javascriptString(filepath.Base(project))))
+		}
 		window.Init(fmt.Sprintf(`if (self === top && location.href === %q) {
 			window.motifSetWorkshopFullscreen = active => window.motifWindowMode(%q, active);
 		}`, target, nonce))
@@ -149,9 +172,15 @@ func run() error {
 		"__NONCE__", nonce,
 		"__LOCK_MODE__", lockMode,
 		"__LOGO__", base64.StdEncoding.EncodeToString(logo),
+		"__OPEN_PROJECT__", fmt.Sprint(project != ""),
 	).Replace(home))
 	window.Run()
 	return nil
+}
+
+func javascriptString(value string) string {
+	encoded, _ := json.Marshal(value)
+	return string(encoded)
 }
 
 func fileURL(path string) string {

@@ -351,14 +351,23 @@ body[data-editor-size=cinema] #editor #multi .waveform,body[data-editor-size=ful
   body[data-editor-size=fullscreen] .editorViews{right:8px}
 }
 body[data-editor-size=fullscreen]>.tabletNav{display:none!important}
-</style><body><div id="motifSplash" aria-hidden="true"><img src="./assets/brand/motif-intro.svg" alt=""></div><header><h1 class="brand"><img alt="" src="./assets/brand/motif-symbol.svg">motif<span>.</span></h1><small>Version 0.9.8</small><input id="projectName" placeholder="Nom du projet" aria-label="Nom du projet"><span id="status">Prêt</span><button id="theme">Clair / sombre</button><button id="preview" aria-haspopup="dialog">Aperçu élève</button><button id="saveBrowser" type="button" aria-keyshortcuts="Control+s Meta+s" title="Sauvegarder dans ce navigateur (Ctrl/⌘ S)">Sauvegarder</button><details id="saveMenu" class="motifShare">
+.cutGuideRuler{position:relative;min-height:34px;background:var(--halo-soft);border-radius:8px;overflow:hidden}
+.cutGuideRuler button{position:absolute;top:3px;padding:4px 8px;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-inline-start:3px solid var(--halo-accent)}
+.cutGuideRuler button:last-child{top:31px}
+.cutGuideRuler:has(button + button){min-height:60px}
+#rhythmTools{flex-basis:100%}
+#rhythmTools .tools{padding:8px;background:var(--halo-soft);border-radius:8px}
+#rhythmTools label{display:inline-flex;align-items:center;gap:5px;margin:0}
+#rhythmTools input[type=number]{width:5.5ch}
+#localSaveRecovery[hidden],.cutGuideRuler[hidden],.markerRuler[hidden]{display:none}
+</style><body><div id="motifSplash" aria-hidden="true"><img src="./assets/brand/motif-intro.svg" alt=""></div><header><h1 class="brand"><img alt="" src="./assets/brand/motif-symbol.svg">motif<span>.</span></h1><small>Version 0.9.9</small><input id="projectName" placeholder="Nom du projet" aria-label="Nom du projet"><span id="status">Prêt</span><button id="theme">Clair / sombre</button><button id="preview" aria-haspopup="dialog">Aperçu élève</button><button id="saveBrowser" type="button" aria-keyshortcuts="Control+s Meta+s" title="Sauvegarder dans ce navigateur (Ctrl/⌘ S)">Sauvegarder</button><details id="saveMenu" class="motifShare">
 <summary>Projet</summary>
 <div class="motifShareChoices">
-<button id="openFromEditor" type="button">Ouvrir un projet (.motif)</button><hr>
-<button id="save">Télécharger le projet modifiable (.motif)</button>
+<button id="openFromEditor" type="button">Ouvrir un projet (.motif)</button><button id="openSubmission" type="button">Ouvrir un travail rendu (.motif)</button><hr>
+<button id="save">Enregistrer le projet prof (.motif)</button>
 </div>
 </details><details id="shareMenu" class="motifShare">
-<summary>Partager aux élèves</summary>
+<summary>Distribuer la fiche élève</summary>
 <div class="motifShareChoices">
 <button id="export" class="primary">Télécharger la fiche élève (.html)</button><button id="exportMotif">Télécharger la fiche (.motif)</button><small>Copie à rouvrir dans l’Atelier, avec les extraits associés aux zones.</small>
 <small>Déposez le fichier sur l’ENT. Les élèves peuvent l’ouvrir dans leur navigateur.</small>
@@ -586,7 +595,7 @@ e.preventDefault();let [x,y]=snapPoint94(el,p,...pos(e),e),z={p,x,y,w:0,h:0,c:se
   const instruction='Trace un rectangle sur la page pour « '+clips[selected].name+' ».';
   $('placementHint').textContent=instruction;
   status(instruction);
-};$('remove').onclick=()=>{if(zoneSelected>=0||selectedZones.size){zones=zones.filter((z,i)=>i!==zoneSelected&&!selectedZones.has(z));selectedZones.clear();zoneSelected=-1;render()}};$('assign').onclick=()=>assignClipToZone(selected,zoneSelected);$('preview').onclick=()=>{stop();preview=!preview;$('preview').textContent=preview?'Retour édition':'Prévisualiser';render()};$('theme').onclick=()=>document.body.classList.toggle('dark');function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}let studentMarks=null;function project(){return {pages,sources,clips,zones,resourceOrder,studentMarks,documentParts,pageParts,legacyDocumentParts,analysisSource,sync:$('sync').checked,title:$('projectName').value}}function filename(ext){let n=prompt('Nom du fichier', $('projectName').value||'Mon document MOTIF');if(n===null)return null;n=n.trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\.(motif|html)$/i,'');if(!n)return null;return n+ext}$('save').onclick=()=>{let n=filename('.motif');if(n)download(n,JSON.stringify(project()),'application/json')};$('load').onchange=safe(async()=>{stop();let p=JSON.parse(await $('load').files[0].text());({pages,sources,clips,zones}=p);$('projectName').value=p.title||'';bufferCache.clear();selected=-1;zoneSelected=-1;refreshSources();refreshClips();render();if(sources.length)await waveform(true)});
+};$('remove').onclick=()=>{if(zoneSelected>=0||selectedZones.size){zones=zones.filter((z,i)=>i!==zoneSelected&&!selectedZones.has(z));selectedZones.clear();zoneSelected=-1;render()}};$('assign').onclick=()=>assignClipToZone(selected,zoneSelected);$('preview').onclick=()=>{stop();preview=!preview;$('preview').textContent=preview?'Retour édition':'Prévisualiser';render()};$('theme').onclick=()=>document.body.classList.toggle('dark');function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}let studentMarks=null;function project(){return {rhythmGrid,markersVisible,lastCutGroup,pages,sources,clips,zones,resourceOrder,studentMarks,documentParts,pageParts,legacyDocumentParts,analysisSource,sync:$('sync').checked,title:$('projectName').value}}function filename(ext){let n=prompt('Nom du fichier', $('projectName').value||'Mon document MOTIF');if(n===null)return null;n=n.trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\.(motif|html)$/i,'');if(!n)return null;return n+ext}$('save').onclick=()=>{let n=filename('.motif');if(n)download(n,JSON.stringify(project()),'application/json')};$('load').onchange=safe(async()=>{stop();let p=JSON.parse(await $('load').files[0].text());({pages,sources,clips,zones}=p);$('projectName').value=p.title||'';bufferCache.clear();selected=-1;zoneSelected=-1;refreshSources();refreshClips();render();if(sources.length)await waveform(true)});
 for (const shareMenu of document.querySelectorAll('header .motifShare')) {
   const shareChoices=shareMenu.querySelector('.motifShareChoices');
   shareMenu.addEventListener('toggle',()=>{
@@ -727,7 +736,7 @@ function webExportTarget(value) {
   return {url,page,slug,image:slug+'-apercu.jpg'};
 }
 
-async function exportCover(source,title) {
+async function exportCover(title) {
   const canvas=document.createElement('canvas');
   canvas.width=1200;
   canvas.height=630;
@@ -740,42 +749,26 @@ async function exportCover(source,title) {
   const logo=new Image();
   logo.src='./assets/brand/motif-icon.svg';
   await logo.decode();
-  ctx.drawImage(logo,70,78,120,120);
+  ctx.drawImage(logo,438,48,324,324);
 
-  const words=title.trim().split(/\s+/);
+  ctx.textAlign='center';
+  ctx.fillStyle='#fff';
+  ctx.font='700 54px system-ui, sans-serif';
   const lines=[];
   let line='';
-  ctx.font='700 54px system-ui, sans-serif';
-  const width=540;
-  for (const word of words) {
+  for(const word of title.trim().split(/\s+/)){
     const next=line?line+' '+word:word;
-    if (line&&ctx.measureText(next).width>width) {
-      lines.push(line);
-      line=word;
-    } else line=next;
+    if(line&&ctx.measureText(next).width>1000){lines.push(line);line=word}
+    else line=next;
   }
-  if (line) lines.push(line);
-  const visible=lines.slice(0,3);
-  if (lines.length>visible.length) visible[visible.length-1]+='…';
-  ctx.textAlign='left';
-  ctx.fillStyle='#fff';
-  for (const [i,raw] of visible.entries()) {
-    let text=raw;
-    while (text.length>2&&ctx.measureText(text).width>width) text=text.replace(/…$/,'').slice(0,-1)+'…';
-    ctx.fillText(text,70,302+i*65);
+  if(line)lines.push(line);
+  for(const [i,raw] of lines.slice(0,2).entries()){
+    let text=raw+(i===1&&lines.length>2?'…':'');
+    while(text.length>2&&ctx.measureText(text).width>1000)text=text.replace(/…$/,'').slice(0,-1)+'…';
+    ctx.fillText(text,600,465+i*72);
   }
-
-  const page=new Image();
-  page.src=source;
-  await page.decode();
-  const scale=Math.min(460/page.naturalWidth,530/page.naturalHeight);
-  const w=page.naturalWidth*scale,h=page.naturalHeight*scale;
-  const x=895-w/2,y=(630-h)/2;
-  ctx.fillStyle='#fff';
-  ctx.fillRect(x-8,y-8,w+16,h+16);
-  ctx.drawImage(page,x,y,w,h);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
-    if (blob) resolve(blob);
+    if(blob)resolve(blob);
     else reject(Error('Impossible de générer la miniature.'));
   },'image/jpeg',.9));
 }
@@ -826,15 +819,16 @@ function webExportZip(files) {
   return new Blob([...locals,...directory,end.buffer],{type:'application/zip'});
 }
 
-function studentShareHead(title,target) {
+function studentShareHead(title,target=null) {
   const escape=value=>String(value).replace(/[&<>"']/g,char=>({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;',
   })[char]);
-  const image=new URL(target.image,target.url).href;
+  const image=target?new URL(target.image,target.url).href:'https://cianreid29-collab.github.io/motif/assets/brand/pwa-512.png';
   const meta={
     'og:type':'website','og:title':title,'og:description':'Document sonore interactif créé avec MOTIF.',
-    'og:url':target.url.href,'og:image':image,'og:image:type':'image/jpeg',
-    'og:image:width':'1200','og:image:height':'630','og:image:alt':'Miniature du document '+title,
+    ...(target?{'og:url':target.url.href}:{}),
+    'og:image':image,'og:image:type':target?'image/jpeg':'image/png',
+    'og:image:width':target?'1200':'512','og:image:height':target?'630':'512','og:image:alt':'Logo MOTIF',
   };
   return '<title>'+escape(title)+'</title>'+
     Object.entries(meta).map(([property,value])=>'<meta property="'+property+'" content="'+escape(value)+'">').join('')+
@@ -846,7 +840,7 @@ $('exportWeb').onclick=safe(()=>{
   const form=document.createElement('form');
   form.innerHTML='<p>Choisis l’adresse de la fiche sur ton site (par exemple dans motif-demo). Télécharge ensuite le ZIP, puis mets les deux fichiers qu’il contient dans le dossier correspondant sur GitHub Pages.</p>'+
     '<label>Adresse finale du document <input type="url" required placeholder="https://exemple.github.io/motif-docs/ani-kuni.html"></label>'+
-    '<p>La première page du document est utilisée automatiquement pour l’aperçu du lien.</p>'+
+    '<p>Le ZIP contient la fiche HTML et une miniature avec le logo MOTIF et le titre.</p>'+
     '<button type="submit" class="primary">Télécharger les fichiers à publier</button> <span role="status"></span>'+
     '<p>Si ta fiche est déjà en ligne, colle son adresse ci-dessus, puis copie-la pour l’ENT, Padlet ou Canva.</p>'+
     '<button type="button">Copier l’adresse de la fiche</button>';
@@ -882,7 +876,7 @@ $('exportWeb').onclick=safe(()=>{
       if (!exported) { message.textContent=''; return; }
       const title=exported.title.trim()||'Document MOTIF';
       const html=studentDocumentHTML(exported,studentShareHead(title,target));
-      const cover=await exportCover(exported.pages[0],title);
+      const cover=await exportCover(title);
       const zip=webExportZip([
         {name:target.page,data:new TextEncoder().encode(html)},
         {name:target.image,data:new Uint8Array(await cover.arrayBuffer())},
@@ -975,7 +969,7 @@ async function preparePublicDocument(makeTarget) {
   if (html.size>25*1024*1024) {
     throw Error('La fiche dépasse 25 Mio. Choisis la qualité légère dans le mode Avancé ou raccourcis les extraits.');
   }
-  const cover=await exportCover(exported.pages[0],title);
+  const cover=await exportCover(title);
   return {target,html,cover};
 }
 
@@ -1173,7 +1167,7 @@ async function showPublicLink(url) {
   await copy();
 }
 
-function studentDocumentHTML({pages, documentParts, pageParts, legacyDocumentParts, analysisSource, sync, ...projectData},head='<title>Document MOTIF.</title>') {
+function studentDocumentHTML({pages, documentParts, pageParts, legacyDocumentParts, analysisSource, sync, rhythmGrid, markersVisible, lastCutGroup, ...projectData},head=studentShareHead(projectData.title?.trim()||'Document MOTIF')) {
  const pageMarkup=pages.map((src,index)=>{
    const safeSource=src.replace(/[&"<]/g,char=>({'&':'&amp;','"':'&quot;','<':'&lt;'}[char]));
    return '<div class="page"><img alt="Document, page '+(index+1)+'" src="'+safeSource+'"></div>';
@@ -2878,11 +2872,11 @@ function observeTimeRulers(panel) {
   timelineObserver.observe(panel.querySelector('.waveTimeline'));
 }
 
-function paintAll(){const start = viewStart(), span = viewSpan();for(let i of activeIds){let c=$('multi').querySelector('[data-wave="'+i+'"]'),buf=decoded.get(i);if(!c||!buf)continue;let [a,b]=bounds.get(i)||[0,0],g=c.getContext('2d'),col=colorFor(i),w=c.width,h=c.height;g.clearRect(0,0,w,h);paintQueuedRanges(c,i,start,span,col);g.fillStyle=col+'33';g.fillRect((a-start)/span*w,0,(b-a)/span*w,h);g.strokeStyle=col;g.beginPath();const peaks = waveformPeaks(c, buf, start, span);
+function paintAll(){const start = viewStart(), span = viewSpan();for(let i of activeIds){let c=$('multi').querySelector('[data-wave="'+i+'"]'),buf=decoded.get(i);if(!c||!buf)continue;let [a,b]=bounds.get(i)||[0,0],g=c.getContext('2d'),col=colorFor(i),w=c.width,h=c.height;g.clearRect(0,0,w,h);paintRhythmGrid(c,start,span);paintQueuedRanges(c,i,start,span,col);g.fillStyle=col+'33';g.fillRect((a-start)/span*w,0,(b-a)/span*w,h);g.strokeStyle=col;g.beginPath();const peaks = waveformPeaks(c, buf, start, span);
 for (let x = 0; x < w; x++) {
   g.moveTo(x, h / 2 + peaks[x * 2] * h * .47);
   g.lineTo(x, h / 2 + peaks[x * 2 + 1] * h * .47);
-}g.stroke();g.fillStyle=col;for(let t of [a,b])g.fillRect((t-start)/span*w-2,0,4,h);for(let m of (advancedMode?allMarkers(i):[])){let x=(m.time-start)/span*w;g.fillStyle='#b67b20';g.fillRect(x,0,3,h);g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x,12);g.fill()}paintWaveHandles(c,start,span,a,b,col);paintWaveFade(c,a,b,waveFadeSides.get(c),col);let panel=c.parentElement;paintTimeRuler(panel.querySelector(".waveTimeline"),start,span);panel.querySelector('strong').style.color=col;panel.querySelector('.a').value=a.toFixed(2);panel.querySelector('.b').value=b.toFixed(2);panel.querySelector('small').textContent=start.toFixed(2)+' — '+(start+span).toFixed(2)+' s'}}
+}g.stroke();g.fillStyle=col;for(let t of [a,b])g.fillRect((t-start)/span*w-2,0,4,h);for(let m of (advancedMode&&markersVisible?allMarkers(i):[])){let x=(m.time-start)/span*w;g.fillStyle='#b67b20';g.fillRect(x,0,3,h);g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x,12);g.fill()}paintWaveHandles(c,start,span,a,b,col);paintWaveFade(c,a,b,waveFadeSides.get(c),col);let panel=c.parentElement;paintCutGuide(panel,i);paintTimeRuler(panel.querySelector(".waveTimeline"),start,span);panel.querySelector('strong').style.color=col;panel.querySelector('.a').value=a.toFixed(2);panel.querySelector('.b').value=b.toFixed(2);panel.querySelector('small').textContent=start.toFixed(2)+' — '+(start+span).toFixed(2)+' s'}}
 async function buildMulti(){activeIds=normalizeResourceOrder(resourceOrder,sources.length).filter(i=>activeIds.includes(i));let rev=++multiEpoch;for(let i of activeIds){let b=await decode(i);if(rev!==multiEpoch)return;decoded.set(i,b);if(!bounds.has(i))bounds.set(i,[0,0])}if(rev!==multiEpoch)return;let root=$('multi');timelineObserver?.disconnect();root.replaceChildren();for(let i of activeIds){let panel=document.createElement('article');panel.innerHTML='<strong></strong><canvas class="waveTimeline" role="img"></canvas><canvas class="waveform" width="1200" height="120"></canvas><small></small><div class="tools trackTimes"><label class="timeField"><span>Début</span><input class="a" type="number" aria-label="Début (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><label class="timeField"><span>Fin</span><input class="b" type="number" aria-label="Fin (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><button type="button" aria-label="Lecture/Pause de la piste">Lecture/Pause</button></div>';panel.querySelector('strong').textContent=sources[i].label||sources[i].name;let c=panel.querySelector('.waveform');c.dataset.wave=i;c.tabIndex=0;c.setAttribute('aria-label','Onde audio de '+(sources[i].label||sources[i].name));let a=panel.querySelector('.a'),b=panel.querySelector('.b');a.onchange=b.onchange=()=>{
   if (!editingClipOn(i)) clearSelection();
   draftTrack=i;
@@ -2897,7 +2891,7 @@ async function buildMulti(){activeIds=normalizeResourceOrder(resourceOrder,sourc
   }
   const clip=trackPlaybackClip(i);
   await toggleCreatorPlayback(clip);
-});installMarkerTools(panel,c,i);
+});installMarkerTools(panel,c,i);const cutRuler=document.createElement('div');cutRuler.className='cutGuideRuler';cutRuler.hidden=true;panel.querySelector('.waveTimeline').after(cutRuler);
 let gesture, rangeGesture, fadeGesture, lastSelectionClick;
 const trackLimit = () => usesSyncedBounds(i) ? commonMax() : decoded.get(i).duration;
 c.onkeydown=event=>{
@@ -3003,18 +2997,21 @@ function moveWaveSelection(event) {
   if (gesture?.id !== event.pointerId) return;
   if (!gesture.moved && Math.abs(event.clientX-gesture.x)<4) return;
   gesture.moved=true;
-  const time = pointerTime(event);
+  const rawTime=pointerTime(event);
+  const time=event.altKey?rawTime:snapRhythmTime(rawTime,c.clientWidth);
   const {start,mode}=gesture;
   let {a,b}=gesture;
   if (mode==='left') a=Math.min(time,b);
   else if (mode==='right') b=Math.max(time,a);
   else if (mode==='move') {
-    const delta=Math.max(-a,Math.min(trackLimit()-b,time-start));
+    const left=a+rawTime-start;
+    const delta=Math.max(-a,Math.min(trackLimit()-b,(event.altKey?left:snapRhythmTime(left,c.clientWidth))-a));
     a+=delta;
     b+=delta;
   } else {
-    a=Math.min(time,start);
-    b=Math.max(time,start);
+    const origin=event.altKey?start:snapRhythmTime(start,c.clientWidth);
+    a=Math.min(time,origin);
+    b=Math.max(time,origin);
   }
   setBounds(i,a,b);
 }
@@ -3085,7 +3082,12 @@ c.onpointerup=event=>{
     updateFullscreenRangeControls();
     paintAll();
   }
-  if (moved) capture75(before);
+  if(moved){
+    lastSelectionClick=null;
+    if(transportClip?.source===i&&(transportClip.draft||editingClipOn(i)))stop();
+    paintTransport();
+    capture75(before);
+  }
   if (!moved && start>=a && start<b) {
     const doubleClick=lastSelectionClick &&
       lastSelectionClick.a===a&&lastSelectionClick.b===b &&
@@ -3205,7 +3207,7 @@ async function prepareProject(projectData) {
   const cleanParts=values=>Array.isArray(values)?[...new Set(values.filter(n=>Number.isInteger(n)&&n>0&&n<100))].sort((a,b)=>a-b):[];
   const known=pages.map((_,i)=>Array.isArray(pageParts?.[i])?cleanParts(pageParts[i]):null);
   const legacy=known.includes(null)?cleanParts(legacyDocumentParts??documentParts):[];
-  return {pages,sources,clips,zones,title,buffers,resourceOrder:normalizeResourceOrder(resourceOrder,sources.length),studentMarks:studentMarks??null,analysisSource:Number.isInteger(analysisSource)&&sources[analysisSource]?analysisSource:null,sync:sync!==false,pageParts:known,
+  return {lastCutGroup:typeof projectData.lastCutGroup==='string'?projectData.lastCutGroup:null,rhythmGrid:normalizeRhythmGrid(projectData.rhythmGrid),markersVisible:projectData.markersVisible!==false,pages,sources,clips,zones,title,buffers,resourceOrder:normalizeResourceOrder(resourceOrder,sources.length),studentMarks:studentMarks??null,analysisSource:Number.isInteger(analysisSource)&&sources[analysisSource]?analysisSource:null,sync:sync!==false,pageParts:known,
     legacyDocumentParts:legacy,documentParts:[...new Set([...legacy,...known.flat().filter(Boolean)])].sort((a,b)=>a-b)};
 }
 
@@ -3216,6 +3218,11 @@ async function applyProject(projectData) {
   stop();
   ({pages, sources, clips, zones, documentParts, pageParts, legacyDocumentParts, analysisSource} = projectData);
   studentMarks=projectData.studentMarks;
+  rhythmGrid=projectData.rhythmGrid;
+  markersVisible=projectData.markersVisible;
+  cutGuide=null;
+  lastCutGroup=projectData.lastCutGroup;
+  syncRhythmTools();
   resourceOrder=projectData.resourceOrder;
   zoomFactor=1;
   panFraction=0;
@@ -3278,6 +3285,7 @@ function usesSyncedBounds(index) { return $('sync').checked&&activeIds.includes(
 function selectIndependent(index) {
   const clip=clips[index];
   if (!clip) return;
+  if(transportClip&&!sameTransport(clip))stop();
   selected=index;
   selectedZones.clear();
   const linked=zones.flatMap((zone,i)=>zone.c===index?[i]:[]);
@@ -3299,7 +3307,8 @@ function selectIndependent(index) {
   for (const zone of $('pages').querySelectorAll('[data-zone]')) {
     zone.classList.toggle('selected',Number(zone.dataset.zone)===zoneSelected);
   }
-  status('Extrait sélectionné : '+clip.name+' · ajuste ses bornes, puis clique sur « Enregistrer l’extrait ».');
+  if(pages.length)setPencil(true);
+  else status('Extrait sélectionné : '+clip.name+' · importe un document pour tracer une zone.');
 }
 
 function revealClipOnTimeline(clip) {
@@ -3409,6 +3418,7 @@ $('returnToWave').onclick=()=>{
 
 function addIndependentClips(tracks, name) {
   const groupId = uid(), first = clips.length;
+  lastCutGroup=groupId;
   for (const {variants, kara, ...clip} of tracks) {
     clips.push({
       ...clip, groupId, groupName: name,
@@ -3442,7 +3452,9 @@ $('add').onclick = safe(async () => {
   }
   let name = $('name').value.trim() || nextName();
   if (selected >= 0 && name === clips[selected].name) name = nextName();
+  const before=snap75();
   addIndependentClips(variants(await pairCurrent()), name);
+  capture75(before);
 });
 $('updateClip').onclick=safe(async()=>{
   const index=selected, old=clips[index], all=clips;
@@ -3907,6 +3919,7 @@ document.addEventListener('keydown',safe(async e=>{
   return;
  }
  if(e.altKey)return;
+ if(k==='x'){e.preventDefault();if(!e.repeat)toggleCutGuide();return}
  if(k==='b'){e.preventDefault();if(!e.repeat)setPencil(!drawing);return}
  if(k==='f'||k==='t'){e.preventDefault();if(!e.repeat)void setEditorView(k==='f'?'fullscreen':'cinema');return}
  if(k==='?'){e.preventDefault();if(!e.repeat)openEditShortcuts();return}
@@ -3954,7 +3967,7 @@ function trackPlaybackClip(index) {
   }
   return clip;
 }
-function contextClip(){let i=activeIds.includes(draftTrack)?draftTrack:activeIds[0];return selected>=0?{...clips[selected]}:i!==undefined?trackPlaybackClip(i):null}
+function contextClip(){let i=activeIds.includes(draftTrack)?draftTrack:activeIds[0];return selected>=0?trackPlaybackClip(clips[selected].source):i!==undefined?trackPlaybackClip(i):null}
 document.addEventListener('pointerdown',e=>{if(preview||e.button!==0)return;let t=e.target;if(t.closest('button,input,select,textarea,label,summary,.zone,canvas,.page,#clips > div,.creatorFooter'))return;if(t.closest('#pages,#clips,#editor,main,aside'))clearSelection()});
 
 const creatorFooter=document.createElement('footer');creatorFooter.className='studentFooter creatorFooter';creatorFooter.innerHTML='<div style="flex:1;min-width:180px"><strong id="transportTitle">Découpage en cours</strong><div style="display:flex;align-items:center;gap:8px"><small id="transportElapsed">0:00</small><input id="transportRange" aria-label="Position dans l’extrait" type="range" min="0" max="1" step="0.01" value="0" style="flex:1;min-width:60px"><small id="transportTotal">0:00</small></div></div><button id="transportToggle">Lecture</button><button id="transportStop" title="Arrêter la lecture" aria-label="Arrêter la lecture">■</button><button id="transportRestart">Recommencer</button><label><input id="transportLoop" type="checkbox"> Boucle</label><div id="transportSelection" hidden><button id="transportPlaySelection">Écouter la sélection</button></div>';document.body.append(creatorFooter);
@@ -4376,7 +4389,7 @@ window.addEventListener('dragleave',e=>{if(!hasFiles(e))return;dropDepth=Math.ma
 window.addEventListener('blur',clearDrop);
 window.addEventListener('drop',async e=>{if(!hasFiles(e))return;e.preventDefault();clearDrop();if(preview||dropBusy)return;const files=Array.from(e.dataTransfer.files);if(!files.length)return;dropBusy=true;try{const projects=[],docs=[],audios=[],unknown=[];for(const f of files){if(/\.(motif|json)$/i.test(f.name))projects.push(f);else if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'||f.type.startsWith('image/')||/\.(png|jpe?g|webp|gif)$/i.test(f.name))docs.push(f);else if(f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|flac|aac|aif|aiff|opus)$/i.test(f.name))audios.push(f);else unknown.push(f.name)}if(projects.length>1||(projects.length&&(docs.length||audios.length)))throw Error('Dépose un projet .motif seul, puis ajoute les ressources séparément.');if(projects.length){if(!await openProject(projects[0]))return}for(const f of docs){try{await importDocuments([f])}catch(err){unknown.push(f.name+' : '+err.message)}}for(const f of audios){try{await importAudioFiles([f])}catch(err){unknown.push(f.name+' : '+err.message)}}if(unknown.length)alert('Fichiers non importés : '+unknown.join('\n'));}catch(err){alert(err.message)}finally{dropBusy=false}});
 // V0.7 — local workspace, independent of the audio engine.
-const home=document.createElement('div');home.id='motifHome';home.innerHTML=`<nav><div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><button id="homeTheme">Thème</button><button id="homeSettings">Paramètres</button><button id="homeHelp">Guide</button><button id="homeAbout">À propos</button></nav><div class="homeContent"><small>ATELIER DE CRÉATION · V0.9.8</small><h2>Bienvenue dans votre atelier Motif.</h2><p>Ajoutez des extraits audio à un PDF ou à une image, puis partagez la fiche avec vos élèves.</p><div class="homeActions"><button class="primary" id="homeNew"><b>＋ Nouveau projet</b><small>Créer un document interactif</small></button><button id="homeOpen"><b>Ouvrir un projet</b><small>Importer un fichier .motif</small></button><button id="tryDemo" type="button">Essayer avec un exemple</button><button id="homeResume" hidden><b>Reprendre le projet</b><small>Retour à l’atelier</small></button></div><div class="homeHeading"><h3>Mes projets récents</h3><span id="homeCount"></span></div><div id="homeLibrary"></div><div class="homeDrop">Glissez vos fichiers ici<br><small>PDF · MP3 · WAV · MOTIF</small></div><p id="homeNotice" role="status">Vos projets restent dans ce navigateur. Conservez aussi vos fichiers .motif.</p><div class="motifCredit">Conçu par Cian Reid · 2026 · V0.9.8</div></div>`;document.body.append(home);
+const home=document.createElement('div');home.id='motifHome';home.innerHTML=`<nav><div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><button id="homeTheme">Thème</button><button id="homeSettings">Paramètres</button><button id="homeHelp">Guide</button><button id="homeAbout">À propos</button></nav><div class="homeContent"><small>ATELIER DE CRÉATION · V0.9.9</small><h2>Bienvenue dans votre atelier Motif.</h2><p>Ajoutez des extraits audio à un PDF ou à une image, puis partagez la fiche avec vos élèves.</p><div class="homeActions"><button class="primary" id="homeNew"><b>＋ Nouveau projet</b><small>Créer un document interactif</small></button><button id="homeOpen"><b>Ouvrir un projet</b><small>Importer un fichier .motif</small></button><button id="tryDemo" type="button">Essayer avec un exemple</button><button id="homeResume" hidden><b>Reprendre le projet</b><small>Retour à l’atelier</small></button></div><div class="homeHeading"><h3>Mes projets récents</h3><span id="homeCount"></span></div><div id="homeLibrary"></div><div class="homeDrop">Glissez vos fichiers ici<br><small>PDF · MP3 · WAV · MOTIF</small></div><p id="homeNotice" role="status">Vos projets restent dans ce navigateur. Conservez aussi vos fichiers .motif.</p><div class="motifCredit">Conçu par Cian Reid · 2026 · V0.9.9</div></div>`;document.body.append(home);
 function showMotifIntro() {
   const root=document.documentElement;
   const splash=$('motifSplash');
@@ -4400,11 +4413,57 @@ function showMotifIntro() {
 }
 
 const back=document.createElement('button');back.id='homeBack';back.textContent='Accueil';document.querySelector('header').prepend(back);const indicator=document.createElement('small');indicator.id='localSave';indicator.setAttribute('role','status');document.querySelector('header').append(indicator);
+const saveRecovery=document.createElement('button');
+saveRecovery.id='localSaveRecovery';saveRecovery.type='button';
+saveRecovery.textContent='Télécharger une copie (.motif)';saveRecovery.hidden=true;
+saveRecovery.onclick=()=>$('save').click();
+indicator.after(saveRecovery);
+$('openSubmission').onclick=()=>$('load').click();
 let workspaceId=null,lastSignature=null,dirtyTimer,navBusy=false,writeQueue=Promise.resolve(),dbPromise;const uid=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);const populated=()=>!!(pages.length||sources.length||clips.length||zones.length);let prefs={theme:'light',intro:true,fi:.1,fo:.2};try{Object.assign(prefs,JSON.parse(localStorage.getItem('motif-prefs')||'{}'))}catch{}function persistPrefs(){try{localStorage.setItem('motif-prefs',JSON.stringify(prefs))}catch{}}function applyTheme(){let dark=false;try{dark=localStorage.getItem('motif-mode')==='advanced'}catch{}document.body.classList.toggle('dark',dark)}applyTheme();$('fi').value=prefs.fi;$('fo').value=prefs.fo;showMotifIntro();
 function database(){return dbPromise??=new Promise((resolve,reject)=>{try{let r=indexedDB.open('motif-workspace',1);r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Stockage bloqué'))}catch(e){reject(e)}})}
 async function dbOp(mode,fn){let db=await database();return new Promise((resolve,reject)=>{let tx=db.transaction('projects',mode),r=fn(tx.objectStore('projects'));tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(tx.error||r.error||Error('Stockage indisponible'))})}
-function signature(){return JSON.stringify([studentMarks,resourceOrder,$('projectName').value,pages.map(x=>x.length),sources.map(x=>[x.name,x.label,x.data.length,x.markers,x.form93]),clips,zones,documentParts,pageParts,legacyDocumentParts,analysisSource,$('sync').checked])}let prevPages=[],prevAudio=[];function changed(sig){return sig!==lastSignature||pages.some((p,i)=>p!==prevPages[i])||sources.some((s,i)=>s.data!==prevAudio[i])}
-function saveLocal(force=false){if(!populated())return Promise.resolve(true);let sig=signature();if(!force&&!changed(sig))return writeQueue;workspaceId??=uid();let id=workspaceId,p=structuredClone(project());let record={id,title:p.title||'Projet sans titre',updated:Date.now(),data:p};lastSignature=sig;prevPages=pages.slice();prevAudio=sources.map(s=>s.data);indicator.textContent='Enregistrement local…';writeQueue=writeQueue.catch(()=>{}).then(async()=>{try{await dbOp('readwrite',s=>s.put(record));indicator.textContent='Enregistré localement';return true}catch(e){lastSignature=null;indicator.textContent='Sauvegarde locale impossible — enregistre un .motif';$('homeNotice').textContent=indicator.textContent;return false}});return writeQueue}
+function signature(){return JSON.stringify([rhythmGrid,markersVisible,lastCutGroup,studentMarks,resourceOrder,$('projectName').value,pages.map(x=>x.length),sources.map(x=>[x.name,x.label,x.data.length,x.markers,x.form93]),clips,zones,documentParts,pageParts,legacyDocumentParts,analysisSource,$('sync').checked])}let prevPages=[],prevAudio=[];function changed(sig){return sig!==lastSignature||pages.some((p,i)=>p!==prevPages[i])||sources.some((s,i)=>s.data!==prevAudio[i])}
+let pendingSaves=0;
+function saveLocal(force=false){
+  if(!populated())return Promise.resolve(true);
+  const sig=signature(),modified=changed(sig);
+  if(!force&&!modified)return writeQueue;
+  workspaceId??=uid();
+  const id=workspaceId,data=structuredClone(project());
+  const record={id,title:data.title||'Projet sans titre',updated:Date.now(),data};
+  lastSignature=sig;prevPages=pages.slice();prevAudio=sources.map(s=>s.data);
+  indicator.textContent='Enregistrement local…';
+  pendingSaves++;
+  writeQueue=writeQueue.catch(()=>{}).then(async()=>{
+    try{
+      const existing=await dbOp('readonly',store=>store.get(id));
+      if(existing){
+        record.previous=modified?{updated:existing.updated,data:existing.data}:existing.previous;
+      }
+      try{await dbOp('readwrite',store=>store.put(record))}
+      catch(error){
+        if(error.name!=='QuotaExceededError'||!record.previous)throw error;
+        delete record.previous;
+        await dbOp('readwrite',store=>store.put(record));
+      }
+      if(workspaceId===id){
+        const time=new Date(record.updated).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+        indicator.textContent='Enregistré sur cet appareil à '+time;
+        saveRecovery.hidden=true;
+      }
+      return true;
+    }catch(error){
+      if(workspaceId===id){
+        lastSignature=null;
+        indicator.textContent='Sauvegarde locale impossible';
+        saveRecovery.hidden=false;
+        $('homeNotice').textContent=indicator.textContent+' — télécharge une copie .motif.';
+      }
+      return false;
+    }finally{pendingSaves--}
+  });
+  return writeQueue;
+}
 function editorView(){document.body.classList.remove('homeMode');home.hidden=true;paintTransport()}
 async function homeView(){if(preview)$('preview').click();stop();await saveLocal();document.body.classList.add('homeMode');home.hidden=false;$('homeResume').hidden=!populated();await library()}
 async function resetWorkspace(){if(preview)$('preview').click();await applyProject(await prepareProject({pages: [], sources: [], clips: [], zones: [], title: ''}));workspaceId=null;lastSignature=null;prevPages=[];prevAudio=[];draftTrack=null;drawing=false;$('fi').value=prefs.fi;$('fo').value=prefs.fo;indicator.textContent='Nouveau projet'}
@@ -4414,18 +4473,25 @@ async function library(){let root=$('homeLibrary');root.replaceChildren();try{le
 if (!await preserve()) return;
 await applyProject(next);
 workspaceId = r.id;
-lastSignature = null;
+lastSignature = signature();prevPages=pages.slice();prevAudio=sources.map(source=>source.data);
 editorView();
 indicator.textContent = 'Projet ouvert';
-};thumb.onclick=()=>guard(openRecent);title.style.cursor='pointer';title.onclick=()=>guard(openRecent);action('Ouvrir',openRecent);tools.lastElementChild.classList.add('primary');action('Renommer',async()=>{let n=prompt('Nom du projet',r.title)?.trim();if(!n)return;if(workspaceId===r.id){$('projectName').value=n;await saveLocal(true)}else{r.title=r.data.title=n;await dbOp('readwrite',s=>s.put(r))}await library()});action('Dupliquer',async()=>{let copy=structuredClone(r);copy.id=uid();copy.title=copy.data.title=r.title+' — copie';copy.updated=Date.now();await dbOp('readwrite',s=>s.put(copy));await library()});action('Supprimer',async()=>{if(!confirm('Supprimer cette copie locale ? Les fichiers .motif téléchargés restent intacts.'))return;await writeQueue;if(workspaceId===r.id)await resetWorkspace();await dbOp('readwrite',s=>s.delete(r.id));$('homeResume').hidden=!populated();await library()});card.append(thumb,title,info,tools);root.append(card)}}catch(e){root.textContent='Bibliothèque locale indisponible. Utilisez les fichiers .motif.'}}
+};thumb.onclick=()=>guard(openRecent);title.style.cursor='pointer';title.onclick=()=>guard(openRecent);action('Ouvrir',openRecent);tools.lastElementChild.classList.add('primary');
+if(r.previous)action('Ouvrir la sauvegarde précédente',async()=>{
+  if(!await preserve())return;
+  const copy=await prepareProject({...r.previous.data,title:r.title+' — récupération'});
+  await applyProject(copy);
+  workspaceId=uid();lastSignature=null;saveRecovery.hidden=true;
+  editorView();await saveLocal();
+});action('Renommer',async()=>{let n=prompt('Nom du projet',r.title)?.trim();if(!n)return;if(workspaceId===r.id){$('projectName').value=n;await saveLocal(true)}else{r.title=r.data.title=n;await dbOp('readwrite',s=>s.put(r))}await library()});action('Dupliquer',async()=>{let copy=structuredClone(r);copy.id=uid();copy.title=copy.data.title=r.title+' — copie';copy.updated=Date.now();await dbOp('readwrite',s=>s.put(copy));await library()});action('Supprimer',async()=>{if(!confirm('Supprimer cette copie locale ? Les fichiers .motif téléchargés restent intacts.'))return;await writeQueue;if(workspaceId===r.id)await resetWorkspace();await dbOp('readwrite',s=>s.delete(r.id));$('homeResume').hidden=!populated();await library()});card.append(thumb,title,info,tools);root.append(card)}}catch(e){root.textContent='Bibliothèque locale indisponible. Utilisez les fichiers .motif.'}}
 $('tryDemo').onclick=safe(async()=>{const response=await fetch('./exemple.motif');if(!response.ok)throw Error('Exemple indisponible.');await openProject(await response.blob())});
 $('homeNew').onclick=()=>guard(async()=>{if(await preserve()){await resetWorkspace();editorView()}});$('homeResume').onclick=editorView;back.onclick=()=>guard(homeView);$('homeOpen').onclick=$('openFromEditor').onclick=()=>$('load').click();
 // Existing drop importer handles the files; start a fresh workspace for resource drops on home.
 window.addEventListener('drop',e=>{if(!hasFiles(e)||!document.body.classList.contains('homeMode'))return;let files=Array.from(e.dataTransfer.files);if(files.some(f=>/\.(motif|json)$/i.test(f.name)))return;if(populated()){e.stopImmediatePropagation();e.preventDefault();clearDrop();guard(async()=>{if(!await preserve())return;await resetWorkspace();editorView();for(let f of files){if(/\.pdf$/i.test(f.name)||f.type.startsWith('image/'))await importDocuments([f]);else if(f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|flac|aac|aiff?)$/i.test(f.name))await importAudioFiles([f]);else alert('Format non reconnu : '+f.name)}await saveLocal()})}else editorView()},true);
 function toggleTheme(){prefs.theme=document.body.classList.contains('dark')?'light':'dark';applyTheme();persistPrefs()}$('theme').onclick=$('homeTheme').onclick=toggleTheme;
 $('homeSettings').onclick=()=>{let d=document.createElement('dialog');d.innerHTML='<h3>Paramètres</h3><label><input id="prefIntro" type="checkbox"> Animation de démarrage</label><label>Fondu entrée (s) <input id="prefFi" type="number" min="0" max="10" step="0.05"></label><label>Fondu sortie (s) <input id="prefFo" type="number" min="0" max="10" step="0.05"></label><p><small>Les fondus par défaut concernent les nouveaux projets.</small></p><button class="primary">Enregistrer</button>';document.body.append(d);d.querySelector('#prefIntro').checked=prefs.intro;d.querySelector('#prefFi').value=prefs.fi;d.querySelector('#prefFo').value=prefs.fo;d.querySelector('button').onclick=()=>{prefs={intro:d.querySelector('#prefIntro').checked,fi:Math.max(0,Math.min(10,+d.querySelector('#prefFi').value)),fo:Math.max(0,Math.min(10,+d.querySelector('#prefFo').value))};persistPrefs();applyTheme();d.close()};d.onclose=()=>d.remove();d.showModal()};$('homeHelp').onclick=()=>alert('1. Créez un projet et importez un PDF et des audios.\n2. Sélectionnez un passage et créez un extrait.\n3. Tracez une zone sur le document.\n4. Activez le crayon avec B pour dessiner. Désactivez-le et utilisez Maj + clic pour sélectionner plusieurs zones.\n5. Dans Partager aux élèves, téléchargez la fiche HTML et déposez-la sur l’ENT.\n6. Enregistrez aussi une copie .motif.');
-$('homeAbout').onclick=()=>{const d=document.createElement('dialog');d.className='motifAbout';d.innerHTML=`<div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><p>MOTIF est un atelier de création de documents interactifs né des besoins de terrain en éducation musicale. Il vise à faciliter l’accès aux ressources sonores et à favoriser l’autonomie des élèves.</p><h3>Conception et direction du projet</h3><p><b>Cian Reid</b><br>Professeur d’éducation musicale et de chant choral<br>Formateur académique au numérique éducatif · Académie de Versailles<br>Membre du GEP de l’académie de Versailles</p><p>Développement assisté par intelligence artificielle. Projet personnel indépendant, sans validation institutionnelle revendiquée.</p><h3>Nos engagements</h3><p>Gratuité, absence de compte obligatoire, traitement local des ressources, autonomie des exports et pérennité des productions.</p><h3>Historique des versions</h3><p><b>0.9.8</b> — Timeline avec zoom, fondus sur la forme d’onde, modes cinéma et plein écran, et création de plusieurs extraits en une passe.<br>Nouvelle identité visuelle — Logo, icônes et animation de démarrage.<br><b>0.6</b> — Visite guidée interactive, accueil, bibliothèque de projets récents, sauvegarde automatique et personnalisation de l’atelier.<br><b>0.5</b> — Fiabilisation de la lecture audio et glisser-déposer des ressources et projets.<br><b>0.4</b> — Identité visuelle de MOTIF et amélioration du lecteur audio.<br><b>0.3</b> — Gestion multipiste, synchronisation des extraits, versions chantées et instrumentales, raccourcis clavier.<br><b>0.2</b> — Découpage audio sur forme d’onde et personnalisation des fondus.<br><b>0.1</b> — Création de documents interactifs associant PDF et extraits sonores.</p><p><small>Conçu par Cian Reid · 2026. Licence de diffusion à définir.</small></p><button class="primary">Fermer</button>`;document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()};
-setInterval(()=>{if(!document.body.classList.contains('homeMode')&&!dropBusy&&!navBusy)saveLocal()},2500);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!navBusy)saveLocal()});window.addEventListener('beforeunload',e=>{if(populated()&&changed(signature())){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(document.body.classList.contains('homeMode')&&!e.target.closest('dialog')&&!['Enter',' ','Tab'].includes(e.key))e.stopImmediatePropagation()},true);homeView();
+$('homeAbout').onclick=()=>{const d=document.createElement('dialog');d.className='motifAbout';d.innerHTML=`<div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><p>MOTIF est un atelier de création de documents interactifs né des besoins de terrain en éducation musicale. Il vise à faciliter l’accès aux ressources sonores et à favoriser l’autonomie des élèves.</p><h3>Conception et direction du projet</h3><p><b>Cian Reid</b><br>Professeur d’éducation musicale et de chant choral<br>Formateur académique au numérique éducatif · Académie de Versailles<br>Membre du GEP de l’académie de Versailles</p><p>Développement assisté par intelligence artificielle. Projet personnel indépendant, sans validation institutionnelle revendiquée.</p><h3>Nos engagements</h3><p>Gratuité, absence de compte obligatoire, traitement local des ressources, autonomie des exports et pérennité des productions.</p><h3>Historique des versions</h3><p><b>0.9.9</b> — Repères de découpage, grille rythmique et récupération des sauvegardes.<br><b>0.9.9</b> — Timeline avec zoom, fondus sur la forme d’onde, modes cinéma et plein écran, et création de plusieurs extraits en une passe.<br>Nouvelle identité visuelle — Logo, icônes et animation de démarrage.<br><b>0.6</b> — Visite guidée interactive, accueil, bibliothèque de projets récents, sauvegarde automatique et personnalisation de l’atelier.<br><b>0.5</b> — Fiabilisation de la lecture audio et glisser-déposer des ressources et projets.<br><b>0.4</b> — Identité visuelle de MOTIF et amélioration du lecteur audio.<br><b>0.3</b> — Gestion multipiste, synchronisation des extraits, versions chantées et instrumentales, raccourcis clavier.<br><b>0.2</b> — Découpage audio sur forme d’onde et personnalisation des fondus.<br><b>0.1</b> — Création de documents interactifs associant PDF et extraits sonores.</p><p><small>Conçu par Cian Reid · 2026. Licence de diffusion à définir.</small></p><button class="primary">Fermer</button>`;document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()};
+setInterval(()=>{if(!document.body.classList.contains('homeMode')&&!dropBusy&&!navBusy)saveLocal()},2500);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!navBusy)saveLocal()});window.addEventListener('beforeunload',e=>{if(populated()&&(pendingSaves||changed(signature()))){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(document.body.classList.contains('homeMode')&&!e.target.closest('dialog')&&!['Enter',' ','Tab'].includes(e.key))e.stopImmediatePropagation()},true);homeView();
 
 // V0.7 — guided tour of the actual editor, without modifying project data.
 function openEditShortcuts() {
@@ -4437,7 +4503,7 @@ function openEditShortcuts() {
     ['Maj + clic','Ajouter ou retirer une zone de la sélection'],
     ['Ctrl/⌘ + clic','Ajouter ou retirer une plage de la sélection en plein écran'],
     ['Suppr / Retour arrière','Supprimer les plages sélectionnées en plein écran'],
-    ['Ctrl/⌘ + Z','Annuler'],['Ctrl + Y ou ⌘ + Maj + Z','Rétablir'],['Échap','Quitter le crayon ou effacer la sélection'],
+    ['X','Afficher ou effacer les repères du dernier découpage'],['M','Poser un marqueur (mode avancé)'],['Ctrl/⌘ + Z','Annuler'],['Ctrl + Y ou ⌘ + Maj + Z','Rétablir'],['Échap','Quitter le crayon ou effacer la sélection'],
   ]) {
     const key=document.createElement('dt'), description=document.createElement('dd');
     key.textContent=keys;
@@ -4489,10 +4555,15 @@ $('homeHelp').onclick=openGuide;const editorGuide=document.createElement('button
 function allMarkers(i){return $('sync').checked?(sources[0]?.markers||[]):(sources[i]?.markers||[])}
 function installMarkerTools(panel,c,i){
  const ruler=document.createElement('div');ruler.className='markerRuler advancedOnly';panel.insertBefore(ruler,c);
- const draw=()=>{ruler.replaceChildren();for(const m of allMarkers(i)){let x=(m.time-viewStart())/viewSpan();if(x<0||x>1)continue;let b=document.createElement('button');b.textContent=m.name;b.style.left=(x*100)+'%';b.title=m.time.toFixed(2)+' s · double-clic pour renommer';ruler.append(b);b.ondblclick=e=>{e.stopPropagation();let input=document.createElement('input');input.value=m.name;input.className='markerEdit77';input.style.left=b.style.left;b.replaceWith(input);input.focus();input.select();let done=false;const finish=save=>{if(done)return;done=true;if(save&&input.value.trim())m.name=input.value.trim();refreshRulers();capture75()};input.onblur=()=>finish(true);input.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter')finish(true);if(ev.key==='Escape')finish(false)};input.onpointerdown=ev=>ev.stopPropagation()};b.oncontextmenu=e=>{e.preventDefault();if(confirm('Supprimer ce marqueur ?')){let a=allMarkers(i);a.splice(a.indexOf(m),1);refreshRulers()}};b.onpointerdown=e=>{if(e.button!==0)return;e.stopPropagation();b.setPointerCapture(e.pointerId);let x=e.clientX,t=m.time,moved=false; b.onpointermove=ev=>{if(!moved&&Math.abs(ev.clientX-x)<4)return;moved=true;m.time=Math.max(0,Math.min(scaleMax(),t+(ev.clientX-x)/ruler.clientWidth*viewSpan()));b.style.left=((m.time-viewStart())/viewSpan()*100)+'%';paintAll()};b.onpointerup=b.onpointercancel=()=>{b.onpointermove=null;if(moved)refreshRulers()}}}};
+ const draw=()=>{ruler.hidden=!markersVisible;ruler.replaceChildren();if(!markersVisible)return;for(const m of allMarkers(i)){let x=(m.time-viewStart())/viewSpan();if(x<0||x>1)continue;let b=document.createElement('button');b.textContent=m.name;b.style.left=(x*100)+'%';b.title=m.time.toFixed(2)+' s · double-clic pour renommer';if(m.color)b.style.borderColor=m.color;ruler.append(b);b.onclick=()=>locateRulerTime(i,m.time);b.ondblclick=e=>{e.stopPropagation();let input=document.createElement('input');input.value=m.name;input.className='markerEdit77';input.style.left=b.style.left;b.replaceWith(input);input.focus();input.select();let done=false;const finish=save=>{if(done)return;done=true;if(save&&input.value.trim())m.name=input.value.trim();refreshRulers();capture75()};input.onblur=()=>finish(true);input.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter')finish(true);if(ev.key==='Escape')finish(false)};input.onpointerdown=ev=>ev.stopPropagation()};b.oncontextmenu=e=>showEditorMenu(e,[
+  ['Renommer…',()=>b.ondblclick(e)],
+  ...[['Violet','#9868ee'],['Bleu','#4797ca'],['Vert','#58a881'],['Orange','#d9a442']].map(([label,color])=>
+    ['Couleur · '+label,()=>{m.color=color;refreshRulers();capture75()}]),
+  ['Supprimer le marqueur',()=>{let a=allMarkers(i);a.splice(a.indexOf(m),1);refreshRulers();capture75()}],
+]);b.onpointerdown=e=>{if(e.button!==0)return;e.stopPropagation();b.setPointerCapture(e.pointerId);let x=e.clientX,t=m.time,moved=false; b.onpointermove=ev=>{if(!moved&&Math.abs(ev.clientX-x)<4)return;moved=true;m.time=Math.max(0,Math.min(scaleMax(),t+(ev.clientX-x)/ruler.clientWidth*viewSpan()));b.style.left=((m.time-viewStart())/viewSpan()*100)+'%';paintAll()};b.onpointerup=b.onpointercancel=()=>{b.onpointermove=null;if(moved){refreshRulers();capture75()}}}}};
  ruler.ondblclick=e=>{if(e.target!==ruler)return;let t=viewStart()+(e.clientX-ruler.getBoundingClientRect().left)/ruler.clientWidth*viewSpan();addMarker(i,t)};ruler._refresh=draw;draw();}
 function refreshRulers(){document.querySelectorAll('.markerRuler').forEach(r=>r._refresh());paintAll()}
-function addMarker(i,t){if(!sources[i])return;let target=$('sync').checked?0:i;let a=sources[target].markers??=[];a.push({time:Math.max(0,Math.min(scaleMax(),t)),name:'Repère '+(a.length+1)});refreshRulers()}
+function addMarker(i,t){if(!sources[i])return;let target=$('sync').checked?0:i;let a=sources[target].markers??=[];a.push({time:Math.max(0,Math.min(scaleMax(),t)),name:'Repère '+(a.length+1)});markersVisible=true;syncRhythmTools();refreshRulers();capture75()}
 // V0.9.4: single workspace.
 const v7=document.createElement('div');v7.id='v7Tools';v7.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0';v7.innerHTML='<span id="v7Advanced"><label>Vitesse <select id="v7Speed"><option value="1">1×</option><option value="0.75">0,75×</option><option value="0.5">0,5×</option></select></label> <button id="v7Norm">Normaliser l’extrait</button> <label>Qualité export <select id="v7Quality"><option value="auto" selected>Auto (poids limité)</option><option value="original">Originale</option><option value="medium">Extraits stéréo préparés</option><option value="low">Compacte</option></select></label></span>';$('multi').before(v7);
 $('v7Speed').onchange=()=>{creatorAudio.preservesPitch=true;creatorAudio.webkitPreservesPitch=true;creatorAudio.playbackRate=+$('v7Speed').value};
@@ -4501,10 +4572,141 @@ async function v7Compress(p,quality=$('v7Quality').value){if(quality==='original
 
 // V0.9.4 — workspace tools
 let advancedMode=false, zoomFactor=1, panFraction=0;
+let rhythmGrid=normalizeRhythmGrid(), markersVisible=true, cutGuide=null, lastCutGroup=null;
+
+function normalizeRhythmGrid(input={}){
+  const {enabled=false,bpm=120,beats=4,unit=4,offset=0,snap=false}=input||{};
+  return {enabled:enabled===true,bpm:Number.isFinite(bpm)?Math.max(20,Math.min(400,bpm)):120,
+    beats:Number.isInteger(beats)&&beats>=1&&beats<=16?beats:4,unit:[2,4,8,16].includes(unit)?unit:4,
+    offset:Number.isFinite(offset)?Math.max(0,offset):0,snap:snap===true};
+}
+function rhythmIntervals(width,span){
+  const beat=60/rhythmGrid.bpm*4/rhythmGrid.unit;
+  const pixels=width*beat/span;
+  const division=pixels>=96?4:pixels>=48?2:1;
+  return {beat,step:pixels>=12?beat/division:beat*rhythmGrid.beats};
+}
+function snapRhythmTime(time,width){
+  if(!advancedMode||!rhythmGrid.enabled||!rhythmGrid.snap)return time;
+  const {step}=rhythmIntervals(width,viewSpan());
+  return rhythmGrid.offset+Math.round((time-rhythmGrid.offset)/step)*step;
+}
+function paintRhythmGrid(canvas,start,span){
+  if(!advancedMode||!rhythmGrid.enabled)return;
+  const {beat,step}=rhythmIntervals(canvas.clientWidth||canvas.width,span);
+  const measure=beat*rhythmGrid.beats;
+  const scale=canvas.width/span,g=canvas.getContext('2d'),height=canvas.height;
+  const end=start+span,offset=rhythmGrid.offset;
+  const stride=measure* Math.max(1,Math.ceil(8/(measure*(canvas.clientWidth||canvas.width)/span)));
+  const startMeasure=Math.floor((start-offset)/stride);
+  g.save();
+  for(let n=startMeasure;offset+n*stride<=end;n++){
+    const x=(offset+n*stride-start)*scale;
+    if(n%2!==0){g.fillStyle='rgba(155,131,222,.10)';g.fillRect(x,0,stride*scale,height)}
+    g.fillStyle='rgba(171,148,239,.58)';g.fillRect(x,0,2,height);
+    if(stride===measure&&measure*scale>36&&x>=0){
+      g.font='600 13px system-ui';g.fillStyle='rgba(215,195,255,.92)';
+      g.fillText(String(n+1),x+5,16);
+    }
+  }
+  if(step<measure){
+    for(let n=Math.ceil((start-offset)/step);offset+n*step<end;n++){
+      const time=n*step,x=(offset+time-start)*scale;
+      g.fillStyle=Math.abs(time/beat-Math.round(time/beat))<.001?'rgba(152,126,207,.34)':'rgba(152,126,207,.19)';
+      g.fillRect(x,0,1,height);
+    }
+  }
+  g.restore();
+}
+function toggleCutGuide(){
+  if(cutGuide){cutGuide=null}
+  else{
+    const last=clips.find(clip=>lastCutGroup&&clip.groupId===lastCutGroup)||clips.at(-1);
+    if(!last){status('Crée un extrait pour afficher ses repères.');return}
+    const group=last.groupId?clips.filter(clip=>clip.groupId===last.groupId):[last];
+    cutGuide=group.map(({source,start,end})=>({source,start,end}));
+  }
+  $('cutGuide').setAttribute('aria-pressed',String(!!cutGuide));
+  paintAll();
+}
+function locateRulerTime(i,time){
+  if(time<viewStart()||time>viewStart()+viewSpan())updateView77(zoomFactor,time-viewSpan()/2);
+  const clip=trackPlaybackClip(i);
+  if(!clip)return;
+  if(time>=clip.start&&time<=clip.end)seekCreator(time-clip.start,false,clip);
+  else{
+    stop();
+    draftTrack=i;
+    const duration=decoded.get(i)?.duration||0;
+    seekCreator(time,false,{...clip,start:0,end:duration,draft:true});
+  }
+}
+function paintCutGuide(panel,i){
+  const ruler=panel.querySelector('.cutGuideRuler');
+  if(!ruler)return;
+  const range=cutGuide?.find(item=>item.source===i);
+  if(ruler.range!==range){
+    ruler.range=range;
+    ruler.replaceChildren();
+    if(range)for(const [label,time] of [['Début précédent',range.start],['Fin précédente',range.end]]){
+      const button=document.createElement('button');
+      button.type='button';button.textContent=label;
+      button.title=label+' · '+formatRulerTime(time,.01,true);
+      button.dataset.time=String(time);button.onclick=()=>locateRulerTime(i,time);
+      ruler.append(button);
+    }
+  }
+  ruler.hidden=!range;
+  for(const button of ruler.children){
+    const percent=(Number(button.dataset.time)-viewStart())*100/viewSpan();
+    button.style.left=Math.max(0,Math.min(100,percent))+'%';
+    button.style.transform='translateX(-'+Math.max(0,Math.min(100,percent))+'%)';
+  }
+}
+function syncRhythmTools(){
+  $('rhythmEnabled').checked=rhythmGrid.enabled;
+  $('rhythmBpm').value=rhythmGrid.bpm;
+  $('rhythmBeats').value=rhythmGrid.beats;
+  $('rhythmUnit').value=rhythmGrid.unit;
+  $('rhythmOffset').value=rhythmGrid.offset;
+  $('rhythmSnap').checked=rhythmGrid.snap;
+  $('markersVisible').checked=markersVisible;
+  $('cutGuide').setAttribute('aria-pressed',String(!!cutGuide));
+}
 try{advancedMode=localStorage.getItem('motif-mode')==='advanced'}catch{}
 function viewSpan(){return scaleMax()/zoomFactor}function viewStart(){return (scaleMax()-viewSpan())*panFraction}
 const readerOptions={loop:true,speed:true,practice:false};
-const bar75=document.createElement('div');bar75.className='tools';bar75.innerHTML=`<label>Atelier <select id="mode75"><option value="essential">Essentiel</option><option value="advanced">Avancé</option></select></label><div class="historyPair" role="group" aria-label="Historique"><button id="undo75" aria-label="Annuler" title="Annuler (Ctrl/⌘ Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></svg></button><button id="redo75" aria-label="Rétablir" title="Rétablir (Ctrl+Y ou ⌘⇧Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/></svg></button></div><span class="advancedOnly"><label>Zoom <select id="zoom75"><option>1</option><option>2</option><option>4</option><option>8</option></select>×</label> <label>Navigation <input id="pan75" type="range" min="0" max="100" value="0"></label> <button id="zoomClip75">Zoom sur l’extrait</button> <button id="marker75">+ Marqueur</button></span>`;v7.before(bar75);
+const bar75=document.createElement('div');bar75.className='tools';bar75.innerHTML=`<label>Atelier <select id="mode75"><option value="essential">Essentiel</option><option value="advanced">Avancé</option></select></label><div class="historyPair" role="group" aria-label="Historique"><button id="undo75" aria-label="Annuler" title="Annuler (Ctrl/⌘ Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></svg></button><button id="redo75" aria-label="Rétablir" title="Rétablir (Ctrl+Y ou ⌘⇧Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/></svg></button></div><button id="cutGuide" aria-pressed="false" aria-keyshortcuts="X" type="button">Repères (X)</button><span class="advancedOnly"><label>Zoom <select id="zoom75"><option>1</option><option>2</option><option>4</option><option>8</option></select>×</label> <label>Navigation <input id="pan75" type="range" min="0" max="100" value="0"></label> <button id="zoomClip75">Zoom sur l’extrait</button> <button id="marker75">+ Marqueur</button></span>`;v7.before(bar75);
+const rhythmTools=document.createElement('details');
+rhythmTools.id='rhythmTools';
+rhythmTools.className='advancedOnly';
+rhythmTools.innerHTML=`<summary>Grille rythmique et marqueurs</summary><div class="tools">
+<label><input id="rhythmEnabled" type="checkbox"> Afficher la grille</label>
+<label>Tempo <input id="rhythmBpm" type="number" min="20" max="400" step="1"> BPM</label>
+<label>Mesure <input id="rhythmBeats" aria-label="Temps par mesure" type="number" min="1" max="16" step="1"> /
+<select id="rhythmUnit" aria-label="Unité de la signature rythmique"><option>2</option><option>4</option><option>8</option><option>16</option></select></label>
+<label>Premier temps <input id="rhythmOffset" type="number" min="0" step=".001"> s</label>
+<button id="rhythmAnchor" type="button">Premier temps au curseur</button>
+<label><input id="rhythmSnap" type="checkbox"> Aimantation des bornes</label>
+<label><input id="markersVisible" type="checkbox"> Afficher les marqueurs</label></div>`;
+bar75.append(rhythmTools);
+$('cutGuide').onclick=toggleCutGuide;
+rhythmTools.onchange=()=>{
+  const before=snap75();
+  markersVisible=$('markersVisible').checked;
+  rhythmGrid=normalizeRhythmGrid({enabled:$('rhythmEnabled').checked,bpm:$('rhythmBpm').valueAsNumber,
+    beats:$('rhythmBeats').valueAsNumber,unit:Number($('rhythmUnit').value),
+    offset:$('rhythmOffset').valueAsNumber,snap:$('rhythmSnap').checked});
+  syncRhythmTools();refreshRulers();capture75(before);
+};
+$('rhythmAnchor').onclick=()=>{
+  const clip=transportContext();
+  if(!clip)return;
+  const before=snap75();
+  rhythmGrid={...rhythmGrid,enabled:true,offset:clip.start+(sameTransport(clip)?position():0)};
+  syncRhythmTools();refreshRulers();capture75(before);
+};
+syncRhythmTools();
 const css75=document.createElement('style');css75.textContent=`body:not(.advanced75) .advancedOnly,body:not(.advanced75) #v7Advanced{display:none!important}.markerRuler{position:relative;height:30px;background:rgba(125,100,170,.13);overflow:hidden;border-radius:5px;cursor:crosshair}.markerRuler button{position:absolute;top:2px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;font-size:11px;border-left:3px solid #d9a442;touch-action:none;cursor:grab}.tools{flex-wrap:wrap}.pages75grid{display:flex;flex-wrap:wrap;gap:12px}.pages75grid button{width:110px}.pages75grid img{width:100%;height:100px;object-fit:contain}`;document.head.append(css75);
 function apply75(){document.body.classList.toggle('advanced75',advancedMode);document.body.classList.toggle('dark',advancedMode);$('mode75').value=advancedMode?'advanced':'essential';refreshRulers()}
 $('mode75').onchange=()=>{advancedMode=$('mode75').value==='advanced';try{localStorage.setItem('motif-mode',advancedMode?'advanced':'essential')}catch{}apply75()};
@@ -4632,7 +4834,7 @@ async function compactAudio(project,quality,getBuffer) {
 let undo75=[],redo75=[],last75,historySources,historyPages,historySourceCount,historyPageCount;
 function snap75() {
   return {
-    document:JSON.stringify({clips,zones,resourceOrder,markers:sources.map(source=>source.markers||[])}),
+    document:JSON.stringify({clips,zones,resourceOrder,rhythmGrid,markersVisible,lastCutGroup,markers:sources.map(source=>source.markers||[])}),
     bounds:JSON.stringify([...bounds]), sync:$('sync').checked, fadeIn:$('fi').value, fadeOut:$('fo').value,
     selected, zoneSelected, drawing, draftTrack, name:$('name').value,
     fullscreenRanges:structuredClone(fullscreenRanges),fullscreenRangeIndex:fullscreenRanges.indexOf(activeFullscreenRange),
@@ -4671,7 +4873,8 @@ function restore75(state,{rebuild=true}={}) {
   selectedZones.clear();
   const project=JSON.parse(state.document);
   stop();
-  ({clips,zones,resourceOrder}=project);
+  ({clips,zones,resourceOrder,rhythmGrid,markersVisible,lastCutGroup}=project);
+  syncRhythmTools();
   if(rebuild){
     showResources();
     void buildMulti().catch(error=>status(error.message));

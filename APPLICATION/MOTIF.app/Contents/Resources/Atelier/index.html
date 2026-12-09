@@ -113,6 +113,7 @@ body:not(.homeMode)>header{
   background:var(--halo-toolbar);border-bottom:1px solid var(--halo-border);
   backdrop-filter:blur(18px);
 }
+body:not(.homeMode)>header:has(.motifShare[open]){position:relative;z-index:30}
 body:not(.homeMode)>header .brand{color:var(--halo-accent-ink);font-size:23px}
 body:not(.homeMode)>header .brand img{width:34px;height:34px}
 body:not(.homeMode)>header #projectName{border-color:var(--halo-border);border-radius:9px;min-width:0}
@@ -288,7 +289,10 @@ body[data-editor-size=cinema] #editor #multi .waveform,body[data-editor-size=ful
 }
 .tabletNav,.tabletWaveZoom,#touchZoneActions,#touchZoneSelect,.tabletRangeTool,#atelierPen{display:none}
 #pages.is-zoomed{overflow-x:auto}
-#pages.is-zoomed .page{max-width:none;width:var(--atelier-page-width)}
+#pages.is-zoomed .page{max-width:none;width:calc(min(100%,850px) * var(--atelier-document-zoom))}
+.documentZoom{display:inline-flex;gap:4px;align-items:center}
+#pagesNavigation .documentZoom button{min-width:42px}
+.documentZoom button:disabled{opacity:.5;cursor:default}
 @media (pointer:coarse) {
   #pages:not(.pencil) .page{touch-action:pan-y pinch-zoom}
   #resourceList .resourceGrip{touch-action:none}
@@ -381,7 +385,7 @@ body[data-editor-size=fullscreen]>.tabletNav{display:none!important}
 </details></header><nav class="tabletNav" aria-label="Sections de l’atelier"><a href="#atelierSources">Sources et extraits</a><a href="#editor">Multipiste</a><a href="#supportPanel">Document</a></nav><main><aside id="atelierSources"><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div><div class="fullscreenRangeBar" id="fullscreenRangeHelp" hidden><button type="button" class="tabletRangeTool" id="tabletAddRange" aria-pressed="false">Ajouter une plage</button><button type="button" class="tabletRangeTool" id="tabletSelectRanges" aria-pressed="false" hidden>Sélection multiple</button><span>Maj + glisser pour ajouter une plage. Sur tablette, maintiens un doigt immobile puis glisse avec l’autre pour ajouter une plage. Ctrl/⌘ + clic pour sélectionner plusieurs plages.</span><span id="fullscreenRangeCount" role="status"></span><button id="fullscreenRangeRemove" type="button" hidden>Supprimer la plage sélectionnée</button></div><div class="editorViews" role="group" aria-label="Affichage de l’éditeur">
 <button type="button" data-editor-view="cinema" aria-label="Mode cinéma" aria-keyshortcuts="T" title="Mode cinéma (T)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18"/></svg></button>
 <button type="button" data-editor-view="fullscreen" aria-label="Plein écran" aria-keyshortcuts="F" title="Plein écran (F)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
-</div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small><button type="button" id="touchZoneSelect" aria-pressed="false" hidden>Sélection multiple</button><button type="button" id="touchZoneActions" hidden>Actions de la zone</button></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
+</div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><div class="documentZoom" role="group" aria-label="Zoom du document"><button type="button" id="documentZoomOut" aria-label="Dézoomer sur le document" title="Dézoomer sur le document (−)">−</button><button type="button" id="documentZoomReset" aria-label="Réinitialiser le zoom du document" title="Réinitialiser le zoom du document (Ctrl/⌘ 0)">100 %</button><button type="button" id="documentZoomIn" aria-label="Zoomer sur le document" title="Zoomer sur le document (+)">+</button></div><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small><button type="button" id="touchZoneSelect" aria-pressed="false" hidden>Sélection multiple</button><button type="button" id="touchZoneActions" hidden>Actions de la zone</button></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
 <script src="./sharing-config.js"></script>
 <script src="./pdf-local.js"></script><script type="module">
 const $=id=>document.getElementById(id);let pages=[],documentParts=[],pageParts=[],legacyDocumentParts=[],analysisSource=null,sources=[],clips=[],zones=[],selected=-1,zoneSelected=-1,drawing=false,preview=false,ctx,playing,bufferCache=new Map();const status=s=>$('status').textContent=s;const read=f=>new Promise((r,j)=>{let x=new FileReader;x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)});const ac=()=>ctx??=new AudioContext();let brandWork=0;
@@ -839,17 +843,20 @@ function studentShareHead(title,target=null) {
 
 $('exportWeb').onclick=safe(()=>{
   const dialog=dialog75('Partager le document élève par lien');
+  dialog.setAttribute('aria-label','Partager le document élève par lien');
   const form=document.createElement('form');
   form.innerHTML='<p>Choisis l’adresse de la fiche sur ton site (par exemple dans motif-demo). Télécharge ensuite le ZIP, puis mets les deux fichiers qu’il contient dans le dossier correspondant sur GitHub Pages.</p>'+
     '<label>Adresse finale du document <input type="url" required placeholder="https://exemple.github.io/motif-docs/ani-kuni.html"></label>'+
     '<p>Le ZIP contient la fiche HTML et une miniature avec le logo MOTIF et le titre.</p>'+
     '<button type="submit" class="primary">Télécharger les fichiers à publier</button> <span role="status"></span>'+
-    '<p>Si ta fiche est déjà en ligne, colle son adresse ci-dessus, puis copie-la pour l’ENT, Padlet ou Canva.</p>'+
-    '<button type="button">Copier l’adresse de la fiche</button>';
+    '<p>Partage le lien de la fiche publiée sur l’ENT, Padlet ou Digipad. Dans PowerPoint ou Canva, ajoute la vignette et associe-lui ce lien.</p>'+
+    '<div class="tools"><button id="copyWebLink" type="button">Copier le lien</button>'+
+    '<button id="downloadWebCover" type="button">Télécharger la vignette</button></div>';
   dialog.append(form);
   const input=form.querySelector('input');
-  form.querySelector('[type=button]').onclick=async()=>{
-    const message=form.querySelector('[role=status]');
+  const message=form.querySelector('[role=status]');
+  const coverButton=form.querySelector('#downloadWebCover');
+  form.querySelector('#copyWebLink').onclick=async()=>{
     let url;
     try { url=new URL(input.value); } catch {}
     if (url?.protocol!=='https:'||url.username||url.password) {
@@ -866,9 +873,23 @@ $('exportWeb').onclick=safe(()=>{
       message.textContent='Adresse sélectionnée. Utilise ⌘C ou Ctrl+C pour la copier.';
     }
   };
+  coverButton.onclick=async()=>{
+    coverButton.disabled=true;
+    message.textContent='Préparation de la vignette…';
+    try{
+      const title=$('projectName').value.trim()||'Document MOTIF';
+      const basename=title.replace(/[\\/:*?"<>|]/g,'-');
+      download(basename+'-apercu.jpg',await exportCover(title),'image/jpeg');
+      message.textContent='Vignette téléchargée.';
+    }catch(error){
+      message.textContent=error.message;
+    }finally{
+      coverButton.disabled=false;
+    }
+  };
   form.onsubmit=async event=>{
     event.preventDefault();
-    const submit=form.querySelector('[type=submit]'), message=form.querySelector('[role=status]');
+    const submit=form.querySelector('[type=submit]');
     try {
       const target=webExportTarget(form.querySelector('input').value);
       submit.disabled=true;
@@ -3228,6 +3249,7 @@ async function applyProject(projectData) {
   resourceOrder=projectData.resourceOrder;
   zoomFactor=1;
   panFraction=0;
+  setDocumentZoom(1);
   $('zoom75').value='1';
   $('pan75').value='0';
   editorClipboard=null;
@@ -3902,14 +3924,20 @@ $('pages').addEventListener('drop',event=>{
   draggedClip=null;
 });
 function pasteZone(z){if(!z||!pages[z.p]||!clips[z.c])return;let copy={...z,x:Math.min(1-z.w,z.x+.015),y:Math.min(1-z.h,z.y+.015)};zones.push(copy);zoneSelected=zones.length-1;selected=copy.c;drawing=false;refreshClips();render();status('Zone dupliquée')}
-const fadeMenu=$('fadeMenu');
-fadeMenu.addEventListener('keydown',event=>{
-  if(event.key!=='Escape'||!fadeMenu.open)return;
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||document.body.classList.contains('homeMode')||document.querySelector('dialog[open]'))return;
+  const selector='details[open]';
+  const menu=event.target.closest?.(selector)||[...document.querySelectorAll(selector)].at(-1);
+  if(!event.repeat&&contextMenu.hidden&&!menu)return;
   event.preventDefault();
-  event.stopPropagation();
-  fadeMenu.open=false;
-  fadeMenu.querySelector('summary').focus();
-});
+  event.stopImmediatePropagation();
+  if(event.repeat)return;
+  if(!contextMenu.hidden)closeEditorMenu(true);
+  else{
+    menu.open=false;
+    menu.querySelector(':scope > summary').focus({preventScroll:true});
+  }
+},true);
 document.addEventListener('keydown',safe(async e=>{
  if(preview||!contextMenu.hidden||document.body.classList.contains('homeMode')||document.querySelector('dialog[open]')||e.defaultPrevented||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
  let k=e.key.toLowerCase(),mod=e.metaKey||e.ctrlKey,z=zones[zoneSelected];
@@ -3921,6 +3949,21 @@ document.addEventListener('keydown',safe(async e=>{
   return;
  }
  if(e.altKey)return;
+ if(k==='w'||k==='c'){
+  e.preventDefault();
+  if(!e.repeat&&clips.length){
+    const order=[...$('clips').querySelectorAll('[data-clip]')].map(button=>Number(button.dataset.clip));
+    const current=order.indexOf(selected);
+    const next=current<0?(k==='w'?order.length-1:0):current+(k==='w'?-1:1);
+    if(order[next]!==undefined){
+      const index=order[next];
+      selectIndependent(index);
+      if(e.shiftKey)await restartCreator(clips[index]);
+    }
+  }
+  return;
+ }
+ if(k==='i'){e.preventDefault();if(!e.repeat)infoButton.click();return}
  if(k==='x'){e.preventDefault();if(!e.repeat)toggleCutGuide();return}
  if(k==='b'){e.preventDefault();if(!e.repeat)setPencil(!drawing);return}
  if(k==='f'||k==='t'){e.preventDefault();if(!e.repeat)void setEditorView(k==='f'?'fullscreen':'cinema');return}
@@ -3932,10 +3975,22 @@ document.addEventListener('keydown',safe(async e=>{
   return;
  }
  if(z&&['arrowleft','arrowright','arrowup','arrowdown'].includes(k)){e.preventDefault();let step=e.shiftKey?.02:.002;z.x=Math.max(0,Math.min(1-z.w,z.x+(k==='arrowleft'?-step:k==='arrowright'?step:0)));z.y=Math.max(0,Math.min(1-z.h,z.y+(k==='arrowup'?-step:k==='arrowdown'?step:0)));let node=$('pages').querySelector('.zone.selected');if(node)style(node,z);return}
+ if(k==='home'||k==='end'){
+  const clip=contextClip();
+  if(clip&&clip.end>clip.start){
+    e.preventDefault();
+    seekCreator(k==='home'?0:clip.end-clip.start,false,clip);
+  }
+  return;
+ }
  if(k===' '){
-  if(e.target.closest?.('button:not(.zone)'))return;
+  if(!e.shiftKey&&e.target.closest?.('button:not(.zone)'))return;
   e.preventDefault();
-  if(!e.repeat)await toggleCreatorPlayback();
+  if(!e.repeat){
+    if(e.shiftKey)await restartCreator(contextClip()||transportContext());
+    else await toggleCreatorPlayback();
+  }
+  return;
  }
  if (k==='j' || k==='l') {
   e.preventDefault();
@@ -3950,7 +4005,7 @@ document.addEventListener('keydown',safe(async e=>{
   }
   paintTransport();
  }
- if(k==='r'&&!e.repeat){e.preventDefault();let c=transportContext();if(c && c.end>c.start)await play(c,0)}
+ if(k==='r'&&!e.repeat){e.preventDefault();await restartCreator()}
 }));
 
 let draftTrack=null;
@@ -3976,7 +4031,7 @@ const creatorFooter=document.createElement('footer');creatorFooter.className='st
 const infoDock=document.createElement('div');
 infoDock.id='infoDock';
 infoDock.innerHTML='<p id="infoHint" aria-live="polite" hidden></p>'+
-  '<button type="button" aria-pressed="true" aria-expanded="false" aria-controls="infoHint" aria-label="Aide contextuelle" title="Aide contextuelle">i</button>';
+  '<button type="button" aria-pressed="true" aria-expanded="false" aria-controls="infoHint" aria-keyshortcuts="I" aria-label="Aide contextuelle" title="Aide contextuelle">i</button>';
 document.body.append(infoDock);
 const infoButton=infoDock.querySelector('button'),infoHint=$('infoHint'),infoPreference='motif-context-help';
 const atelierPen=document.createElement('button');
@@ -4181,7 +4236,7 @@ function updateInfoButton() {
   infoButton.setAttribute('aria-pressed',String(infoEnabled));
   const label=editorHelpOpen?'Fermer l’aide sur le découpage':'Aide contextuelle';
   infoButton.setAttribute('aria-label',label);
-  infoButton.title=label;
+  infoButton.title=label+' (I)';
 }
 updateInfoButton();
 infoButton.onclick=()=>{
@@ -4262,10 +4317,10 @@ $('transportPlaySelection').onclick=safe(async()=>{
   const clip=contextClip();
   if (clip && clip.end>clip.start) await play(clip);
 });
-$('transportRestart').onclick=safe(async()=>{
-  const clip=transportContext();
-  if (clip && clip.end>clip.start) await play(clip);
-});
+async function restartCreator(clip=transportContext()){
+  if(clip&&clip.end>clip.start)await play(clip,0);
+}
+$('transportRestart').onclick=safe(()=>restartCreator());
 $('transportLoop').onchange=()=>{$('loop').checked=$('transportLoop').checked};
 const tr=$('transportRange');
 function seekCreator(offset,resume,clip=transportContext()) {
@@ -4491,43 +4546,74 @@ $('homeNew').onclick=()=>guard(async()=>{if(await preserve()){await resetWorkspa
 // Existing drop importer handles the files; start a fresh workspace for resource drops on home.
 window.addEventListener('drop',e=>{if(!hasFiles(e)||!document.body.classList.contains('homeMode'))return;let files=Array.from(e.dataTransfer.files);if(files.some(f=>/\.(motif|json)$/i.test(f.name)))return;if(populated()){e.stopImmediatePropagation();e.preventDefault();clearDrop();guard(async()=>{if(!await preserve())return;await resetWorkspace();editorView();for(let f of files){if(/\.pdf$/i.test(f.name)||f.type.startsWith('image/'))await importDocuments([f]);else if(f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|flac|aac|aiff?)$/i.test(f.name))await importAudioFiles([f]);else alert('Format non reconnu : '+f.name)}await saveLocal()})}else editorView()},true);
 function toggleTheme(){prefs.theme=document.body.classList.contains('dark')?'light':'dark';applyTheme();persistPrefs()}$('theme').onclick=$('homeTheme').onclick=toggleTheme;
-$('homeSettings').onclick=()=>{let d=document.createElement('dialog');d.innerHTML='<h3>Paramètres</h3><label><input id="prefIntro" type="checkbox"> Animation de démarrage</label><label>Fondu entrée (s) <input id="prefFi" type="number" min="0" max="10" step="0.05"></label><label>Fondu sortie (s) <input id="prefFo" type="number" min="0" max="10" step="0.05"></label><p><small>Les fondus par défaut concernent les nouveaux projets.</small></p><button class="primary">Enregistrer</button>';document.body.append(d);d.querySelector('#prefIntro').checked=prefs.intro;d.querySelector('#prefFi').value=prefs.fi;d.querySelector('#prefFo').value=prefs.fo;d.querySelector('button').onclick=()=>{prefs={intro:d.querySelector('#prefIntro').checked,fi:Math.max(0,Math.min(10,+d.querySelector('#prefFi').value)),fo:Math.max(0,Math.min(10,+d.querySelector('#prefFo').value))};persistPrefs();applyTheme();d.close()};d.onclose=()=>d.remove();d.showModal()};$('homeHelp').onclick=()=>alert('1. Créez un projet et importez un PDF et des audios.\n2. Sélectionnez un passage et créez un extrait.\n3. Tracez une zone sur le document.\n4. Activez le crayon avec B pour dessiner. Désactivez-le et utilisez Maj + clic pour sélectionner plusieurs zones.\n5. Dans Partager aux élèves, téléchargez la fiche HTML et déposez-la sur l’ENT.\n6. Enregistrez aussi une copie .motif.');
+$('homeSettings').onclick=()=>{let d=document.createElement('dialog');d.innerHTML='<h3>Paramètres</h3><label><input id="prefIntro" type="checkbox"> Animation de démarrage</label><label>Fondu entrée (s) <input id="prefFi" type="number" min="0" max="10" step="0.05"></label><label>Fondu sortie (s) <input id="prefFo" type="number" min="0" max="10" step="0.05"></label><p><small>Les fondus par défaut concernent les nouveaux projets.</small></p><button class="primary">Enregistrer</button>';document.body.append(d);d.querySelector('#prefIntro').checked=prefs.intro;d.querySelector('#prefFi').value=prefs.fi;d.querySelector('#prefFo').value=prefs.fo;d.querySelector('button').onclick=()=>{prefs={intro:d.querySelector('#prefIntro').checked,fi:Math.max(0,Math.min(10,+d.querySelector('#prefFi').value)),fo:Math.max(0,Math.min(10,+d.querySelector('#prefFo').value))};persistPrefs();applyTheme();d.close()};d.onclose=()=>d.remove();d.showModal()};
 $('homeAbout').onclick=()=>{const d=document.createElement('dialog');d.className='motifAbout';d.innerHTML=`<div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><p>MOTIF est un atelier de création de documents interactifs né des besoins de terrain en éducation musicale. Il vise à faciliter l’accès aux ressources sonores et à favoriser l’autonomie des élèves.</p><h3>Conception et direction du projet</h3><p><b>Cian Reid</b><br>Professeur d’éducation musicale et de chant choral<br>Formateur académique au numérique éducatif · Académie de Versailles<br>Membre du GEP de l’académie de Versailles</p><p>Développement assisté par intelligence artificielle. Projet personnel indépendant, sans validation institutionnelle revendiquée.</p><h3>Nos engagements</h3><p>Gratuité, absence de compte obligatoire, traitement local des ressources, autonomie des exports et pérennité des productions.</p><h3>Historique des versions</h3><p><b>0.9.9</b> — Repères de découpage, grille rythmique et récupération des sauvegardes.<br><b>0.9.9</b> — Timeline avec zoom, fondus sur la forme d’onde, modes cinéma et plein écran, et création de plusieurs extraits en une passe.<br>Nouvelle identité visuelle — Logo, icônes et animation de démarrage.<br><b>0.6</b> — Visite guidée interactive, accueil, bibliothèque de projets récents, sauvegarde automatique et personnalisation de l’atelier.<br><b>0.5</b> — Fiabilisation de la lecture audio et glisser-déposer des ressources et projets.<br><b>0.4</b> — Identité visuelle de MOTIF et amélioration du lecteur audio.<br><b>0.3</b> — Gestion multipiste, synchronisation des extraits, versions chantées et instrumentales, raccourcis clavier.<br><b>0.2</b> — Découpage audio sur forme d’onde et personnalisation des fondus.<br><b>0.1</b> — Création de documents interactifs associant PDF et extraits sonores.</p><p><small>Conçu par Cian Reid · 2026. Licence de diffusion à définir.</small></p><button class="primary">Fermer</button>`;document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()};
 setInterval(()=>{if(!document.body.classList.contains('homeMode')&&!dropBusy&&!navBusy)saveLocal()},2500);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!navBusy)saveLocal()});window.addEventListener('beforeunload',e=>{if(populated()&&(pendingSaves||changed(signature()))){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(document.body.classList.contains('homeMode')&&!e.target.closest('dialog')&&!['Enter',' ','Tab'].includes(e.key))e.stopImmediatePropagation()},true);homeView();
 
 // V0.7 — guided tour of the actual editor, without modifying project data.
-function openEditShortcuts() {
-  const dialog=dialog75('Raccourcis de l’atelier');
-  const list=document.createElement('dl');
-  for(const [keys,action] of [
-    ['Espace','Lecture / pause'],['B','Activer ou désactiver le crayon'],
-    ['T','Mode cinéma / affichage précédent'],['F','Plein écran / affichage précédent'],['Ctrl/⌘ + S','Sauvegarder dans ce navigateur'],['Ctrl/⌘ + + / −','Zoomer ou dézoomer sur l’onde'],['Alt + ↑ / ↓','Déplacer un extrait, avec sa poignée sélectionnée'],
-    ['Maj + clic','Ajouter ou retirer une zone de la sélection'],
-    ['Ctrl/⌘ + clic','Ajouter ou retirer une plage de la sélection en plein écran'],
-    ['Suppr / Retour arrière','Supprimer les plages sélectionnées en plein écran'],
-    ['X','Afficher ou effacer les repères du dernier découpage'],['M','Poser un marqueur (mode avancé)'],['Ctrl/⌘ + Z','Annuler'],['Ctrl + Y ou ⌘ + Maj + Z','Rétablir'],['Échap','Quitter le crayon ou effacer la sélection'],
-  ]) {
-    const key=document.createElement('dt'), description=document.createElement('dd');
-    key.textContent=keys;
-    description.textContent=action;
-    list.append(key,description);
-  }
-  dialog.append(list);
-}
+function openEditShortcuts(){openGuide('shortcuts')}
+
+const guideShortcuts=[
+  ['Écouter et se déplacer',[
+    ['Espace','Lire ou mettre en pause.'],['Maj + Espace ou R','Rejouer depuis le début.'],
+    ['Début / Fin','Placer le curseur au début ou à la fin de la plage, en pause.'],
+    ['J / K / L','Reculer de 5 s, mettre en pause, avancer de 5 s.'],
+    ['W / C','Sélectionner l’extrait précédent ou suivant.'],
+    ['Maj + W / Maj + C','Sélectionner et écouter l’extrait précédent ou suivant.'],
+  ]],
+  ['Découper et éditer',[
+    ['X','Afficher ou effacer les repères du dernier découpage.'],
+    ['M','Poser un marqueur permanent au curseur en mode avancé.'],
+    ['Ctrl/⌘ + A','Sélectionner toute la durée de la piste quand l’onde a le focus.'],
+    ['Maj + glisser','Ajouter une plage sur l’onde en plein écran.'],
+    ['Ctrl/⌘ + clic','Ajouter ou retirer une plage de la sélection en plein écran.'],
+    ['Alt + ↑ / ↓','Réordonner un extrait, avec sa poignée sélectionnée.'],
+    ['Suppr / Retour arrière','Supprimer la zone ou l’extrait sélectionné, ou les plages sélectionnées en plein écran.'],
+    ['Ctrl/⌘ + C / V / D','Copier, coller ou dupliquer la zone ou l’extrait sélectionné.'],
+    ['Ctrl/⌘ + Z','Annuler.'],['Ctrl + Y ou Ctrl/⌘ + Maj + Z','Rétablir.'],
+  ]],
+  ['Travailler sur le document',[
+    ['B','Activer ou désactiver le crayon.'],
+    ['Maj + clic','Ajouter ou retirer une zone de la sélection.'],
+    ['Flèches','Déplacer la zone sélectionnée. Maintenir Maj pour agrandir le pas.'],
+    ['+ / −','Zoomer ou dézoomer sur le document.'],
+    ['Ctrl/⌘ + + / − ou molette','Zoomer ou dézoomer sur le document ou sur l’onde active.'],
+    ['Ctrl/⌘ + 0','Réinitialiser le zoom du document ou de l’onde.'],
+  ]],
+  ['Affichage, aide et projet',[
+    ['T / F','Basculer entre le mode cinéma ou le plein écran et l’affichage précédent.'],
+    ['I','Afficher ou masquer l’aide contextuelle.'],['?','Ouvrir cet onglet.'],
+    ['Échap','Fermer le menu ouvert, puis quitter le crayon ou effacer la sélection. En plein écran, gérer les plages ou revenir à l’affichage précédent.'],
+    ['Ctrl/⌘ + S','Enregistrer dans la bibliothèque de ce navigateur.'],
+  ]],
+  ['Dans la fiche élève',[
+    ['Espace / R','Lire, mettre en pause ou rejouer l’extrait.'],
+    ['← / → ou J / L','Se déplacer de 5 s dans l’extrait.'],['K','Mettre en pause.'],
+    ['Ctrl/⌘ + + / − / 0','Agrandir, réduire ou réinitialiser le zoom du document.'],
+    ['B','Passer du crayon au fluo, puis quitter l’annotation.'],
+    ['Ctrl/⌘ + Z','Annuler une modification d’annotation.'],['Ctrl + Y ou Ctrl/⌘ + Maj + Z','Rétablir une modification d’annotation.'],
+    ['Entrée','Éditer la boîte de texte qui a le focus.'],['Échap','Quitter la saisie ou désélectionner les boîtes de texte.'],
+    ['Suppr / Retour arrière','Supprimer les boîtes de texte sélectionnées, hors saisie.'],
+  ]],
+];
 
 const tourSteps=[
- {id:'pdf',title:'Ajouter le document',body:'Dans « 1. Sources », utilisez le champ « Document PDF ou images » pour choisir votre support. Vous pouvez aussi déposer le fichier depuis le Finder.'},
- {id:'addAudio',title:'Ajouter les pistes audio',body:'Cliquez sur « ＋ Ajouter un audio ». Vous pouvez choisir plusieurs fichiers. Chaque import ajoute une piste sans remplacer les précédentes.'},
- {id:'resourceList',title:'Choisir les ressources actives',body:'Dans « Ressources actives », choisissez les pistes à découper. Glissez leur poignée pour changer l’ordre. Le bouton × retire une piste du projet.',fallback:'addAudio'},
- {id:'multi',title:'Délimiter un passage',body:'Dans « Éditeur multipiste », glissez sur une forme d’onde pour sélectionner un passage. Tirez les bords pour ajuster la durée ou le centre pour déplacer la sélection.',fallback:'editor'},
- {id:'start',title:'Affiner le découpage',body:'Les champs « Début (s) » et « Fin (s) » permettent de régler précisément les limites. Utilisez « Fondu entrée (s) » et « Fondu sortie (s) » pour adoucir les transitions.',parent:true},
- {id:'transportToggle',title:'Écouter avant de créer',body:'Utilisez le lecteur en bas de l’atelier pour écouter le passage, le mettre en boucle ou vous déplacer dans la lecture.'},
- {id:'add',title:'Créer un extrait',body:'Renseignez « Nom » si vous le souhaitez, puis cliquez sur « Créer l’extrait ». Dans « 2. Extraits », glissez la poignée d’un extrait pour déplacer le bloc entier. Pour repartir de zéro, utilisez « Nouvel extrait ».'},
- {id:'draw',title:'Associer une zone au son',body:'Sélectionnez un extrait dans « 2. Extraits », puis utilisez « Activer le crayon (B) ». Tracez un rectangle sur la page, par exemple autour du pictogramme audio de votre document.'},
- {id:'pages',title:'Déplacer des zones',body:'Désactivez le crayon avec B. Sélectionnez plusieurs zones avec Maj + clic ou un rectangle. Faites un clic droit sur une zone pour changer sa couleur, son extrait ou la supprimer.',fallback:'draw'},
- {id:'preview',title:'Tester comme un élève',body:'Ouvrez « Aperçu élève » et cliquez sur une zone pour écouter son extrait. Fermez l’aperçu pour revenir à l’atelier.'},
- {id:'saveMenu',title:'Conserver le projet',body:'Dans « Projet », ouvrez un fichier .motif ou enregistrez une copie modifiable de votre travail.'},
- {id:'shareMenu',title:'Partager le document',body:'Dans « Partager aux élèves », téléchargez la fiche HTML et déposez-la sur l’ENT.'}
+ {id:'pdf',title:'Importer le document',body:'Dans Sources, choisissez un PDF ou des images. Vous pouvez aussi déposer les fichiers dans l’atelier.'},
+ {id:'addAudio',title:'Importer les pistes audio',body:'Choisissez Ajouter un audio. Chaque import ajoute une piste. Vous pouvez sélectionner plusieurs fichiers.'},
+ {id:'resourceList',title:'Organiser les ressources',body:'Cochez les pistes à utiliser. Glissez une poignée pour changer l’ordre. Le bouton × retire la piste du projet.',fallback:'addAudio'},
+ {id:'multi',title:'Délimiter une plage',body:'Glissez sur l’onde pour tracer une plage. Tirez un bord pour ajuster ses limites ou son centre pour la déplacer.',fallback:'editor'},
+ {id:'start',title:'Régler les bornes et les fondus',body:'Ajustez Début et Fin sous la piste. Ouvrez Fondus pour régler les transitions, ou manipulez les poignées de fondu sur l’onde.',fallback:'editor'},
+ {id:'transportToggle',title:'Vérifier la lecture',body:'Utilisez Espace pour lire ou mettre en pause. Maj + Espace rejoue la plage depuis le début. Début et Fin placent le curseur sans lancer la lecture.'},
+ {id:'add',title:'Créer et parcourir les extraits',body:'Nommez l’extrait, puis choisissez Créer l’extrait. Dans la liste, W sélectionne le précédent et C le suivant. Maintenez Maj pour écouter immédiatement.'},
+ {id:'draw',title:'Associer une zone à une écoute',body:'Sélectionnez un extrait pour activer le crayon, puis tracez une zone sur la page. Tracez d’autres zones pour les relier à la même écoute.',fallback:'supportPanel'},
+ {id:'pages',title:'Zoomer et déplacer les zones',body:'Utilisez les boutons + et −, Ctrl/⌘ + molette ou le pincement. Désactivez le crayon pour déplacer les zones. Utilisez Maj + clic ou Sélection multiple au toucher. Le menu de zone permet de changer sa couleur, son extrait ou de la supprimer.',fallback:'supportPanel'},
+ {id:'preview',title:'Vérifier la fiche élève',body:'Ouvrez Aperçu élève et écoutez les extraits. Essayez les outils d’annotation. Utilisez Inclure ces annotations dans la fiche élève pour conserver celles de l’aperçu.'},
+ {id:'saveMenu',title:'Enregistrer et récupérer',body:'La bibliothèque conserve les changements sur cet appareil. Dans Projet, choisissez Enregistrer le projet prof (.motif) pour garder une copie. À l’accueil, ouvrez la sauvegarde précédente si elle est disponible.'},
+ {id:'shareMenu',title:'Distribuer et reprendre le travail élève',body:'Dans Distribuer la fiche élève, téléchargez le HTML pour l’ENT. L’élève peut télécharger son travail .motif depuis la fiche. Dans Projet, utilisez Ouvrir un travail rendu pour le relire.'},
+ {id:'cutGuide',title:'Se repérer dans le découpage',body:'X affiche le début et la fin du dernier découpage. Appuyez à nouveau sur X pour les effacer. En mode avancé, M ajoute un marqueur durable que vous pouvez renommer, colorer ou masquer.',art:3},
+ {id:'rhythmTools',title:'Caler la grille rythmique',body:'En mode avancé, ouvrez Grille rythmique et marqueurs. Réglez le tempo, la mesure et le premier temps. Activez l’aimantation si vous voulez accrocher les bornes à la grille.',fallback:'mode75',art:4},
+ {id:'editor',title:'Découper en plein écran ou au toucher',body:'T ouvre le mode cinéma et F le plein écran. En plein écran, ajoutez des plages avec Maj + glisser ou Ajouter une plage. Au toucher, maintenez un doigt immobile puis tracez avec l’autre. Pincez à deux doigts pour zoomer. Sur tablette, Stylet seul permet de dessiner au stylet tout en faisant défiler au doigt.',art:3},
+ {id:'shareMenu',title:'Partager un lien et sa vignette',body:'Dans Publication Web, préparez un ZIP Web pour héberger ensemble la fiche HTML et son JPEG. Pour Padlet ou Digipad, partagez l’adresse HTTPS de la fiche. Pour PowerPoint ou Canva, ajoutez la vignette et associez-lui ce lien.',art:11},
 ];
 const tourStyle=document.createElement('style');tourStyle.textContent=`
 #motifTourPanel{position:fixed;z-index:100001;width:min(370px,calc(100vw - 24px));box-sizing:border-box;padding:18px;background:#fff;color:#242032;border:1px solid #b9a5e5;border-radius:16px;box-shadow:0 12px 44px #20133740;font:14px/1.5 system-ui;max-height:calc(100vh - 24px);overflow:auto}body.dark #motifTourPanel{background:#292238;color:#f4efff}#motifTourPanel h3{margin:8px 0;font-size:19px}#motifTourPanel p{margin:8px 0 14px}#motifTourPanel button{font:inherit;cursor:pointer}#motifTourPanel .tourNav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#motifTourPanel .tourNav button:last-child{margin-left:auto}#motifTourPanel .tourProgress{height:4px;background:#b9a5e550;border-radius:4px;overflow:hidden}#motifTourPanel .tourProgress i{display:block;height:100%;background:#9273d0}#motifTourRing{position:fixed;z-index:100000;pointer-events:none;border:3px solid #a47be9;border-radius:9px;box-shadow:0 0 0 5px #a47be933;box-sizing:border-box}#motifTourPanel[hidden],#motifTourRing[hidden]{display:none!important}.motifGuide{width:min(620px,90vw);max-height:85vh;overflow:auto}.motifGuide .guideTopic{padding:12px 0;border-bottom:1px solid #a99bb344}.motifGuide .guideTopic summary{cursor:pointer;font-weight:600}.motifGuide .guideTopic p{line-height:1.5}.motifGuide .guideActions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
@@ -4541,17 +4627,109 @@ function tourEnd(){tourIndex=-1;tourPanel.hidden=true;tourRing.hidden=true;if(to
 function tourShow(i){if(i>=tourSteps.length){tourEnd();return}tourIndex=Math.max(0,i);let s=tourSteps[tourIndex];tourPanel.hidden=false;$('tourCount').textContent=`VISITE GUIDÉE · ${tourIndex+1}/${tourSteps.length}`;$('tourTitle').textContent=s.title;$('tourBody').textContent=s.body;$('tourHint').textContent='Vous pouvez manipuler l’atelier pendant la visite.';$('tourPrev').disabled=!tourIndex;$('tourNext').textContent=tourIndex===tourSteps.length-1?'Terminer':'Suivant';tourPanel.querySelector('i').style.width=(tourIndex+1)/tourSteps.length*100+'%';tourTarget()?.scrollIntoView({block:'center',inline:'nearest'});tourSchedule()}
 $('tourClose').onclick=tourEnd;$('tourPrev').onclick=()=>tourShow(tourIndex-1);$('tourNext').onclick=()=>tourShow(tourIndex+1);$('tourLocate').onclick=()=>{tourTarget()?.scrollIntoView({block:'center',inline:'nearest'});tourSchedule()};window.addEventListener('resize',tourSchedule);window.addEventListener('scroll',tourSchedule,true);document.addEventListener('click',tourSchedule);document.addEventListener('keydown',e=>{if(tourIndex>=0&&e.key==='Escape'){tourEnd();e.stopImmediatePropagation()}},true);back.addEventListener('click',tourEnd);const tourObserver=new MutationObserver(tourSchedule);tourObserver.observe($('pages'),{childList:true,subtree:true});tourObserver.observe($('multi'),{childList:true,subtree:true});
 // Visual guide: vector diagrams, not simulated screenshots.
-const guideShort=['Choisissez votre PDF ou vos images.','Ajoutez une ou plusieurs pistes.','Cochez les pistes à découper ensemble.','Glissez sur la forme d’onde.','Réglez les limites et les fondus.','Écoutez le passage avant de le valider.','Nommez puis créez votre extrait.','Activez le crayon avec B et tracez une zone.','Désactivez le crayon avec B. Sélectionnez plusieurs zones avec Maj + clic ou un rectangle. Le clic droit donne accès à la couleur, à l’association et à la suppression.','Cliquez sur une zone pour écouter.','Gardez une copie modifiable.','Téléchargez la fiche HTML puis déposez-la sur l’ENT.'];
-const guideLabels=['Document PDF ou images','＋ Ajouter un audio','Ressources actives','Éditeur multipiste','Début (s) · Fin (s)','Lecteur de l’atelier','Créer l’extrait','Crayon (B)','Sélection des zones','Aperçu élève','Sauvegarder le projet (.motif)','Partager aux élèves'];
 function guideArt(i){let a='',wave=Array.from({length:48},(_,j)=>{let h=5+Math.abs(Math.sin(j*2.3)*Math.cos(j*.21))*32;return `<path d="M${32+j*4} ${65-h}v${2*h}" stroke="#8062c4" stroke-width="2.5" stroke-linecap="round"/>`}).join('');let page='<rect x="85" y="12" width="100" height="104" rx="5" fill="white" stroke="#c7b8e5"/><path d="M99 30h48M99 43h65M99 53h49M99 76h65M99 86h45" stroke="#b4a8c9" stroke-width="4" stroke-linecap="round"/><circle cx="166" cy="59" r="9" fill="#7955bc"/><path d="M164 54l7 5-7 5z" fill="white"/>';
 if(i===0||i===7||i===8||i===9){a=page;if(i===0)a+='<path d="M45 65h31m-9-9 9 9-9 9" stroke="#7955bc" stroke-width="3" fill="none"/><rect x="12" y="43" width="36" height="44" rx="5" fill="#7955bc"/><text x="30" y="69" fill="white" text-anchor="middle" font-size="11">PDF</text>';else a+='<rect x="151" y="44" width="30" height="30" rx="3" fill="#a98ce9" fill-opacity=".25" stroke="#7955bc" stroke-width="2" stroke-dasharray="4 2"/><rect x="177" y="70" width="7" height="7" fill="#7955bc"/><path d="M187 79l15 8-8 2-3 8z" fill="#39235e"/>'+(i===9?'<path d="M196 48q20 11 0 22M205 39q34 20 0 40" stroke="#7955bc" stroke-width="3" fill="none"/>':'');}
 else if(i===10||i===11){a=page+`<rect x="137" y="72" width="90" height="33" rx="8" fill="#7955bc"/><text x="182" y="93" text-anchor="middle" fill="white" font-size="15">${i===10?'.motif':'.html'}</text>`;}
 else {a='<rect x="20" y="20" width="220" height="90" rx="9" fill="white" stroke="#d5c9ed"/>'+wave;if(i===1||i===2)a+='<rect x="24" y="22" width="212" height="18" rx="4" fill="#e5dcf8"/><path d="M33 27l4 5 8-8" fill="none" stroke="#7955bc" stroke-width="2"/>';else a+='<rect x="89" y="25" width="83" height="80" rx="3" fill="#a98ce9" fill-opacity=".25" stroke="#7955bc" stroke-width="2"/><path d="M89 25v80M172 25v80" stroke="#7955bc" stroke-width="4"/>';if(i===4)a+='<path d="M89 100l22-65h40l21 65" fill="none" stroke="#39235e" stroke-width="3"/>';if(i===5||i===6)a+='<circle cx="130" cy="65" r="17" fill="#7955bc"/><path d="M126 56l12 9-12 9z" fill="white"/>';}
 return `<svg viewBox="0 0 260 130" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="260" height="130" rx="12" fill="#f0eafa"/>${a}</svg>`}
 const visualGuideCSS=document.createElement('style');visualGuideCSS.textContent=`.motifGuide.visualGuide{width:min(960px,94vw);max-width:94vw;padding:24px;box-sizing:border-box}.guideHero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px;background:#eee7fa;color:#39235e;border-radius:14px}.guideHero h2{margin:4px 0;font-size:26px}.guideHero p{margin:6px 0}.guideGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.guideTile{border:1px solid #a99bb355;border-radius:14px;padding:12px;min-width:0}.guideTile svg{width:100%;display:block}.guideTile h4{margin:8px 0 4px;font-size:15px}.guideTile p{margin:5px 0;font-size:13px}.guideTile button{white-space:normal;text-align:left;width:100%;margin-top:8px}.guideTile small{display:block;color:inherit;opacity:.8}.guideGroup{margin:24px 0 10px}.guideTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}#tourArt svg{width:100%;max-height:100px;display:block;margin:8px 0} @media(max-width:550px){.guideHero{display:block}.motifGuide.visualGuide{padding:12px}}`;document.head.append(visualGuideCSS);
-function openGuide(){tourEnd();let d=document.createElement('dialog');d.className='motifGuide visualGuide';d.innerHTML='<div class="guideTop"><div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><button id="guideClose" aria-label="Fermer le guide">Fermer ×</button></div><div class="guideHero"><div><small>PRISE EN MAIN · 12 GESTES</small><h2>Votre premier document interactif</h2><p>Du PDF au document sonore, à votre rythme.</p></div><button class="primary" id="guideLaunch">Lancer la visite guidée</button><button id="guideKeys" type="button">Raccourcis (?)</button></div><p><small>Schémas illustratifs · Les boutons « Voir dans l’atelier » repèrent les véritables commandes.</small></p>';for(let [title,indices] of [['01 · Préparer les ressources',[0,1,2]],['02 · Découper et écouter',[3,4,5,6]],['03 · Donner vie au document',[7,8,9]],['04 · Conserver et partager',[10,11]]]){let h=document.createElement('h3');h.className='guideGroup';h.textContent=title;let grid=document.createElement('div');grid.className='guideGrid';for(let i of indices){let a=document.createElement('article');a.className='guideTile';a.innerHTML=guideArt(i)+`<h4>${tourSteps[i].title}</h4><p>${guideShort[i]}</p><small>${guideLabels[i]}</small><button>Voir dans l’atelier →</button>`;a.querySelector('button').onclick=()=>{d.close();editorView();tourShow(i)};grid.append(a)}d.append(h,grid)}document.body.append(d);d.querySelector('#guideClose').onclick=()=>d.close();d.querySelector('#guideKeys').onclick=()=>{d.close();openEditShortcuts()};d.querySelector('#guideLaunch').onclick=()=>{d.close();editorView();tourShow(0)};d.onclose=()=>d.remove();d.showModal()}
-const tourArt=document.createElement('div');tourArt.id='tourArt';$('tourTitle').after(tourArt);const originalTourShow=tourShow;tourShow=function(i){originalTourShow(i);if(tourIndex>=0){tourArt.innerHTML=guideArt(tourIndex);$('tourBody').textContent=guideShort[tourIndex]+' '+guideLabels[tourIndex]+'.';tourSchedule()}};
-$('homeHelp').onclick=openGuide;const editorGuide=document.createElement('button');editorGuide.id='editorGuide';editorGuide.textContent='Guide';editorGuide.onclick=openGuide;back.after(editorGuide);
+const guideTabStyle=document.createElement('style');
+guideTabStyle.textContent=`
+.guideTabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.guideTabs [aria-selected=true]{background:var(--halo-accent,#6954b5);color:white}
+.guideShortcuts dl{display:grid;grid-template-columns:minmax(8rem,auto) 1fr;gap:8px 14px;align-items:start}
+.guideShortcuts dd{margin:0}
+.guideShortcuts kbd{font:inherit;font-weight:650;overflow-wrap:anywhere}
+@media(max-width:480px){.guideShortcuts dl{grid-template-columns:1fr;gap:4px}.guideShortcuts dd{margin-bottom:8px}}
+`;
+document.head.append(guideTabStyle);
+
+function openGuide(initialTab='tutorials'){
+  tourEnd();
+  const dialog=document.createElement('dialog');
+  dialog.className='motifGuide visualGuide';
+  dialog.setAttribute('aria-label','Guide MOTIF');
+  dialog.innerHTML=`
+    <div class="guideTop"><div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div>
+      <button type="button" id="guideClose" aria-label="Fermer le guide">Fermer ×</button></div>
+    <div class="guideTabs" role="tablist" aria-label="Rubriques du guide">
+      <button type="button" role="tab" id="guideTutorialTab" aria-controls="guideTutorials">Tutoriels</button>
+      <button type="button" role="tab" id="guideShortcutTab" aria-controls="guideShortcuts">Raccourcis clavier</button>
+    </div>
+    <div id="guideTutorials" role="tabpanel" aria-labelledby="guideTutorialTab">
+      <div class="guideHero"><h2>Créer et partager une fiche</h2><button class="primary" type="button" id="guideLaunch">Lancer la visite guidée</button></div>
+    </div>
+    <div id="guideShortcuts" class="guideShortcuts" role="tabpanel" aria-labelledby="guideShortcutTab"><h2>Raccourcis de l’atelier</h2></div>`;
+  const tutorials=dialog.querySelector('#guideTutorials');
+  const shortcuts=dialog.querySelector('#guideShortcuts');
+  function launch(index){dialog.close();editorView();tourShow(index)}
+  for(const [label,indices] of [
+    ['Préparer les ressources',[0,1,2]],['Découper et écouter',[3,4,5,6]],
+    ['Travailler sur le document',[7,8,9]],['Caler le découpage',[12,13,14]],
+    ['Enregistrer, distribuer et récupérer',[10,11,15]],
+  ]){
+    const heading=document.createElement('h3');
+    heading.className='guideGroup';heading.textContent=label;
+    const grid=document.createElement('div');grid.className='guideGrid';
+    for(const index of indices){
+      const step=tourSteps[index],article=document.createElement('article');
+      article.className='guideTile';
+      article.innerHTML=guideArt(step.art??index)+`<h4>${step.title}</h4><p>${step.body}</p><button type="button">Voir dans l’atelier</button>`;
+      article.querySelector('button').onclick=()=>launch(index);
+      grid.append(article);
+    }
+    tutorials.append(heading,grid);
+  }
+  for(const [heading,actions] of guideShortcuts){
+    const title=document.createElement('h3'),list=document.createElement('dl');
+    title.textContent=heading;
+    for(const [keys,action] of actions){
+      const term=document.createElement('dt'),keyboard=document.createElement('kbd'),description=document.createElement('dd');
+      keyboard.textContent=keys;term.append(keyboard);description.textContent=action;
+      list.append(term,description);
+    }
+    shortcuts.append(title,list);
+  }
+  const tabs=[...dialog.querySelectorAll('[role=tab]')],panels=[tutorials,shortcuts];
+  function select(index,focus=false){
+    for(const [position,tab] of tabs.entries()){
+      tab.setAttribute('aria-selected',String(index===position));
+      tab.tabIndex=index===position?0:-1;
+      panels[position].hidden=index!==position;
+    }
+    if(focus)tabs[index].focus();
+  }
+  for(const [index,tab] of tabs.entries()){
+    tab.onclick=()=>select(index);
+    tab.onkeydown=event=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+      event.preventDefault();
+      select(event.key==='Home'?0:event.key==='End'?tabs.length-1:1-index,true);
+    };
+  }
+  dialog.querySelector('#guideClose').onclick=()=>dialog.close();
+  dialog.querySelector('#guideLaunch').onclick=()=>launch(0);
+  dialog.onclose=()=>dialog.remove();
+  document.body.append(dialog);
+  const initial=initialTab==='shortcuts'?1:0;
+  select(initial);
+  dialog.showModal();
+  tabs[initial].focus();
+}
+const tourArt=document.createElement('div');
+tourArt.id='tourArt';
+$('tourTitle').after(tourArt);
+const originalTourShow=tourShow;
+tourShow=function(index){
+  originalTourShow(index);
+  if(tourIndex>=0)tourArt.innerHTML=guideArt(tourSteps[tourIndex].art??tourIndex);
+};
+$('homeHelp').onclick=()=>openGuide();
+const editorGuide=document.createElement('button');
+editorGuide.id='editorGuide';
+editorGuide.textContent='Guide';
+editorGuide.onclick=()=>openGuide();
+back.after(editorGuide);
 
 
 function allMarkers(i){return $('sync').checked?(sources[0]?.markers||[]):(sources[i]?.markers||[])}
@@ -4938,19 +5116,26 @@ multi77.addEventListener('wheel',e=>{let el=surface77(e);if(!el)return;let r=el.
 let middle77=null;multi77.addEventListener('pointerdown',e=>{let el=surface77(e);if(!advancedMode||!el||e.button!==1)return;e.preventDefault();e.stopImmediatePropagation();middle77={x:e.clientX,start:viewStart(),width:el.getBoundingClientRect().width,id:e.pointerId};el.setPointerCapture(e.pointerId) },true);multi77.addEventListener('pointermove',e=>{if(!middle77||e.pointerId!==middle77.id)return;e.preventDefault();e.stopImmediatePropagation();updateView77(zoomFactor,middle77.start-(e.clientX-middle77.x)/middle77.width*viewSpan())},true);for(let type of ['pointerup','pointercancel','lostpointercapture'])multi77.addEventListener(type,e=>{if(middle77?.id===e.pointerId){middle77=null;e.stopImmediatePropagation()}},true);multi77.addEventListener('auxclick',e=>{if(advancedMode&&surface77(e)&&e.button===1)e.preventDefault()});
 let gesture77=null;multi77.addEventListener('gesturestart',e=>{let el=surface77(e);if(!el)return;e.preventDefault();let r=el.getBoundingClientRect(),a=clamp77((e.clientX-r.left)/r.width,0,1);gesture77={z:zoomFactor,a,at:viewStart()+viewSpan()*a}},{passive:false});multi77.addEventListener('gesturechange',e=>{if(!gesture77)return;e.preventDefault();if(waveTouchActive())return;let z=clamp77(gesture77.z*e.scale,1,maxWaveZoom());updateView77(z,gesture77.at-scaleMax()/z*gesture77.a)},{passive:false});multi77.addEventListener('gestureend',e=>{if(gesture77){e.preventDefault();gesture77=null}},{passive:false});
 document.addEventListener('keydown',e=>{
-  if(preview||document.body.classList.contains('homeMode')||document.querySelector('dialog[open]')||!(e.ctrlKey||e.metaKey)||e.altKey)return;
+  if(preview||document.body.classList.contains('homeMode')||document.querySelector('dialog[open]')||e.altKey)return;
+  const modified=e.ctrlKey||e.metaKey;
   const key=e.key.toLowerCase();
-  if(key==='s'){
+  if(modified&&key==='s'){
     e.preventDefault();
     if(!e.repeat&&populated())$('saveBrowser').click();
     return;
   }
-  if(e.target.closest?.('input,textarea,select,[contenteditable]')||
-    !($('multi').matches(':hover')||e.target.closest?.('#editor'))||!['+','=','-','_','0'].includes(key))return;
+  if(e.target.closest?.('input,textarea,select,[contenteditable]')||!['+','=','-','_','0'].includes(key))return;
+  const onDocument=e.target.closest?.('#supportPanel')||$('supportPanel').matches(':hover');
+  const onWave=!onDocument&&($('multi').matches(':hover')||e.target.closest?.('#editor')||editorSize==='fullscreen');
+  if(onWave&&!modified)return;
+  if(!onWave&&!pages.length)return;
   e.preventDefault();
   e.stopImmediatePropagation();
-  if(key==='0')updateView77(1,0);
-  else zoom77(['+','='].includes(key)?1.4:1/1.4);
+  const factor=['+','='].includes(key)?1.4:1/1.4;
+  if(onWave){
+    if(key==='0')updateView77(1,0);
+    else zoom77(factor);
+  }else setDocumentZoom(key==='0'?1:documentZoom*factor);
 },true);
 
 apply75();
@@ -5069,17 +5254,42 @@ const waveTouchActive=bindAtelierPinch(multi77,target=>surface77({target}),
   },{wave:true});
 const editablePages=$('pages');
 let documentZoom=1;
-bindAtelierPinch(editablePages,target=>target.closest('.page'),()=>{
-  return {zoom:documentZoom,base:editablePages.clientWidth-2*parseFloat(getComputedStyle(editablePages).paddingLeft)};
-},({zoom,base},initial,previous,point)=>{
-  const left=editablePages.getBoundingClientRect().left;
-  const anchor=(editablePages.scrollLeft+previous.x-left)/editablePages.scrollWidth;
-  documentZoom=clamp77(zoom*point.distance/initial.distance,1,2.5);
-  editablePages.classList.toggle('is-zoomed',documentZoom>1.01);
-  editablePages.style.setProperty('--atelier-page-width',(base*documentZoom)+'px');
-  editablePages.scrollLeft=anchor*editablePages.scrollWidth-(point.x-left);
-  window.scrollBy(0,previous.y-point.y);
-});
+function setDocumentZoom(value,from,to=from){
+  const next=clamp77(value,1,2.5);
+  const rect=editablePages.getBoundingClientRect();
+  from??={x:rect.left+rect.width/2,y:innerHeight/2};
+  to??=from;
+  const anchor=(editablePages.scrollLeft+from.x-rect.left)/Math.max(1,editablePages.scrollWidth);
+  const page=[...editablePages.children].find(el=>{
+    const box=el.getBoundingClientRect();
+    return el.matches('.page')&&from.y>=box.top&&from.y<=box.bottom&&box.height>0;
+  });
+  const box=page?.getBoundingClientRect();
+  const relative=box?(from.y-box.top)/box.height:null;
+  documentZoom=next;
+  editablePages.classList.toggle('is-zoomed',next>1.001);
+  editablePages.style.setProperty('--atelier-document-zoom',String(next));
+  editablePages.scrollLeft=anchor*editablePages.scrollWidth-(to.x-rect.left);
+  if(relative!==null){
+    const resized=page.getBoundingClientRect();
+    window.scrollBy(0,resized.top+relative*resized.height-to.y);
+  }else if(from!==to)window.scrollBy(0,from.y-to.y);
+  $('documentZoomReset').textContent=Math.round(next*100)+' %';
+  $('documentZoomOut').disabled=next<=1;
+  $('documentZoomIn').disabled=next>=2.5;
+}
+$('documentZoomOut').onclick=()=>setDocumentZoom(documentZoom/1.4);
+$('documentZoomReset').onclick=()=>setDocumentZoom(1);
+$('documentZoomIn').onclick=()=>setDocumentZoom(documentZoom*1.4);
+$('documentZoomOut').disabled=true;
+$('supportPanel').addEventListener('wheel',event=>{
+  if((!event.ctrlKey&&!event.metaKey)||!pages.length||preview)return;
+  event.preventDefault();
+  const unit=event.deltaMode===1?16:event.deltaMode===2?editablePages.clientWidth:1;
+  setDocumentZoom(documentZoom*Math.exp(-event.deltaY*unit*.005),{x:event.clientX,y:event.clientY});
+},{passive:false});
+bindAtelierPinch(editablePages,target=>target.closest('.page'),()=>documentZoom,
+  (zoom,initial,previous,point)=>setDocumentZoom(zoom*point.distance/initial.distance,previous,point));
 const tabletWaveZoom=document.createElement('span');
 tabletWaveZoom.className='tabletWaveZoom';
 tabletWaveZoom.setAttribute('role','group');

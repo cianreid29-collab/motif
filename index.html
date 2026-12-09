@@ -736,7 +736,7 @@ function webExportTarget(value) {
   return {url,page,slug,image:slug+'-apercu.jpg'};
 }
 
-async function exportCover(source,title) {
+async function exportCover(title) {
   const canvas=document.createElement('canvas');
   canvas.width=1200;
   canvas.height=630;
@@ -749,42 +749,26 @@ async function exportCover(source,title) {
   const logo=new Image();
   logo.src='./assets/brand/motif-icon.svg';
   await logo.decode();
-  ctx.drawImage(logo,70,78,120,120);
+  ctx.drawImage(logo,438,48,324,324);
 
-  const words=title.trim().split(/\s+/);
+  ctx.textAlign='center';
+  ctx.fillStyle='#fff';
+  ctx.font='700 54px system-ui, sans-serif';
   const lines=[];
   let line='';
-  ctx.font='700 54px system-ui, sans-serif';
-  const width=540;
-  for (const word of words) {
+  for(const word of title.trim().split(/\s+/)){
     const next=line?line+' '+word:word;
-    if (line&&ctx.measureText(next).width>width) {
-      lines.push(line);
-      line=word;
-    } else line=next;
+    if(line&&ctx.measureText(next).width>1000){lines.push(line);line=word}
+    else line=next;
   }
-  if (line) lines.push(line);
-  const visible=lines.slice(0,3);
-  if (lines.length>visible.length) visible[visible.length-1]+='…';
-  ctx.textAlign='left';
-  ctx.fillStyle='#fff';
-  for (const [i,raw] of visible.entries()) {
-    let text=raw;
-    while (text.length>2&&ctx.measureText(text).width>width) text=text.replace(/…$/,'').slice(0,-1)+'…';
-    ctx.fillText(text,70,302+i*65);
+  if(line)lines.push(line);
+  for(const [i,raw] of lines.slice(0,2).entries()){
+    let text=raw+(i===1&&lines.length>2?'…':'');
+    while(text.length>2&&ctx.measureText(text).width>1000)text=text.replace(/…$/,'').slice(0,-1)+'…';
+    ctx.fillText(text,600,465+i*72);
   }
-
-  const page=new Image();
-  page.src=source;
-  await page.decode();
-  const scale=Math.min(460/page.naturalWidth,530/page.naturalHeight);
-  const w=page.naturalWidth*scale,h=page.naturalHeight*scale;
-  const x=895-w/2,y=(630-h)/2;
-  ctx.fillStyle='#fff';
-  ctx.fillRect(x-8,y-8,w+16,h+16);
-  ctx.drawImage(page,x,y,w,h);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
-    if (blob) resolve(blob);
+    if(blob)resolve(blob);
     else reject(Error('Impossible de générer la miniature.'));
   },'image/jpeg',.9));
 }
@@ -835,15 +819,16 @@ function webExportZip(files) {
   return new Blob([...locals,...directory,end.buffer],{type:'application/zip'});
 }
 
-function studentShareHead(title,target) {
+function studentShareHead(title,target=null) {
   const escape=value=>String(value).replace(/[&<>"']/g,char=>({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;',
   })[char]);
-  const image=new URL(target.image,target.url).href;
+  const image=target?new URL(target.image,target.url).href:'https://cianreid29-collab.github.io/motif/assets/brand/pwa-512.png';
   const meta={
     'og:type':'website','og:title':title,'og:description':'Document sonore interactif créé avec MOTIF.',
-    'og:url':target.url.href,'og:image':image,'og:image:type':'image/jpeg',
-    'og:image:width':'1200','og:image:height':'630','og:image:alt':'Miniature du document '+title,
+    ...(target?{'og:url':target.url.href}:{}),
+    'og:image':image,'og:image:type':target?'image/jpeg':'image/png',
+    'og:image:width':target?'1200':'512','og:image:height':target?'630':'512','og:image:alt':'Logo MOTIF',
   };
   return '<title>'+escape(title)+'</title>'+
     Object.entries(meta).map(([property,value])=>'<meta property="'+property+'" content="'+escape(value)+'">').join('')+
@@ -855,7 +840,7 @@ $('exportWeb').onclick=safe(()=>{
   const form=document.createElement('form');
   form.innerHTML='<p>Choisis l’adresse de la fiche sur ton site (par exemple dans motif-demo). Télécharge ensuite le ZIP, puis mets les deux fichiers qu’il contient dans le dossier correspondant sur GitHub Pages.</p>'+
     '<label>Adresse finale du document <input type="url" required placeholder="https://exemple.github.io/motif-docs/ani-kuni.html"></label>'+
-    '<p>La première page du document est utilisée automatiquement pour l’aperçu du lien.</p>'+
+    '<p>Le ZIP contient la fiche HTML et une miniature avec le logo MOTIF et le titre.</p>'+
     '<button type="submit" class="primary">Télécharger les fichiers à publier</button> <span role="status"></span>'+
     '<p>Si ta fiche est déjà en ligne, colle son adresse ci-dessus, puis copie-la pour l’ENT, Padlet ou Canva.</p>'+
     '<button type="button">Copier l’adresse de la fiche</button>';
@@ -891,7 +876,7 @@ $('exportWeb').onclick=safe(()=>{
       if (!exported) { message.textContent=''; return; }
       const title=exported.title.trim()||'Document MOTIF';
       const html=studentDocumentHTML(exported,studentShareHead(title,target));
-      const cover=await exportCover(exported.pages[0],title);
+      const cover=await exportCover(title);
       const zip=webExportZip([
         {name:target.page,data:new TextEncoder().encode(html)},
         {name:target.image,data:new Uint8Array(await cover.arrayBuffer())},
@@ -984,7 +969,7 @@ async function preparePublicDocument(makeTarget) {
   if (html.size>25*1024*1024) {
     throw Error('La fiche dépasse 25 Mio. Choisis la qualité légère dans le mode Avancé ou raccourcis les extraits.');
   }
-  const cover=await exportCover(exported.pages[0],title);
+  const cover=await exportCover(title);
   return {target,html,cover};
 }
 
@@ -1182,7 +1167,7 @@ async function showPublicLink(url) {
   await copy();
 }
 
-function studentDocumentHTML({pages, documentParts, pageParts, legacyDocumentParts, analysisSource, sync, rhythmGrid, markersVisible, lastCutGroup, ...projectData},head='<title>Document MOTIF.</title>') {
+function studentDocumentHTML({pages, documentParts, pageParts, legacyDocumentParts, analysisSource, sync, rhythmGrid, markersVisible, lastCutGroup, ...projectData},head=studentShareHead(projectData.title?.trim()||'Document MOTIF')) {
  const pageMarkup=pages.map((src,index)=>{
    const safeSource=src.replace(/[&"<]/g,char=>({'&':'&amp;','"':'&quot;','<':'&lt;'}[char]));
    return '<div class="page"><img alt="Document, page '+(index+1)+'" src="'+safeSource+'"></div>';

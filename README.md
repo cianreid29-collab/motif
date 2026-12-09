@@ -1,6 +1,8 @@
 # motif
 
 **Version 0.9.9.** Lecture au début après déplacement, repères du dernier découpage, marqueurs personnalisables, grille rythmique et récupération des sauvegardes locales.
+
+**Version 0.9.9.** Lecture au début après déplacement, repères du dernier découpage, marqueurs personnalisables, grille rythmique et récupération des sauvegardes locales.
 MOTIF — Des documents qui donnent à entendre. Atelier de création pédagogique musicale.
 
 ## Documents, audio et connexion Internet

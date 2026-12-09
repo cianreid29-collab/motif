@@ -3933,6 +3933,7 @@ document.addEventListener('keydown',safe(async e=>{
   }
   return;
  }
+ if(k==='i'){e.preventDefault();if(!e.repeat)infoButton.click();return}
  if(k==='x'){e.preventDefault();if(!e.repeat)toggleCutGuide();return}
  if(k==='b'){e.preventDefault();if(!e.repeat)setPencil(!drawing);return}
  if(k==='f'||k==='t'){e.preventDefault();if(!e.repeat)void setEditorView(k==='f'?'fullscreen':'cinema');return}
@@ -3988,7 +3989,7 @@ const creatorFooter=document.createElement('footer');creatorFooter.className='st
 const infoDock=document.createElement('div');
 infoDock.id='infoDock';
 infoDock.innerHTML='<p id="infoHint" aria-live="polite" hidden></p>'+
-  '<button type="button" aria-pressed="true" aria-expanded="false" aria-controls="infoHint" aria-label="Aide contextuelle" title="Aide contextuelle">i</button>';
+  '<button type="button" aria-pressed="true" aria-expanded="false" aria-controls="infoHint" aria-keyshortcuts="I" aria-label="Aide contextuelle" title="Aide contextuelle">i</button>';
 document.body.append(infoDock);
 const infoButton=infoDock.querySelector('button'),infoHint=$('infoHint'),infoPreference='motif-context-help';
 const atelierPen=document.createElement('button');
@@ -4193,7 +4194,7 @@ function updateInfoButton() {
   infoButton.setAttribute('aria-pressed',String(infoEnabled));
   const label=editorHelpOpen?'Fermer l’aide sur le découpage':'Aide contextuelle';
   infoButton.setAttribute('aria-label',label);
-  infoButton.title=label;
+  infoButton.title=label+' (I)';
 }
 updateInfoButton();
 infoButton.onclick=()=>{
@@ -4512,7 +4513,7 @@ function openEditShortcuts() {
   const dialog=dialog75('Raccourcis de l’atelier');
   const list=document.createElement('dl');
   for(const [keys,action] of [
-    ['Espace','Lecture / pause'],['B','Activer ou désactiver le crayon'],
+    ['Espace','Lecture / pause'],['B','Activer ou désactiver le crayon'],['I','Afficher ou masquer l’aide contextuelle'],
     ['T','Mode cinéma / affichage précédent'],['F','Plein écran / affichage précédent'],['Ctrl/⌘ + S','Sauvegarder dans ce navigateur'],['W / C','Sélectionner l’extrait précédent / suivant'],
     ['Ctrl/⌘ + + / −','Zoomer ou dézoomer sur le document ou sur l’onde active'],
     ['Ctrl/⌘ + molette','Zoomer sur la zone survolée'],

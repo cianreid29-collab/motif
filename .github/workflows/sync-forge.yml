@@ -25,7 +25,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Envoyer main vers la Forge
+      - name: Récupérer dev
+        run: git fetch --no-tags origin refs/heads/dev:refs/remotes/origin/dev
+
+      - name: Envoyer main et dev vers la Forge
         shell: bash
         env:
           FORGE_TOKEN: ${{ secrets.FORGE_TOKEN }}
@@ -49,4 +52,4 @@ jobs:
           chmod 700 "$askpass"
           GIT_ASKPASS="$askpass" LC_ALL=C git -c credential.helper= push \
             https://forge.apps.education.fr/reidcian/motif.git \
-            HEAD:refs/heads/main
+            --atomic HEAD:refs/heads/main refs/remotes/origin/dev:refs/heads/dev

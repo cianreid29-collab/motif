@@ -84,9 +84,9 @@ Le code original du projet est sous [licence MIT](LICENSE). Les dépendances gar
 
 ## Synchronisation GitHub → Forge
 
-La branche `main` de GitHub est la source de la synchronisation. L’Action **Synchroniser vers la Forge** envoie cette branche vers la Forge à chaque push sur `main`. Elle utilise le secret de dépôt `FORGE_TOKEN`, qui contient un jeton Forge valide avec la portée `write_repository`.
+Les branches `main` et `dev` de GitHub sont les sources de la synchronisation. L’Action **Synchroniser vers la Forge** recopie les deux branches à chaque push sur `main` ou lors d’un lancement manuel depuis `main`. Elle utilise le secret de dépôt `FORGE_TOKEN`, qui contient un jeton Forge valide avec la portée `write_repository`.
 
-Pour un premier envoi ou après le renouvellement du jeton, ouvrir **Actions → Synchroniser vers la Forge → Run workflow**, sélectionner `main` et lancer l’exécution. Le push s’arrête si les branches ont divergé. Comparer les commits et intégrer les modifications de la Forge avant de relancer.
+Pour un premier envoi ou après le renouvellement du jeton, ouvrir **Actions → Synchroniser vers la Forge → Run workflow**, sélectionner `main` et lancer l’exécution. Les deux branches sont mises à jour ensemble si leurs historiques sont compatibles. Comparer les commits et intégrer les modifications de la Forge avant de relancer.
 
 
 ## Publication sur la Forge

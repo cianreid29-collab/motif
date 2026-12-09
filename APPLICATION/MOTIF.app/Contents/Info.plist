@@ -17,7 +17,40 @@
     <key>CFBundleShortVersionString</key>
     <string>0.9.9</string>
     <key>CFBundleVersion</key>
-    <string>6</string>
+    <string>7</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Projet MOTIF</string>
+            <key>CFBundleTypeIconFile</key>
+            <string>MOTIF.icns</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>LSHandlerRank</key>
+            <string>Owner</string>
+            <key>LSItemContentTypes</key>
+            <array><string>com.cianreid.motif.document</string></array>
+        </dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>com.cianreid.motif.document</string>
+            <key>UTTypeDescription</key>
+            <string>Projet MOTIF</string>
+            <key>UTTypeIconFile</key>
+            <string>MOTIF.icns</string>
+            <key>UTTypeConformsTo</key>
+            <array><string>public.json</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array><string>motif</string></array>
+            </dict>
+        </dict>
+    </array>
     <key>LSMinimumSystemVersion</key>
     <string>14.4</string>
     <key>NSHighResolutionCapable</key>

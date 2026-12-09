@@ -1,6 +1,6 @@
 # MOTIF
 
-**Version 0.9.8.** Timeline avec zoom, fondus réglables sur l’onde, modes cinéma et plein écran, et création de plusieurs extraits en une passe.
+**Version 0.9.9.** Lecture au début après déplacement, repères du dernier découpage, marqueurs personnalisables, grille rythmique et récupération des sauvegardes locales.
 
 MOTIF est un atelier pour les enseignants d’éducation musicale et de chant choral. Il transforme une partition, une fiche ou une image en document interactif. Les élèves cliquent sur des zones pour écouter les extraits associés dans leur navigateur.
 
@@ -40,7 +40,7 @@ En atelier, l’analyse de forme musicale repose sur un traitement local du sign
 ## Documents, audio et connexion Internet
 
 - **Import PDF.** Sur un site ou sur localhost, le navigateur charge PDF.js depuis le dossier `vendor/pdfjs/`. Lors d’une ouverture directe en `file://`, le chargement depuis jsDelivr reste disponible pour la compatibilité avec les restrictions locales sur les modules JavaScript. PDF.js lit et convertit le fichier sur ton appareil. Le PDF et les pistes audio restent sur ton appareil. Pour une utilisation locale sans ce chargement distant, ouvrir l’atelier via localhost ou importer les pages sous forme d’images PNG ou JPEG.
-- **Fichiers et sauvegardes.** La bibliothèque locale est liée au navigateur et à l’appareil. Télécharge un fichier `.motif` pour conserver une copie modifiable. L’export HTML contient le document et le son nécessaires à l’écoute hors ligne.
+- **Fichiers et sauvegardes.** La bibliothèque locale est liée au navigateur et à l’appareil. Enregistre un fichier `.motif` pour conserver une copie modifiable. Dans la bibliothèque, **Ouvrir la sauvegarde précédente** récupère la version locale antérieure dans une copie, quand elle est disponible. L’export HTML contient le document et le son nécessaires à l’écoute hors ligne.
 
 ## Vérifier l’analyse de forme
 
@@ -54,9 +54,13 @@ Appuie sur **F** pour agrandir l’éditeur. Trace une première plage sur l’o
 
 ## Distribuer et récupérer les travaux
 
-Dans **Partager aux élèves**, télécharge la fiche HTML pour une lecture dans le navigateur ou la fiche `.motif` pour MOTIF sur Windows. Utilise **Aperçu élève** pour vérifier la fiche avant de la distribuer. Les annotations faites dans l’aperçu restent temporaires, sauf si tu choisis de les inclure dans les prochains exports.
+Dans **Distribuer la fiche élève**, télécharge la fiche HTML pour une lecture dans le navigateur ou la fiche `.motif` pour MOTIF sur Windows. Utilise **Aperçu élève** pour vérifier la fiche avant de la distribuer. Les annotations faites dans l’aperçu restent temporaires, sauf si tu choisis de les inclure dans les prochains exports.
 
 Depuis la fiche, l’élève peut télécharger son travail sous forme de fichier `.motif`. Ouvre ce fichier dans l’atelier pour retrouver ses annotations et ses zones de texte avec le document et les écoutes.
+
+## Miniature de partage
+
+Pour partager une fiche par lien, utilise **Distribuer la fiche élève → Publication Web → Préparer un ZIP pour le Web**. Publie le fichier HTML et son JPEG ensemble à l’adresse HTTPS prévue. La miniature affiche le logo MOTIF et le titre de la fiche. Une plateforme peut utiliser son icône générique pour un fichier HTML déposé directement.
 
 ## Service de partage par lien public
 

@@ -8,7 +8,7 @@
     setTimeout(()=>document.documentElement.classList.remove('motifBoot'),4000);
   }
 }
-</script><link rel="icon" href="./assets/brand/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg"><link rel="apple-touch-icon" href="./assets/brand/pwa-192.png"><link rel="manifest" href="./manifest.webmanifest"><style>.brand{display:flex;align-items:center;gap:8px;letter-spacing:-1px}.brand img{width:42px;height:42px;border-radius:10px;display:block}.brand span{color:#a65bd9;margin-left:-8px}body.dark .brand{color:#e5d9ff}
+</script><link rel="icon" href="./assets/brand/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg"><link rel="apple-touch-icon" href="./assets/brand/pwa-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MOTIF"><meta name="theme-color" content="#19092e"><link rel="manifest" href="./manifest.webmanifest"><style>.brand{display:flex;align-items:center;gap:8px;letter-spacing:-1px}.brand img{width:42px;height:42px;border-radius:10px;display:block}.brand span{color:#a65bd9;margin-left:-8px}body.dark .brand{color:#e5d9ff}
 #resourceList .resourceRow{display:grid;grid-template-columns:auto auto 11px minmax(0,1fr) auto;gap:5px;align-items:center;margin:5px 0;border-radius:6px}
 .resourceRow input[type=text]{min-width:0;width:100%;margin:0;padding:5px}
 .resourceRow .resourceGrip,.resourceRow .resourceRemove{padding:3px 6px}
@@ -284,14 +284,90 @@ body[data-editor-size=cinema] #editor #multi .waveform,body[data-editor-size=ful
 @media(max-width:750px){
   body:not(.homeMode)[data-editor-size=cinema]>main{grid-template-columns:minmax(0,1fr);grid-template-areas:"editor" "sources" "sheet"}
 }
-</style><body><div id="motifSplash" aria-hidden="true"><img src="./assets/brand/motif-intro.svg" alt=""></div><header><h1 class="brand"><img alt="" src="./assets/brand/motif-symbol.svg">motif<span>.</span></h1><small>Version 0.9.8</small><input id="projectName" placeholder="Nom du projet" aria-label="Nom du projet"><span id="status">Prêt</span><button id="theme">Clair / sombre</button><button id="preview" aria-haspopup="dialog">Aperçu élève</button><button id="saveBrowser" type="button" aria-keyshortcuts="Control+s Meta+s" title="Sauvegarder dans ce navigateur (Ctrl/⌘ S)">Sauvegarder</button><details id="saveMenu" class="motifShare">
+.tabletNav,.tabletWaveZoom,#touchZoneActions,#touchZoneSelect,.tabletRangeTool,#atelierPen{display:none}
+#pages.is-zoomed{overflow-x:auto}
+#pages.is-zoomed .page{max-width:none;width:var(--atelier-page-width)}
+@media (pointer:coarse) {
+  #pages:not(.pencil) .page{touch-action:pan-y pinch-zoom}
+  #resourceList .resourceGrip{touch-action:none}
+  #pages .zone i{width:min(44px,50%);height:min(44px,50%);background:linear-gradient(135deg,transparent 58%,#6954b5 58%)}
+  #touchZoneActions:not([hidden]),#touchZoneSelect:not([hidden]),.tabletRangeTool:not([hidden]){display:inline-block;min-height:44px}
+  .tabletWaveZoom{display:inline-flex;gap:4px}
+  .tabletWaveZoom button{min-width:44px;min-height:44px}
+  .tabletWaveZoom button,.tabletRangeTool,#touchZoneActions,#touchZoneSelect,#atelierPen{touch-action:manipulation}
+  #touchZoneSelect[aria-pressed=true],.tabletRangeTool[aria-pressed=true]{background:var(--halo-accent);color:white}
+  body[data-editor-size=fullscreen] #editor{padding-top:72px}
+  body[data-editor-size=fullscreen] .waveform{-webkit-touch-callout:none;user-select:none}
+  body[data-editor-size=fullscreen] .editorViews{
+    position:fixed;top:max(8px,env(safe-area-inset-top));right:16px;z-index:1;
+    margin:0;padding:4px;border:1px solid var(--halo-border);border-radius:12px;background:var(--halo-toolbar)
+  }
+}
+@media (max-width:1366px) and (pointer:coarse) {
+  body:not(.homeMode):not(.studentMode)>.tabletNav{display:flex}
+  .tabletNav{position:sticky;top:0;z-index:20;gap:8px;padding:6px 12px;
+    background:var(--halo-toolbar);border-bottom:1px solid var(--halo-border)}
+  .tabletNav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;
+    border-radius:8px;background:var(--halo-soft);color:var(--halo-ink);text-decoration:none;font-weight:650}
+  body:not(.homeMode):not(.studentMode)>main,
+  body:not(.homeMode)[data-editor-size=cinema]>main {
+    grid-template-columns:minmax(0,1fr);grid-template-areas:"sources" "editor" "sheet"
+  }
+  #haloWorkspace,body[data-editor-size=cinema] #haloWorkspace{display:contents}
+  #atelierSources{grid-area:sources;position:static;max-height:none;overflow:visible}
+  body:not([data-editor-size=fullscreen]) #editor{grid-area:editor;position:static;max-height:none;overflow:visible}
+  #supportPanel{grid-area:sheet}
+  #atelierSources,#editor,#supportPanel{scroll-margin-top:68px}
+  #editor #multi .waveform{height:clamp(100px,16vh,180px)}
+  #editor input:not([type=checkbox]),#atelierSources input:not([type=checkbox]),#projectName{font-size:16px}
+  #atelierSources button,#editor button,#supportPanel button,.previewBar button{min-height:44px}
+  body.atelierPenOnly #pages .page{touch-action:pan-y}
+}
+@media (min-width:751px) and (min-height:541px) and (max-width:1366px) and (pointer:coarse) {
+  body:not(.homeMode)>#infoDock{grid-template-columns:repeat(2,44px);align-items:center}
+  body:not(.homeMode)>#infoDock p{grid-column:1 / -1}
+  body:not(.homeMode)>#infoDock #atelierPen{display:inline-grid;place-items:center;width:44px;height:44px}
+}
+@media (pointer:coarse) and (max-width:750px), (pointer:coarse) and (max-height:540px) and (max-width:950px) {
+  html{scroll-padding-top:56px;scroll-padding-bottom:calc(var(--atelier-player-height,96px) + 12px)}
+  #atelierSources,#editor,#supportPanel{scroll-margin-top:0}
+  body:not([data-editor-size=fullscreen]) #editor{display:flex;flex-direction:column}
+  body:not([data-editor-size=fullscreen]) .editorViews{
+    order:-1;margin:0 0 8px;padding:0 0 6px;border:0;border-bottom:1px solid var(--halo-border)
+  }
+  #infoDock{pointer-events:none}
+  #infoDock button{pointer-events:auto}
+
+  body:not(.homeMode)>header .brand+small{display:none}
+  body:not(.homeMode)>header :is(button,summary){min-height:44px}
+  .tabletNav{gap:4px;padding:4px 8px}
+  .tabletNav a{flex:1;min-width:0;justify-content:center;text-align:center;padding:0 4px;line-height:1.15}
+  #pages{padding:8px}
+  #editor #multi .waveform{height:clamp(88px,18dvh,144px)}
+  .studentPreviewDialog{width:100%;max-width:100%;padding:6px;border-radius:12px}
+  .previewBar{gap:4px;max-height:38dvh;overflow-y:auto}
+  .previewBar button{padding-inline:8px}
+  body[data-editor-size=fullscreen] #editor{padding-inline:8px}
+  body[data-editor-size=fullscreen] .editorViews{right:8px}
+}
+body[data-editor-size=fullscreen]>.tabletNav{display:none!important}
+.cutGuideRuler{position:relative;min-height:34px;background:var(--halo-soft);border-radius:8px;overflow:hidden}
+.cutGuideRuler button{position:absolute;top:3px;padding:4px 8px;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-inline-start:3px solid var(--halo-accent)}
+.cutGuideRuler button:last-child{top:31px}
+.cutGuideRuler:has(button + button){min-height:60px}
+#rhythmTools{flex-basis:100%}
+#rhythmTools .tools{padding:8px;background:var(--halo-soft);border-radius:8px}
+#rhythmTools label{display:inline-flex;align-items:center;gap:5px;margin:0}
+#rhythmTools input[type=number]{width:5.5ch}
+#localSaveRecovery[hidden],.cutGuideRuler[hidden],.markerRuler[hidden]{display:none}
+</style><body><div id="motifSplash" aria-hidden="true"><img src="./assets/brand/motif-intro.svg" alt=""></div><header><h1 class="brand"><img alt="" src="./assets/brand/motif-symbol.svg">motif<span>.</span></h1><small>Version 0.9.9</small><input id="projectName" placeholder="Nom du projet" aria-label="Nom du projet"><span id="status">Prêt</span><button id="theme">Clair / sombre</button><button id="preview" aria-haspopup="dialog">Aperçu élève</button><button id="saveBrowser" type="button" aria-keyshortcuts="Control+s Meta+s" title="Sauvegarder dans ce navigateur (Ctrl/⌘ S)">Sauvegarder</button><details id="saveMenu" class="motifShare">
 <summary>Projet</summary>
 <div class="motifShareChoices">
-<button id="openFromEditor" type="button">Ouvrir un projet (.motif)</button><hr>
-<button id="save">Télécharger le projet modifiable (.motif)</button>
+<button id="openFromEditor" type="button">Ouvrir un projet (.motif)</button><button id="openSubmission" type="button">Ouvrir un travail rendu (.motif)</button><hr>
+<button id="save">Enregistrer le projet prof (.motif)</button>
 </div>
 </details><details id="shareMenu" class="motifShare">
-<summary>Partager aux élèves</summary>
+<summary>Distribuer la fiche élève</summary>
 <div class="motifShareChoices">
 <button id="export" class="primary">Télécharger la fiche élève (.html)</button><button id="exportMotif">Télécharger la fiche (.motif)</button><small>Copie à rouvrir dans l’Atelier, avec les extraits associés aux zones.</small>
 <small>Déposez le fichier sur l’ENT. Les élèves peuvent l’ouvrir dans leur navigateur.</small>
@@ -300,10 +376,10 @@ body[data-editor-size=cinema] #editor #multi .waveform,body[data-editor-size=ful
 <button id="exportWeb">Préparer un ZIP pour le Web</button></details>
 <button id="publishDemo" hidden></button><button id="disconnectDemo" hidden></button>
 </div>
-</details></header><main><aside><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div><div class="fullscreenRangeBar" id="fullscreenRangeHelp" hidden><span>Maj + glisser pour ajouter une plage. Clique sur une plage pour la sélectionner. Ctrl/⌘ + clic pour en sélectionner plusieurs.</span><span id="fullscreenRangeCount" role="status"></span><button id="fullscreenRangeRemove" type="button" hidden>Supprimer la plage sélectionnée</button></div><div class="editorViews" role="group" aria-label="Affichage de l’éditeur">
+</details></header><nav class="tabletNav" aria-label="Sections de l’atelier"><a href="#atelierSources">Sources et extraits</a><a href="#editor">Multipiste</a><a href="#supportPanel">Document</a></nav><main><aside id="atelierSources"><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div><div class="fullscreenRangeBar" id="fullscreenRangeHelp" hidden><button type="button" class="tabletRangeTool" id="tabletAddRange" aria-pressed="false">Ajouter une plage</button><button type="button" class="tabletRangeTool" id="tabletSelectRanges" aria-pressed="false" hidden>Sélection multiple</button><span>Maj + glisser pour ajouter une plage. Sur tablette, maintiens un doigt immobile puis glisse avec l’autre pour ajouter une plage. Ctrl/⌘ + clic pour sélectionner plusieurs plages.</span><span id="fullscreenRangeCount" role="status"></span><button id="fullscreenRangeRemove" type="button" hidden>Supprimer la plage sélectionnée</button></div><div class="editorViews" role="group" aria-label="Affichage de l’éditeur">
 <button type="button" data-editor-view="cinema" aria-label="Mode cinéma" aria-keyshortcuts="T" title="Mode cinéma (T)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18"/></svg></button>
 <button type="button" data-editor-view="fullscreen" aria-label="Plein écran" aria-keyshortcuts="F" title="Plein écran (F)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
-</div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
+</div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small><button type="button" id="touchZoneSelect" aria-pressed="false" hidden>Sélection multiple</button><button type="button" id="touchZoneActions" hidden>Actions de la zone</button></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
 <script src="./sharing-config.js"></script><script type="module">
 const $=id=>document.getElementById(id);let pages=[],documentParts=[],pageParts=[],legacyDocumentParts=[],analysisSource=null,sources=[],clips=[],zones=[],selected=-1,zoneSelected=-1,drawing=false,preview=false,ctx,playing,bufferCache=new Map();const status=s=>$('status').textContent=s;const read=f=>new Promise((r,j)=>{let x=new FileReader;x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)});const ac=()=>ctx??=new AudioContext();let brandWork=0;
 function startBrandWork() {
@@ -394,11 +470,15 @@ const selectedZones=new Set();
 
 
 function syncZoneTools() {
+  $('touchZoneSelect').hidden=!pages.length||drawing;
+  if(drawing)$('touchZoneSelect').setAttribute('aria-pressed','false');
+  $('touchZoneActions').hidden=!zones[zoneSelected]||drawing;
   $('draw').setAttribute('aria-pressed',String(drawing));
   $('pages').classList.toggle('pencil',drawing);
 }
 
 function paintZoneSelection() {
+  $('touchZoneActions').hidden=!zones[zoneSelected]||drawing;
   for (const node of $('pages').querySelectorAll('[data-zone]')) {
     node.classList.toggle('selected',selectedZones.has(zones[node.dataset.zone]));
   }
@@ -451,9 +531,12 @@ function selectZoneRectangle(page,index,position,event) {
 }
 
 function startZoneDrag(node,handle,zone,index,page,position,event) {
+  if(ignoresAtelierFinger(event))return;
   if(event.button!==0||drawing)return;
   event.stopPropagation();
-  if(event.shiftKey){
+  const multi=event.pointerType!=='mouse'&&$('touchZoneSelect').getAttribute('aria-pressed')==='true';
+  if(event.shiftKey||multi){
+    event.preventDefault();
     for(const item of selectedZones) if(item.p!==zone.p) selectedZones.delete(item);
     if(selectedZones.has(zone)) selectedZones.delete(zone); else selectedZones.add(zone);
     zoneSelected=zones.indexOf(selectedZones.values().next().value);
@@ -495,7 +578,7 @@ function startZoneDrag(node,handle,zone,index,page,position,event) {
   };
 }
 
-function render(){let root=$('pages');root.replaceChildren();root.classList.toggle('preview',preview);syncZoneTools();pages.forEach((data,p)=>{let el=document.createElement('div');el.className='page';let img=new Image;img.draggable=false;img.src=data;el.append(img);root.append(el);let pos=e=>{let r=el.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};el.onpointerdown=e=>{if(preview||e.target!==el||e.button!==0||!e.isPrimary)return;if(!drawing){selectZoneRectangle(el,p,pos,e);return}
+function render(){let root=$('pages');root.replaceChildren();root.classList.toggle('preview',preview);syncZoneTools();pages.forEach((data,p)=>{let el=document.createElement('div');el.className='page';let img=new Image;img.draggable=false;img.src=data;el.append(img);root.append(el);let pos=e=>{let r=el.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};el.onpointerdown=e=>{if(preview||e.target!==el||e.button!==0||!e.isPrimary||ignoresAtelierFinger(e))return;if(!drawing){selectZoneRectangle(el,p,pos,e);return}
 if(!clips[selected])return;
 e.preventDefault();let [x,y]=snapPoint94(el,p,...pos(e),e),z={p,x,y,w:0,h:0,c:selected,color:clips[selected].color||$('zoneColor').value};let overlay=document.createElementNS('http://www.w3.org/2000/svg','svg'),rect=document.createElementNS('http://www.w3.org/2000/svg','rect');overlay.setAttribute('viewBox','0 0 1000 1000');overlay.setAttribute('preserveAspectRatio','none');overlay.classList.add('drawingOverlay');rect.setAttribute('fill',z.color);rect.setAttribute('fill-opacity','.20');rect.setAttribute('stroke',z.color);rect.setAttribute('stroke-width','2');rect.setAttribute('vector-effect','non-scaling-stroke');overlay.append(rect);el.append(overlay);let id=e.pointerId,frame=0,finished=false;function paint(){frame=0;for(let k of ['x','y','width','height'])rect.setAttribute(k,String(z[({width:'w',height:'h'})[k]||k]*1000))}function update(ev){let [a,b]=snapPoint94(el,p,...pos(ev),ev);Object.assign(z,{x:Math.min(x,a),y:Math.min(y,b),w:Math.abs(a-x),h:Math.abs(b-y)});if(!frame)frame=requestAnimationFrame(paint)}function cleanup(commit,ev){if(finished)return;finished=true;if(commit)update(ev);if(frame)cancelAnimationFrame(frame);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',cancel);el.removeEventListener('lostpointercapture',cancel);if(el.hasPointerCapture(id))el.releasePointerCapture(id);overlay.remove();clearGuides94(el);if(commit&&z.w>=.005&&z.h>=.005){zones.push(z);zoneSelected=zones.length-1;drawing=true;$('placementHint').textContent='Trace une autre zone pour la même écoute.';render()}else if(commit){clearSelection()}}function move(ev){if(ev.pointerId===id){ev.preventDefault();update(ev)}}function up(ev){if(ev.pointerId===id)cleanup(true,ev)}function cancel(ev){if(ev.pointerId===id)cleanup(false,ev)}paint();el.setPointerCapture(id);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',cancel);el.addEventListener('lostpointercapture',cancel)};zones.forEach((z,i)=>{if(z.p!==p)return;let b=document.createElement('button');b.className='zone'+(i===zoneSelected||selectedZones.has(z)?' selected':'')+(!preview&&z.c===selected?' linkedClip':'');b.dataset.zone=i;b.textContent=clips[z.c]?.name||'Zone';b.setAttribute('aria-label',b.textContent);style(b,z);el.append(b);if(preview){b.onclick=()=>previewPlayer?.select(z.c);return}let handle=document.createElement('i');b.append(handle);b.onpointerdown=e=>startZoneDrag(b,handle,z,i,el,pos,e)})})}function style(b,z){Object.assign(b.style,{left:z.x*100+'%',top:z.y*100+'%',width:z.w*100+'%',height:z.h*100+'%',borderColor:preview?'transparent':(z.color||'#6954b5'),backgroundColor:preview?'transparent':(z.color||'#6954b5')+'33',color:preview?'transparent':(z.color||'#6954b5')})}$('draw').onclick=()=>setPencil(!drawing);function setPencil(enabled){
   if(!enabled){drawing=false;$('placementHint').textContent='';syncZoneTools();return;}
@@ -512,7 +595,7 @@ e.preventDefault();let [x,y]=snapPoint94(el,p,...pos(e),e),z={p,x,y,w:0,h:0,c:se
   const instruction='Trace un rectangle sur la page pour « '+clips[selected].name+' ».';
   $('placementHint').textContent=instruction;
   status(instruction);
-};$('remove').onclick=()=>{if(zoneSelected>=0||selectedZones.size){zones=zones.filter((z,i)=>i!==zoneSelected&&!selectedZones.has(z));selectedZones.clear();zoneSelected=-1;render()}};$('assign').onclick=()=>assignClipToZone(selected,zoneSelected);$('preview').onclick=()=>{stop();preview=!preview;$('preview').textContent=preview?'Retour édition':'Prévisualiser';render()};$('theme').onclick=()=>document.body.classList.toggle('dark');function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}let studentMarks=null;function project(){return {pages,sources,clips,zones,resourceOrder,studentMarks,documentParts,pageParts,legacyDocumentParts,analysisSource,sync:$('sync').checked,title:$('projectName').value}}function filename(ext){let n=prompt('Nom du fichier', $('projectName').value||'Mon document MOTIF');if(n===null)return null;n=n.trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\.(motif|html)$/i,'');if(!n)return null;return n+ext}$('save').onclick=()=>{let n=filename('.motif');if(n)download(n,JSON.stringify(project()),'application/json')};$('load').onchange=safe(async()=>{stop();let p=JSON.parse(await $('load').files[0].text());({pages,sources,clips,zones}=p);$('projectName').value=p.title||'';bufferCache.clear();selected=-1;zoneSelected=-1;refreshSources();refreshClips();render();if(sources.length)await waveform(true)});
+};$('remove').onclick=()=>{if(zoneSelected>=0||selectedZones.size){zones=zones.filter((z,i)=>i!==zoneSelected&&!selectedZones.has(z));selectedZones.clear();zoneSelected=-1;render()}};$('assign').onclick=()=>assignClipToZone(selected,zoneSelected);$('preview').onclick=()=>{stop();preview=!preview;$('preview').textContent=preview?'Retour édition':'Prévisualiser';render()};$('theme').onclick=()=>document.body.classList.toggle('dark');function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}let studentMarks=null;function project(){return {rhythmGrid,markersVisible,lastCutGroup,pages,sources,clips,zones,resourceOrder,studentMarks,documentParts,pageParts,legacyDocumentParts,analysisSource,sync:$('sync').checked,title:$('projectName').value}}function filename(ext){let n=prompt('Nom du fichier', $('projectName').value||'Mon document MOTIF');if(n===null)return null;n=n.trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\.(motif|html)$/i,'');if(!n)return null;return n+ext}$('save').onclick=()=>{let n=filename('.motif');if(n)download(n,JSON.stringify(project()),'application/json')};$('load').onchange=safe(async()=>{stop();let p=JSON.parse(await $('load').files[0].text());({pages,sources,clips,zones}=p);$('projectName').value=p.title||'';bufferCache.clear();selected=-1;zoneSelected=-1;refreshSources();refreshClips();render();if(sources.length)await waveform(true)});
 for (const shareMenu of document.querySelectorAll('header .motifShare')) {
   const shareChoices=shareMenu.querySelector('.motifShareChoices');
   shareMenu.addEventListener('toggle',()=>{
@@ -653,7 +736,7 @@ function webExportTarget(value) {
   return {url,page,slug,image:slug+'-apercu.jpg'};
 }
 
-async function exportCover(source,title) {
+async function exportCover(title) {
   const canvas=document.createElement('canvas');
   canvas.width=1200;
   canvas.height=630;
@@ -666,42 +749,26 @@ async function exportCover(source,title) {
   const logo=new Image();
   logo.src='./assets/brand/motif-icon.svg';
   await logo.decode();
-  ctx.drawImage(logo,70,78,120,120);
+  ctx.drawImage(logo,438,48,324,324);
 
-  const words=title.trim().split(/\s+/);
+  ctx.textAlign='center';
+  ctx.fillStyle='#fff';
+  ctx.font='700 54px system-ui, sans-serif';
   const lines=[];
   let line='';
-  ctx.font='700 54px system-ui, sans-serif';
-  const width=540;
-  for (const word of words) {
+  for(const word of title.trim().split(/\s+/)){
     const next=line?line+' '+word:word;
-    if (line&&ctx.measureText(next).width>width) {
-      lines.push(line);
-      line=word;
-    } else line=next;
+    if(line&&ctx.measureText(next).width>1000){lines.push(line);line=word}
+    else line=next;
   }
-  if (line) lines.push(line);
-  const visible=lines.slice(0,3);
-  if (lines.length>visible.length) visible[visible.length-1]+='…';
-  ctx.textAlign='left';
-  ctx.fillStyle='#fff';
-  for (const [i,raw] of visible.entries()) {
-    let text=raw;
-    while (text.length>2&&ctx.measureText(text).width>width) text=text.replace(/…$/,'').slice(0,-1)+'…';
-    ctx.fillText(text,70,302+i*65);
+  if(line)lines.push(line);
+  for(const [i,raw] of lines.slice(0,2).entries()){
+    let text=raw+(i===1&&lines.length>2?'…':'');
+    while(text.length>2&&ctx.measureText(text).width>1000)text=text.replace(/…$/,'').slice(0,-1)+'…';
+    ctx.fillText(text,600,465+i*72);
   }
-
-  const page=new Image();
-  page.src=source;
-  await page.decode();
-  const scale=Math.min(460/page.naturalWidth,530/page.naturalHeight);
-  const w=page.naturalWidth*scale,h=page.naturalHeight*scale;
-  const x=895-w/2,y=(630-h)/2;
-  ctx.fillStyle='#fff';
-  ctx.fillRect(x-8,y-8,w+16,h+16);
-  ctx.drawImage(page,x,y,w,h);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
-    if (blob) resolve(blob);
+    if(blob)resolve(blob);
     else reject(Error('Impossible de générer la miniature.'));
   },'image/jpeg',.9));
 }
@@ -752,15 +819,16 @@ function webExportZip(files) {
   return new Blob([...locals,...directory,end.buffer],{type:'application/zip'});
 }
 
-function studentShareHead(title,target) {
+function studentShareHead(title,target=null) {
   const escape=value=>String(value).replace(/[&<>"']/g,char=>({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;',
   })[char]);
-  const image=new URL(target.image,target.url).href;
+  const image=target?new URL(target.image,target.url).href:'https://cianreid29-collab.github.io/motif/assets/brand/pwa-512.png';
   const meta={
     'og:type':'website','og:title':title,'og:description':'Document sonore interactif créé avec MOTIF.',
-    'og:url':target.url.href,'og:image':image,'og:image:type':'image/jpeg',
-    'og:image:width':'1200','og:image:height':'630','og:image:alt':'Miniature du document '+title,
+    ...(target?{'og:url':target.url.href}:{}),
+    'og:image':image,'og:image:type':target?'image/jpeg':'image/png',
+    'og:image:width':target?'1200':'512','og:image:height':target?'630':'512','og:image:alt':'Logo MOTIF',
   };
   return '<title>'+escape(title)+'</title>'+
     Object.entries(meta).map(([property,value])=>'<meta property="'+property+'" content="'+escape(value)+'">').join('')+
@@ -772,7 +840,7 @@ $('exportWeb').onclick=safe(()=>{
   const form=document.createElement('form');
   form.innerHTML='<p>Choisis l’adresse de la fiche sur ton site (par exemple dans motif-demo). Télécharge ensuite le ZIP, puis mets les deux fichiers qu’il contient dans le dossier correspondant sur GitHub Pages.</p>'+
     '<label>Adresse finale du document <input type="url" required placeholder="https://exemple.github.io/motif-docs/ani-kuni.html"></label>'+
-    '<p>La première page du document est utilisée automatiquement pour l’aperçu du lien.</p>'+
+    '<p>Le ZIP contient la fiche HTML et une miniature avec le logo MOTIF et le titre.</p>'+
     '<button type="submit" class="primary">Télécharger les fichiers à publier</button> <span role="status"></span>'+
     '<p>Si ta fiche est déjà en ligne, colle son adresse ci-dessus, puis copie-la pour l’ENT, Padlet ou Canva.</p>'+
     '<button type="button">Copier l’adresse de la fiche</button>';
@@ -808,7 +876,7 @@ $('exportWeb').onclick=safe(()=>{
       if (!exported) { message.textContent=''; return; }
       const title=exported.title.trim()||'Document MOTIF';
       const html=studentDocumentHTML(exported,studentShareHead(title,target));
-      const cover=await exportCover(exported.pages[0],title);
+      const cover=await exportCover(title);
       const zip=webExportZip([
         {name:target.page,data:new TextEncoder().encode(html)},
         {name:target.image,data:new Uint8Array(await cover.arrayBuffer())},
@@ -901,7 +969,7 @@ async function preparePublicDocument(makeTarget) {
   if (html.size>25*1024*1024) {
     throw Error('La fiche dépasse 25 Mio. Choisis la qualité légère dans le mode Avancé ou raccourcis les extraits.');
   }
-  const cover=await exportCover(exported.pages[0],title);
+  const cover=await exportCover(title);
   return {target,html,cover};
 }
 
@@ -1099,7 +1167,7 @@ async function showPublicLink(url) {
   await copy();
 }
 
-function studentDocumentHTML({pages, documentParts, pageParts, legacyDocumentParts, analysisSource, sync, ...projectData},head='<title>Document MOTIF.</title>') {
+function studentDocumentHTML({pages, documentParts, pageParts, legacyDocumentParts, analysisSource, sync, rhythmGrid, markersVisible, lastCutGroup, ...projectData},head=studentShareHead(projectData.title?.trim()||'Document MOTIF')) {
  const pageMarkup=pages.map((src,index)=>{
    const safeSource=src.replace(/[&"<]/g,char=>({'&':'&amp;','"':'&quot;','<':'&lt;'}[char]));
    return '<div class="page"><img alt="Document, page '+(index+1)+'" src="'+safeSource+'"></div>';
@@ -1115,28 +1183,37 @@ function captureStudentPointer(target,id) {
   }
 }
 
-function bindStudentTouch(target) {
+function bindStudentTouch(target,allowFinger=()=>true) {
   if (!('ontouchstart' in window) && !navigator.maxTouchPoints) return;
-  const appleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent)||
-    (navigator.maxTouchPoints>1&&/^Mac/.test(navigator.platform));
+  let nativePen=null;
   const handlers={};
   for (const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']) {
     const handler=target['on'+type];
     if (!handler) continue;
     handlers[type]=handler;
     target['on'+type]=event=>{
-      if (event.pointerType==='touch'||(appleTouch&&event.pointerType==='pen')) return;
+      if(event.pointerType==='touch')return;
+      if(event.pointerType==='pen'){
+        if(finger!==null)return;
+        if(type==='pointerdown')nativePen=event.pointerId;
+      }
       handler.call(target,event);
+      if(event.pointerId===nativePen&&['pointerup','pointercancel','lostpointercapture'].includes(type))nativePen=null;
     };
   }
   let finger=null;
   for (const [type,phase] of [['touchstart','pointerdown'],['touchmove','pointermove'],['touchend','pointerup'],['touchcancel','pointercancel']]) {
     target.addEventListener(type,event=>{
+      if(event.motifTwoFinger){
+        if(finger!==null)handlers.pointercancel?.call(target,{pointerId:-1-finger});
+        finger=null;
+        return;
+      }
       let touch;
       if (phase==='pointerdown') {
         if (finger!==null||event.touches.length!==1) return;
         touch=event.changedTouches[0];
-        if (!touch||(touch.touchType==='stylus'&&!appleTouch&&window.PointerEvent)) return;
+        if(!touch||nativePen!==null||(touch.touchType!=='stylus'&&!allowFinger()))return;
         finger=touch.identifier;
       } else {
         touch=Array.from(event.changedTouches).find(item=>item.identifier===finger);
@@ -1145,6 +1222,7 @@ function bindStudentTouch(target) {
       }
       handlers[phase]?.call(target,{
         type:phase, target:event.target, button:0, pointerId:-1-touch.identifier,
+        pointerType:touch.touchType==='stylus'?'pen':'touch',
         clientX:touch.clientX, clientY:touch.clientY,
         preventDefault:()=>{if(event.cancelable) event.preventDefault();},
         stopPropagation:()=>event.stopPropagation(),
@@ -1540,6 +1618,15 @@ function studentAnnotations(project,nav,main) {
     .annotationTools small{align-self:center}
     .annotationLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
     .annotationLayer.drawing{pointer-events:auto;touch-action:none;cursor:crosshair}
+    .annotationLayer.drawing.penOnly{touch-action:pan-x pan-y pinch-zoom}
+    @media(pointer:coarse) {
+      .annotationTools button{min-height:44px}
+      .annotationTools input:not([type=checkbox]),.annotationTools select,.studentTextBox textarea{font-size:16px}
+    }
+    @media(orientation:landscape) and (max-height:600px) {
+      .readerNav81{padding:4px 8px;gap:4px}
+      .annotationTools{max-height:24dvh}
+    }
     .annotationTextTools{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
     .annotationTextLayer{position:absolute;inset:0;pointer-events:none;z-index:2}
     .annotationTextLayer.editing{pointer-events:auto}
@@ -1659,10 +1746,19 @@ function studentAnnotations(project,nav,main) {
   more.setAttribute('aria-label','Options d’annotation');
   const actions=document.createElement('div');
   actions.className='annotationActions';
-  const mobile=matchMedia('(max-width:600px)');
+  const mobile=matchMedia('(max-width:600px), (pointer:coarse)');
   actions.hidden=mobile.matches;
   more.setAttribute('aria-expanded',String(!actions.hidden));
   primary.append(more);
+  let penOnly=false;
+  const stylus=button('Stylet seul',()=>{
+    penOnly=!penOnly;
+    current=null;
+    refresh();
+  });
+  stylus.hidden=!('ontouchstart' in window||navigator.maxTouchPoints||matchMedia('(any-pointer:coarse)').matches);
+  stylus.title='Dessiner au stylet et faire défiler au doigt';
+  primary.append(stylus);
   const info=document.createElement('small');
   info.setAttribute('role','status');
   actions.append(undo,redo,original,info);
@@ -1736,7 +1832,7 @@ function studentAnnotations(project,nav,main) {
       return [clamp((event.clientX-rect.left)/rect.width),clamp((event.clientY-rect.top)/rect.height)];
     }
     canvas.onpointerdown=event=>{
-      if (!active||!visible||current||event.button!==0) return;
+      if(!active||!visible||current||event.button!==0||(penOnly&&event.pointerType==='touch'))return;
       event.preventDefault();
       if (mode==='erase') {
         eraseStroke(index,point(event),canvas.getBoundingClientRect());
@@ -1748,7 +1844,8 @@ function studentAnnotations(project,nav,main) {
     };
     canvas.onpointermove=event=>{
       if (current?.page!==index||current.id!==event.pointerId) return;
-      current.points.push(point(event));
+      const samples=event.getCoalescedEvents?.();
+      for(const sample of samples?.length?samples:[event])current.points.push(point(sample));
       paint();
     };
     canvas.onpointerup=event=>{
@@ -1768,7 +1865,7 @@ function studentAnnotations(project,nav,main) {
       current=null;
       paint();
     };
-    bindStudentTouch(canvas);
+    bindStudentTouch(canvas,()=>!penOnly);
     if (window.ResizeObserver) new ResizeObserver(paint).observe(page);
     return {canvas,paint};
   });
@@ -1835,9 +1932,11 @@ function studentAnnotations(project,nav,main) {
     text.setAttribute('aria-pressed',String(mode==='text'));
     hand.setAttribute('aria-pressed',String(mode==='hand'));
     eraser.setAttribute('aria-pressed',String(mode==='erase'));
+    stylus.setAttribute('aria-pressed',String(penOnly));
     colors.hidden=!Object.prototype.hasOwnProperty.call(palette,mode);
     for (const [tip,btn] of Object.entries(swatches)) btn.setAttribute('aria-pressed',String(mode===tip));
     for (const {canvas,paint} of layers) {
+      canvas.classList.toggle('penOnly',penOnly);
       canvas.classList.toggle('drawing',active&&(mode==='pen'||mode==='erase'||Object.prototype.hasOwnProperty.call(palette,mode))&&visible&&!main.hidden);
       paint();
     }
@@ -2034,11 +2133,48 @@ function student(){
      setZoom(zoom+points);
    }
  },{passive:false});
+ let touchZoom=null;
+ function touchCenter(event) {
+   const [first,second]=Array.from(event.touches);
+   return {
+     distance:Math.hypot(first.clientX-second.clientX,first.clientY-second.clientY),
+     x:(first.clientX+second.clientX)/2,
+     y:(first.clientY+second.clientY)/2,
+   };
+ }
+ const touchOptions={capture:true,passive:false};
+ main.addEventListener('touchstart',event=>{
+   if(event.touches.length!==2||Array.from(event.touches).some(touch=>touch.touchType==='stylus'))return;
+   const point=touchCenter(event);
+   touchZoom={...point,distance:Math.max(1,point.distance),zoom};
+   event.motifTwoFinger=true;
+   event.preventDefault();
+ },touchOptions);
+ main.addEventListener('touchmove',event=>{
+   if(!touchZoom)return;
+   event.motifTwoFinger=true;
+   event.preventDefault();
+   if(event.touches.length!==2)return;
+   const point=touchCenter(event);
+   const ratio=point.distance/touchZoom.distance;
+   const bounds=main.getBoundingClientRect();
+   const anchor=(main.scrollLeft+touchZoom.x-bounds.left)/main.scrollWidth;
+   setZoom(touchZoom.zoom*ratio);
+   main.scrollLeft=anchor*main.scrollWidth-(point.x-bounds.left);
+   window.scrollBy(0,touchZoom.y-point.y);
+   Object.assign(touchZoom,{x:point.x,y:point.y});
+ },touchOptions);
+ for(const type of ['touchend','touchcancel'])main.addEventListener(type,event=>{
+   if(!touchZoom)return;
+   event.motifTwoFinger=true;
+   event.preventDefault();
+   if(!event.touches.length||type==='touchcancel')touchZoom=null;
+ },touchOptions);
  let gestureZoom=100;
  main.addEventListener('gesturestart',event=>{event.preventDefault();gestureZoom=zoom;});
  main.addEventListener('gesturechange',event=>{
    event.preventDefault();
-   setZoom(gestureZoom*event.scale);
+   if(!touchZoom)setZoom(gestureZoom*event.scale);
  });
  const refreshAnnotations=studentAnnotations(p,nav,main);
  switchViews.forEach((b,i)=>b.onclick=()=>{
@@ -2307,6 +2443,38 @@ async function removeResource(index) {
   status('Piste supprimée.');
 }
 
+function bindTouchReorder(handle,root,rowSelector,dropClass,move) {
+  let drag=null,target=null;
+  function clear(){
+    target?.classList.remove(dropClass);
+    target=null;
+    drag=null;
+  }
+  handle.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse'||event.button!==0)return;
+    event.preventDefault();
+    drag=event.pointerId;
+    handle.setPointerCapture(drag);
+  });
+  handle.addEventListener('pointermove',event=>{
+    if(event.pointerId!==drag)return;
+    const row=document.elementFromPoint(event.clientX,event.clientY)?.closest(rowSelector);
+    const next=root.contains(row)?row:null;
+    if(next===target)return;
+    target?.classList.remove(dropClass);
+    target=next;
+    target?.classList.add(dropClass);
+  });
+  handle.addEventListener('pointerup',event=>{
+    if(event.pointerId!==drag)return;
+    const row=target;
+    clear();
+    if(row)move(row);
+  });
+  handle.addEventListener('pointercancel',clear);
+  handle.addEventListener('lostpointercapture',clear);
+}
+
 function showResources() {
   resourceOrder=normalizeResourceOrder(resourceOrder,sources.length);
   const root=$('resourceList');
@@ -2323,6 +2491,7 @@ function showResources() {
     grip.className='resourceGrip';
     grip.textContent='⠿';
     grip.draggable=true;
+    bindTouchReorder(grip,root,'[data-resource]','resourceDrop',row=>moveResource(i,Number(row.dataset.resource)));
     grip.title='Glisser pour déplacer · Alt + ↑/↓';
     grip.setAttribute('aria-label','Déplacer '+label);
     grip.ondragstart=e=>{
@@ -2383,6 +2552,23 @@ function commonMax(){return Math.min(...activeIds.map(i=>decoded.get(i)?.duratio
 function scaleMax(){return Math.max(.01,...activeIds.map(i=>decoded.get(i)?.duration||0))}
 let fullscreenRanges=[], activeFullscreenRange=null;
 const selectedFullscreenRanges=new Set();
+let touchFullscreenDraft=null;
+function setTabletRangeTool(id,active) {
+  $(id).setAttribute('aria-pressed',String(active));
+}
+for(const id of ['tabletAddRange','tabletSelectRanges']){
+  const button=$(id);
+  const toggle=()=>setTabletRangeTool(id,button.getAttribute('aria-pressed')!=='true');
+  let lastTouch=-Infinity;
+  button.onpointerup=event=>{
+    if(event.pointerType!=='touch'||!button.contains(document.elementFromPoint(event.clientX,event.clientY)))return;
+    lastTouch=event.timeStamp;
+    toggle();
+  };
+  button.onclick=event=>{
+    if(!event.detail||event.timeStamp-lastTouch>500)toggle();
+  };
+}
 const inFullscreenEditor=()=>document.body.dataset.editorSize==='fullscreen';
 
 function rememberFullscreenRange(source,from,to) {
@@ -2398,6 +2584,9 @@ function updateFullscreenRangeControls() {
   const on=inFullscreenEditor(), count=on?fullscreenRanges.length:0;
   $('add').textContent=count>1?'Créer les '+count+' extraits':'Créer l’extrait';
   $('fullscreenRangeHelp').hidden=!on;
+  $('tabletSelectRanges').hidden=count<2;
+  if(count<2)setTabletRangeTool('tabletSelectRanges',false);
+  if(!on)setTabletRangeTool('tabletAddRange',false);
   const selectedCount=selectedFullscreenRanges.size;
   $('fullscreenRangeCount').textContent=selectedCount?selectedCount+(selectedCount===1?' plage sélectionnée':' plages sélectionnées'):'';
   const remove=$('fullscreenRangeRemove');
@@ -2472,9 +2661,10 @@ function paintQueuedRanges(canvas,source,start,span,color) {
   if(!inFullscreenEditor())return;
   const context=canvas.getContext('2d'), scale=canvas.width/span;
   context.save();
-  for(const range of fullscreenRanges){
+  const visibleRanges=touchFullscreenDraft?[...fullscreenRanges,touchFullscreenDraft]:fullscreenRanges;
+  for(const range of visibleRanges){
     if(!range.tracks.includes(source))continue;
-    const picked=selectedFullscreenRanges.has(range);
+    const picked=range===touchFullscreenDraft||selectedFullscreenRanges.has(range);
     if(range===activeFullscreenRange&&!picked)continue;
     context.fillStyle=picked?color+'73':color+'38';
     context.strokeStyle=picked?color:color+'95';
@@ -2682,11 +2872,11 @@ function observeTimeRulers(panel) {
   timelineObserver.observe(panel.querySelector('.waveTimeline'));
 }
 
-function paintAll(){const start = viewStart(), span = viewSpan();for(let i of activeIds){let c=$('multi').querySelector('[data-wave="'+i+'"]'),buf=decoded.get(i);if(!c||!buf)continue;let [a,b]=bounds.get(i)||[0,0],g=c.getContext('2d'),col=colorFor(i),w=c.width,h=c.height;g.clearRect(0,0,w,h);paintQueuedRanges(c,i,start,span,col);g.fillStyle=col+'33';g.fillRect((a-start)/span*w,0,(b-a)/span*w,h);g.strokeStyle=col;g.beginPath();const peaks = waveformPeaks(c, buf, start, span);
+function paintAll(){const start = viewStart(), span = viewSpan();for(let i of activeIds){let c=$('multi').querySelector('[data-wave="'+i+'"]'),buf=decoded.get(i);if(!c||!buf)continue;let [a,b]=bounds.get(i)||[0,0],g=c.getContext('2d'),col=colorFor(i),w=c.width,h=c.height;g.clearRect(0,0,w,h);paintRhythmGrid(c,start,span);paintQueuedRanges(c,i,start,span,col);g.fillStyle=col+'33';g.fillRect((a-start)/span*w,0,(b-a)/span*w,h);g.strokeStyle=col;g.beginPath();const peaks = waveformPeaks(c, buf, start, span);
 for (let x = 0; x < w; x++) {
   g.moveTo(x, h / 2 + peaks[x * 2] * h * .47);
   g.lineTo(x, h / 2 + peaks[x * 2 + 1] * h * .47);
-}g.stroke();g.fillStyle=col;for(let t of [a,b])g.fillRect((t-start)/span*w-2,0,4,h);for(let m of (advancedMode?allMarkers(i):[])){let x=(m.time-start)/span*w;g.fillStyle='#b67b20';g.fillRect(x,0,3,h);g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x,12);g.fill()}paintWaveHandles(c,start,span,a,b,col);paintWaveFade(c,a,b,waveFadeSides.get(c),col);let panel=c.parentElement;paintTimeRuler(panel.querySelector(".waveTimeline"),start,span);panel.querySelector('strong').style.color=col;panel.querySelector('.a').value=a.toFixed(2);panel.querySelector('.b').value=b.toFixed(2);panel.querySelector('small').textContent=start.toFixed(2)+' — '+(start+span).toFixed(2)+' s'}}
+}g.stroke();g.fillStyle=col;for(let t of [a,b])g.fillRect((t-start)/span*w-2,0,4,h);for(let m of (advancedMode&&markersVisible?allMarkers(i):[])){let x=(m.time-start)/span*w;g.fillStyle='#b67b20';g.fillRect(x,0,3,h);g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x,12);g.fill()}paintWaveHandles(c,start,span,a,b,col);paintWaveFade(c,a,b,waveFadeSides.get(c),col);let panel=c.parentElement;paintCutGuide(panel,i);paintTimeRuler(panel.querySelector(".waveTimeline"),start,span);panel.querySelector('strong').style.color=col;panel.querySelector('.a').value=a.toFixed(2);panel.querySelector('.b').value=b.toFixed(2);panel.querySelector('small').textContent=start.toFixed(2)+' — '+(start+span).toFixed(2)+' s'}}
 async function buildMulti(){activeIds=normalizeResourceOrder(resourceOrder,sources.length).filter(i=>activeIds.includes(i));let rev=++multiEpoch;for(let i of activeIds){let b=await decode(i);if(rev!==multiEpoch)return;decoded.set(i,b);if(!bounds.has(i))bounds.set(i,[0,0])}if(rev!==multiEpoch)return;let root=$('multi');timelineObserver?.disconnect();root.replaceChildren();for(let i of activeIds){let panel=document.createElement('article');panel.innerHTML='<strong></strong><canvas class="waveTimeline" role="img"></canvas><canvas class="waveform" width="1200" height="120"></canvas><small></small><div class="tools trackTimes"><label class="timeField"><span>Début</span><input class="a" type="number" aria-label="Début (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><label class="timeField"><span>Fin</span><input class="b" type="number" aria-label="Fin (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><button type="button" aria-label="Lecture/Pause de la piste">Lecture/Pause</button></div>';panel.querySelector('strong').textContent=sources[i].label||sources[i].name;let c=panel.querySelector('.waveform');c.dataset.wave=i;c.tabIndex=0;c.setAttribute('aria-label','Onde audio de '+(sources[i].label||sources[i].name));let a=panel.querySelector('.a'),b=panel.querySelector('.b');a.onchange=b.onchange=()=>{
   if (!editingClipOn(i)) clearSelection();
   draftTrack=i;
@@ -2701,7 +2891,7 @@ async function buildMulti(){activeIds=normalizeResourceOrder(resourceOrder,sourc
   }
   const clip=trackPlaybackClip(i);
   await toggleCreatorPlayback(clip);
-});installMarkerTools(panel,c,i);
+});installMarkerTools(panel,c,i);const cutRuler=document.createElement('div');cutRuler.className='cutGuideRuler';cutRuler.hidden=true;panel.querySelector('.waveTimeline').after(cutRuler);
 let gesture, rangeGesture, fadeGesture, lastSelectionClick;
 const trackLimit = () => usesSyncedBounds(i) ? commonMax() : decoded.get(i).duration;
 c.onkeydown=event=>{
@@ -2745,12 +2935,12 @@ function moveFade(event) {
 }
 c.onpointerleave=()=>{if(!fadeGesture)setFadeHover(null)};
 c.onpointerdown = event => {
-  if (event.button !== 0 || c.dataset.markerMode === '1') {
+  if (event.button!==0||!event.isPrimary||ignoresAtelierFinger(event)||c.dataset.markerMode==='1') {
     lastSelectionClick=null;
     return;
   }
   const at=pointerTime(event);
-  const addRange=inFullscreenEditor()&&event.shiftKey;
+  const addRange=inFullscreenEditor()&&(event.shiftKey||$('tabletAddRange').getAttribute('aria-pressed')==='true');
   if(inFullscreenEditor()&&!addRange&&fullscreenRanges.length===1){
     const range=fullscreenRangeAt(i,at);
     if(range&&range!==activeFullscreenRange)activateFullscreenRange(range);
@@ -2784,7 +2974,7 @@ c.onpointerdown = event => {
     const originals=group.map(item=>({item,from:item.from,to:item.to}));
     const minDelta=Math.max(...originals.map(({from})=>-from));
     const maxDelta=Math.min(...originals.flatMap(({item,to})=>item.tracks.map(track=>decoded.get(track).duration-to)));
-    rangeGesture={id:event.pointerId,x:event.clientX,range,originals,minDelta,maxDelta,before,moved:false,addToSelection:event.ctrlKey||event.metaKey};
+    rangeGesture={id:event.pointerId,x:event.clientX,range,originals,minDelta,maxDelta,before,moved:false,addToSelection:event.ctrlKey||event.metaKey||$('tabletSelectRanges').getAttribute('aria-pressed')==='true'};
     setFadeHover(null);
     c.setPointerCapture(event.pointerId);
     return;
@@ -2807,18 +2997,21 @@ function moveWaveSelection(event) {
   if (gesture?.id !== event.pointerId) return;
   if (!gesture.moved && Math.abs(event.clientX-gesture.x)<4) return;
   gesture.moved=true;
-  const time = pointerTime(event);
+  const rawTime=pointerTime(event);
+  const time=event.altKey?rawTime:snapRhythmTime(rawTime,c.clientWidth);
   const {start,mode}=gesture;
   let {a,b}=gesture;
   if (mode==='left') a=Math.min(time,b);
   else if (mode==='right') b=Math.max(time,a);
   else if (mode==='move') {
-    const delta=Math.max(-a,Math.min(trackLimit()-b,time-start));
+    const left=a+rawTime-start;
+    const delta=Math.max(-a,Math.min(trackLimit()-b,(event.altKey?left:snapRhythmTime(left,c.clientWidth))-a));
     a+=delta;
     b+=delta;
   } else {
-    a=Math.min(time,start);
-    b=Math.max(time,start);
+    const origin=event.altKey?start:snapRhythmTime(start,c.clientWidth);
+    a=Math.min(time,origin);
+    b=Math.max(time,origin);
   }
   setBounds(i,a,b);
 }
@@ -2882,11 +3075,19 @@ c.onpointerup=event=>{
   gesture=null;
   if(inFullscreenEditor()&&selected<0&&moved&&(addRange||!activeFullscreenRange)){
     const [from,to]=bounds.get(i);
-    if(to-from>=.02)activeFullscreenRange=rememberFullscreenRange(i,from,to);
+    if(to-from>=.02){
+      activeFullscreenRange=rememberFullscreenRange(i,from,to);
+      if(addRange)setTabletRangeTool('tabletAddRange',false);
+    }
     updateFullscreenRangeControls();
     paintAll();
   }
-  if (moved) capture75(before);
+  if(moved){
+    lastSelectionClick=null;
+    if(transportClip?.source===i&&(transportClip.draft||editingClipOn(i)))stop();
+    paintTransport();
+    capture75(before);
+  }
   if (!moved && start>=a && start<b) {
     const doubleClick=lastSelectionClick &&
       lastSelectionClick.a===a&&lastSelectionClick.b===b &&
@@ -2919,7 +3120,8 @@ c.oncontextmenu=event=>{
     ['Rétablir',()=>history75(false),redo75.length>0],
   ]);
 };
-c.onpointercancel=c.onlostpointercapture=()=>{
+c.onpointercancel=c.onlostpointercapture=event=>{
+  if(event.motifGesture&&gesture){const {before}=gesture;gesture=null;restore75(before,{rebuild:false});return}
   if(rangeGesture){
     if(rangeGesture.moved)capture75(rangeGesture.before);
     rangeGesture=null;
@@ -3005,7 +3207,7 @@ async function prepareProject(projectData) {
   const cleanParts=values=>Array.isArray(values)?[...new Set(values.filter(n=>Number.isInteger(n)&&n>0&&n<100))].sort((a,b)=>a-b):[];
   const known=pages.map((_,i)=>Array.isArray(pageParts?.[i])?cleanParts(pageParts[i]):null);
   const legacy=known.includes(null)?cleanParts(legacyDocumentParts??documentParts):[];
-  return {pages,sources,clips,zones,title,buffers,resourceOrder:normalizeResourceOrder(resourceOrder,sources.length),studentMarks:studentMarks??null,analysisSource:Number.isInteger(analysisSource)&&sources[analysisSource]?analysisSource:null,sync:sync!==false,pageParts:known,
+  return {lastCutGroup:typeof projectData.lastCutGroup==='string'?projectData.lastCutGroup:null,rhythmGrid:normalizeRhythmGrid(projectData.rhythmGrid),markersVisible:projectData.markersVisible!==false,pages,sources,clips,zones,title,buffers,resourceOrder:normalizeResourceOrder(resourceOrder,sources.length),studentMarks:studentMarks??null,analysisSource:Number.isInteger(analysisSource)&&sources[analysisSource]?analysisSource:null,sync:sync!==false,pageParts:known,
     legacyDocumentParts:legacy,documentParts:[...new Set([...legacy,...known.flat().filter(Boolean)])].sort((a,b)=>a-b)};
 }
 
@@ -3016,6 +3218,11 @@ async function applyProject(projectData) {
   stop();
   ({pages, sources, clips, zones, documentParts, pageParts, legacyDocumentParts, analysisSource} = projectData);
   studentMarks=projectData.studentMarks;
+  rhythmGrid=projectData.rhythmGrid;
+  markersVisible=projectData.markersVisible;
+  cutGuide=null;
+  lastCutGroup=projectData.lastCutGroup;
+  syncRhythmTools();
   resourceOrder=projectData.resourceOrder;
   zoomFactor=1;
   panFraction=0;
@@ -3078,6 +3285,7 @@ function usesSyncedBounds(index) { return $('sync').checked&&activeIds.includes(
 function selectIndependent(index) {
   const clip=clips[index];
   if (!clip) return;
+  if(transportClip&&!sameTransport(clip))stop();
   selected=index;
   selectedZones.clear();
   const linked=zones.flatMap((zone,i)=>zone.c===index?[i]:[]);
@@ -3099,7 +3307,8 @@ function selectIndependent(index) {
   for (const zone of $('pages').querySelectorAll('[data-zone]')) {
     zone.classList.toggle('selected',Number(zone.dataset.zone)===zoneSelected);
   }
-  status('Extrait sélectionné : '+clip.name+' · ajuste ses bornes, puis clique sur « Enregistrer l’extrait ».');
+  if(pages.length)setPencil(true);
+  else status('Extrait sélectionné : '+clip.name+' · importe un document pour tracer une zone.');
 }
 
 function revealClipOnTimeline(clip) {
@@ -3158,6 +3367,8 @@ refreshClips=function(){
     handle.type='button';
     handle.className='clipHandle excerptGrip';
     handle.dataset.excerptHandle=position;
+    bindTouchReorder(handle,root,'[data-excerpt-position]','excerptDrop',row=>
+      moveExcerptGroup(position,Number(row.dataset.excerptPosition)));
     handle.draggable=true;
     handle.textContent='⠿';
     handle.title='Déplacer l’extrait (Alt + ↑/↓)';
@@ -3207,6 +3418,7 @@ $('returnToWave').onclick=()=>{
 
 function addIndependentClips(tracks, name) {
   const groupId = uid(), first = clips.length;
+  lastCutGroup=groupId;
   for (const {variants, kara, ...clip} of tracks) {
     clips.push({
       ...clip, groupId, groupName: name,
@@ -3240,7 +3452,9 @@ $('add').onclick = safe(async () => {
   }
   let name = $('name').value.trim() || nextName();
   if (selected >= 0 && name === clips[selected].name) name = nextName();
+  const before=snap75();
   addIndependentClips(variants(await pairCurrent()), name);
+  capture75(before);
 });
 $('updateClip').onclick=safe(async()=>{
   const index=selected, old=clips[index], all=clips;
@@ -3559,6 +3773,16 @@ document.addEventListener('contextmenu',event=>{
   const page=event.target.closest('#pages .page');
   if (!page) return;
   const index=Number(event.target.closest('[data-zone]')?.dataset.zone);
+  showZoneMenu(event,index);
+});
+$('touchZoneActions').onclick=event=>showZoneMenu(event,zoneSelected);
+$('touchZoneSelect').onclick=()=>{
+  const button=$('touchZoneSelect');
+  const enabled=button.getAttribute('aria-pressed')!=='true';
+  button.setAttribute('aria-pressed',String(enabled));
+  status(enabled?'Touche les zones à sélectionner. Désactive ensuite la sélection multiple pour déplacer le groupe.':'Tu peux déplacer les zones sélectionnées ensemble.');
+};
+function showZoneMenu(event,index){
   const zone=zones[index];
   showEditorMenu(event,[
     ...(zone?[['Changer la couleur…',()=>chooseZoneColor(index)],['Associer un extrait…',()=>chooseZoneExcerpt(index),clips.length>1]]:[['Activer le crayon',()=>setPencil(true),!!clips[selected]]]),
@@ -3567,7 +3791,7 @@ document.addEventListener('contextmenu',event=>{
     ['Dupliquer la zone',()=>pasteZone(zone),!!zone],
     ...(zone?[[zoneTargets(index).length>1?'Supprimer les zones sélectionnées':'Supprimer la zone',()=>removeZoneFromMenu(index)]]:[]),
   ]);
-});
+}
 contextMenu.addEventListener('keydown',event=>{
   if (event.key==='Escape' || event.key==='Tab') {
     if (event.key==='Escape') {
@@ -3695,6 +3919,7 @@ document.addEventListener('keydown',safe(async e=>{
   return;
  }
  if(e.altKey)return;
+ if(k==='x'){e.preventDefault();if(!e.repeat)toggleCutGuide();return}
  if(k==='b'){e.preventDefault();if(!e.repeat)setPencil(!drawing);return}
  if(k==='f'||k==='t'){e.preventDefault();if(!e.repeat)void setEditorView(k==='f'?'fullscreen':'cinema');return}
  if(k==='?'){e.preventDefault();if(!e.repeat)openEditShortcuts();return}
@@ -3742,7 +3967,7 @@ function trackPlaybackClip(index) {
   }
   return clip;
 }
-function contextClip(){let i=activeIds.includes(draftTrack)?draftTrack:activeIds[0];return selected>=0?{...clips[selected]}:i!==undefined?trackPlaybackClip(i):null}
+function contextClip(){let i=activeIds.includes(draftTrack)?draftTrack:activeIds[0];return selected>=0?trackPlaybackClip(clips[selected].source):i!==undefined?trackPlaybackClip(i):null}
 document.addEventListener('pointerdown',e=>{if(preview||e.button!==0)return;let t=e.target;if(t.closest('button,input,select,textarea,label,summary,.zone,canvas,.page,#clips > div,.creatorFooter'))return;if(t.closest('#pages,#clips,#editor,main,aside'))clearSelection()});
 
 const creatorFooter=document.createElement('footer');creatorFooter.className='studentFooter creatorFooter';creatorFooter.innerHTML='<div style="flex:1;min-width:180px"><strong id="transportTitle">Découpage en cours</strong><div style="display:flex;align-items:center;gap:8px"><small id="transportElapsed">0:00</small><input id="transportRange" aria-label="Position dans l’extrait" type="range" min="0" max="1" step="0.01" value="0" style="flex:1;min-width:60px"><small id="transportTotal">0:00</small></div></div><button id="transportToggle">Lecture</button><button id="transportStop" title="Arrêter la lecture" aria-label="Arrêter la lecture">■</button><button id="transportRestart">Recommencer</button><label><input id="transportLoop" type="checkbox"> Boucle</label><div id="transportSelection" hidden><button id="transportPlaySelection">Écouter la sélection</button></div>';document.body.append(creatorFooter);
@@ -3752,6 +3977,19 @@ infoDock.innerHTML='<p id="infoHint" aria-live="polite" hidden></p>'+
   '<button type="button" aria-pressed="true" aria-expanded="false" aria-controls="infoHint" aria-label="Aide contextuelle" title="Aide contextuelle">i</button>';
 document.body.append(infoDock);
 const infoButton=infoDock.querySelector('button'),infoHint=$('infoHint'),infoPreference='motif-context-help';
+const atelierPen=document.createElement('button');
+atelierPen.id='atelierPen';
+atelierPen.type='button';
+atelierPen.textContent='✎';
+atelierPen.setAttribute('aria-label','Stylet seul dans l’atelier');
+atelierPen.setAttribute('aria-pressed','false');
+atelierPen.title='Stylet seul : éditer au stylet, naviguer au doigt';
+infoButton.before(atelierPen);
+atelierPen.onclick=()=>{
+  const enabled=document.body.classList.toggle('atelierPenOnly');
+  atelierPen.setAttribute('aria-pressed',String(enabled));
+  status(enabled?'Stylet seul. Les doigts servent à naviguer.':'Dessin au doigt et au stylet.');
+};
 let infoEnabled=true;
 try { infoEnabled=localStorage.getItem(infoPreference)!=='off'; } catch {}
 const initialHint='Survole une commande ou accède-y avec Tab pour afficher son aide.';
@@ -4135,7 +4373,7 @@ $('loop').addEventListener('change',()=>creatorAudio.loop=$('loop').checked);$('
 
 const playerHeight = new ResizeObserver(([entry]) => {
   const height = entry.target.offsetHeight;
-  if (height) document.body.style.setProperty('--atelier-player-height', height + 'px');
+  if (height) document.documentElement.style.setProperty('--atelier-player-height', height + 'px');
 });
 playerHeight.observe(creatorFooter);
 setInterval(paintTransport,100);paintTransport();
@@ -4151,7 +4389,7 @@ window.addEventListener('dragleave',e=>{if(!hasFiles(e))return;dropDepth=Math.ma
 window.addEventListener('blur',clearDrop);
 window.addEventListener('drop',async e=>{if(!hasFiles(e))return;e.preventDefault();clearDrop();if(preview||dropBusy)return;const files=Array.from(e.dataTransfer.files);if(!files.length)return;dropBusy=true;try{const projects=[],docs=[],audios=[],unknown=[];for(const f of files){if(/\.(motif|json)$/i.test(f.name))projects.push(f);else if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'||f.type.startsWith('image/')||/\.(png|jpe?g|webp|gif)$/i.test(f.name))docs.push(f);else if(f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|flac|aac|aif|aiff|opus)$/i.test(f.name))audios.push(f);else unknown.push(f.name)}if(projects.length>1||(projects.length&&(docs.length||audios.length)))throw Error('Dépose un projet .motif seul, puis ajoute les ressources séparément.');if(projects.length){if(!await openProject(projects[0]))return}for(const f of docs){try{await importDocuments([f])}catch(err){unknown.push(f.name+' : '+err.message)}}for(const f of audios){try{await importAudioFiles([f])}catch(err){unknown.push(f.name+' : '+err.message)}}if(unknown.length)alert('Fichiers non importés : '+unknown.join('\n'));}catch(err){alert(err.message)}finally{dropBusy=false}});
 // V0.7 — local workspace, independent of the audio engine.
-const home=document.createElement('div');home.id='motifHome';home.innerHTML=`<nav><div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><button id="homeTheme">Thème</button><button id="homeSettings">Paramètres</button><button id="homeHelp">Guide</button><button id="homeAbout">À propos</button></nav><div class="homeContent"><small>ATELIER DE CRÉATION · V0.9.8</small><h2>Bienvenue dans votre atelier Motif.</h2><p>Ajoutez des extraits audio à un PDF ou à une image, puis partagez la fiche avec vos élèves.</p><div class="homeActions"><button class="primary" id="homeNew"><b>＋ Nouveau projet</b><small>Créer un document interactif</small></button><button id="homeOpen"><b>Ouvrir un projet</b><small>Importer un fichier .motif</small></button><button id="tryDemo" type="button">Essayer avec un exemple</button><button id="homeResume" hidden><b>Reprendre le projet</b><small>Retour à l’atelier</small></button></div><div class="homeHeading"><h3>Mes projets récents</h3><span id="homeCount"></span></div><div id="homeLibrary"></div><div class="homeDrop">Glissez vos fichiers ici<br><small>PDF · MP3 · WAV · MOTIF</small></div><p id="homeNotice" role="status">Vos projets restent dans ce navigateur. Conservez aussi vos fichiers .motif.</p><div class="motifCredit">Conçu par Cian Reid · 2026 · V0.9.8</div></div>`;document.body.append(home);
+const home=document.createElement('div');home.id='motifHome';home.innerHTML=`<nav><div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><button id="homeTheme">Thème</button><button id="homeSettings">Paramètres</button><button id="homeHelp">Guide</button><button id="homeAbout">À propos</button></nav><div class="homeContent"><small>ATELIER DE CRÉATION · V0.9.9</small><h2>Bienvenue dans votre atelier Motif.</h2><p>Ajoutez des extraits audio à un PDF ou à une image, puis partagez la fiche avec vos élèves.</p><div class="homeActions"><button class="primary" id="homeNew"><b>＋ Nouveau projet</b><small>Créer un document interactif</small></button><button id="homeOpen"><b>Ouvrir un projet</b><small>Importer un fichier .motif</small></button><button id="tryDemo" type="button">Essayer avec un exemple</button><button id="homeResume" hidden><b>Reprendre le projet</b><small>Retour à l’atelier</small></button></div><div class="homeHeading"><h3>Mes projets récents</h3><span id="homeCount"></span></div><div id="homeLibrary"></div><div class="homeDrop">Glissez vos fichiers ici<br><small>PDF · MP3 · WAV · MOTIF</small></div><p id="homeNotice" role="status">Vos projets restent dans ce navigateur. Conservez aussi vos fichiers .motif.</p><div class="motifCredit">Conçu par Cian Reid · 2026 · V0.9.9</div></div>`;document.body.append(home);
 function showMotifIntro() {
   const root=document.documentElement;
   const splash=$('motifSplash');
@@ -4175,11 +4413,57 @@ function showMotifIntro() {
 }
 
 const back=document.createElement('button');back.id='homeBack';back.textContent='Accueil';document.querySelector('header').prepend(back);const indicator=document.createElement('small');indicator.id='localSave';indicator.setAttribute('role','status');document.querySelector('header').append(indicator);
+const saveRecovery=document.createElement('button');
+saveRecovery.id='localSaveRecovery';saveRecovery.type='button';
+saveRecovery.textContent='Télécharger une copie (.motif)';saveRecovery.hidden=true;
+saveRecovery.onclick=()=>$('save').click();
+indicator.after(saveRecovery);
+$('openSubmission').onclick=()=>$('load').click();
 let workspaceId=null,lastSignature=null,dirtyTimer,navBusy=false,writeQueue=Promise.resolve(),dbPromise;const uid=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);const populated=()=>!!(pages.length||sources.length||clips.length||zones.length);let prefs={theme:'light',intro:true,fi:.1,fo:.2};try{Object.assign(prefs,JSON.parse(localStorage.getItem('motif-prefs')||'{}'))}catch{}function persistPrefs(){try{localStorage.setItem('motif-prefs',JSON.stringify(prefs))}catch{}}function applyTheme(){let dark=false;try{dark=localStorage.getItem('motif-mode')==='advanced'}catch{}document.body.classList.toggle('dark',dark)}applyTheme();$('fi').value=prefs.fi;$('fo').value=prefs.fo;showMotifIntro();
 function database(){return dbPromise??=new Promise((resolve,reject)=>{try{let r=indexedDB.open('motif-workspace',1);r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Stockage bloqué'))}catch(e){reject(e)}})}
 async function dbOp(mode,fn){let db=await database();return new Promise((resolve,reject)=>{let tx=db.transaction('projects',mode),r=fn(tx.objectStore('projects'));tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(tx.error||r.error||Error('Stockage indisponible'))})}
-function signature(){return JSON.stringify([studentMarks,resourceOrder,$('projectName').value,pages.map(x=>x.length),sources.map(x=>[x.name,x.label,x.data.length,x.markers,x.form93]),clips,zones,documentParts,pageParts,legacyDocumentParts,analysisSource,$('sync').checked])}let prevPages=[],prevAudio=[];function changed(sig){return sig!==lastSignature||pages.some((p,i)=>p!==prevPages[i])||sources.some((s,i)=>s.data!==prevAudio[i])}
-function saveLocal(force=false){if(!populated())return Promise.resolve(true);let sig=signature();if(!force&&!changed(sig))return writeQueue;workspaceId??=uid();let id=workspaceId,p=structuredClone(project());let record={id,title:p.title||'Projet sans titre',updated:Date.now(),data:p};lastSignature=sig;prevPages=pages.slice();prevAudio=sources.map(s=>s.data);indicator.textContent='Enregistrement local…';writeQueue=writeQueue.catch(()=>{}).then(async()=>{try{await dbOp('readwrite',s=>s.put(record));indicator.textContent='Enregistré localement';return true}catch(e){lastSignature=null;indicator.textContent='Sauvegarde locale impossible — enregistre un .motif';$('homeNotice').textContent=indicator.textContent;return false}});return writeQueue}
+function signature(){return JSON.stringify([rhythmGrid,markersVisible,lastCutGroup,studentMarks,resourceOrder,$('projectName').value,pages.map(x=>x.length),sources.map(x=>[x.name,x.label,x.data.length,x.markers,x.form93]),clips,zones,documentParts,pageParts,legacyDocumentParts,analysisSource,$('sync').checked])}let prevPages=[],prevAudio=[];function changed(sig){return sig!==lastSignature||pages.some((p,i)=>p!==prevPages[i])||sources.some((s,i)=>s.data!==prevAudio[i])}
+let pendingSaves=0;
+function saveLocal(force=false){
+  if(!populated())return Promise.resolve(true);
+  const sig=signature(),modified=changed(sig);
+  if(!force&&!modified)return writeQueue;
+  workspaceId??=uid();
+  const id=workspaceId,data=structuredClone(project());
+  const record={id,title:data.title||'Projet sans titre',updated:Date.now(),data};
+  lastSignature=sig;prevPages=pages.slice();prevAudio=sources.map(s=>s.data);
+  indicator.textContent='Enregistrement local…';
+  pendingSaves++;
+  writeQueue=writeQueue.catch(()=>{}).then(async()=>{
+    try{
+      const existing=await dbOp('readonly',store=>store.get(id));
+      if(existing){
+        record.previous=modified?{updated:existing.updated,data:existing.data}:existing.previous;
+      }
+      try{await dbOp('readwrite',store=>store.put(record))}
+      catch(error){
+        if(error.name!=='QuotaExceededError'||!record.previous)throw error;
+        delete record.previous;
+        await dbOp('readwrite',store=>store.put(record));
+      }
+      if(workspaceId===id){
+        const time=new Date(record.updated).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+        indicator.textContent='Enregistré sur cet appareil à '+time;
+        saveRecovery.hidden=true;
+      }
+      return true;
+    }catch(error){
+      if(workspaceId===id){
+        lastSignature=null;
+        indicator.textContent='Sauvegarde locale impossible';
+        saveRecovery.hidden=false;
+        $('homeNotice').textContent=indicator.textContent+' — télécharge une copie .motif.';
+      }
+      return false;
+    }finally{pendingSaves--}
+  });
+  return writeQueue;
+}
 function editorView(){document.body.classList.remove('homeMode');home.hidden=true;paintTransport()}
 async function homeView(){if(preview)$('preview').click();stop();await saveLocal();document.body.classList.add('homeMode');home.hidden=false;$('homeResume').hidden=!populated();await library()}
 async function resetWorkspace(){if(preview)$('preview').click();await applyProject(await prepareProject({pages: [], sources: [], clips: [], zones: [], title: ''}));workspaceId=null;lastSignature=null;prevPages=[];prevAudio=[];draftTrack=null;drawing=false;$('fi').value=prefs.fi;$('fo').value=prefs.fo;indicator.textContent='Nouveau projet'}
@@ -4189,18 +4473,25 @@ async function library(){let root=$('homeLibrary');root.replaceChildren();try{le
 if (!await preserve()) return;
 await applyProject(next);
 workspaceId = r.id;
-lastSignature = null;
+lastSignature = signature();prevPages=pages.slice();prevAudio=sources.map(source=>source.data);
 editorView();
 indicator.textContent = 'Projet ouvert';
-};thumb.onclick=()=>guard(openRecent);title.style.cursor='pointer';title.onclick=()=>guard(openRecent);action('Ouvrir',openRecent);tools.lastElementChild.classList.add('primary');action('Renommer',async()=>{let n=prompt('Nom du projet',r.title)?.trim();if(!n)return;if(workspaceId===r.id){$('projectName').value=n;await saveLocal(true)}else{r.title=r.data.title=n;await dbOp('readwrite',s=>s.put(r))}await library()});action('Dupliquer',async()=>{let copy=structuredClone(r);copy.id=uid();copy.title=copy.data.title=r.title+' — copie';copy.updated=Date.now();await dbOp('readwrite',s=>s.put(copy));await library()});action('Supprimer',async()=>{if(!confirm('Supprimer cette copie locale ? Les fichiers .motif téléchargés restent intacts.'))return;await writeQueue;if(workspaceId===r.id)await resetWorkspace();await dbOp('readwrite',s=>s.delete(r.id));$('homeResume').hidden=!populated();await library()});card.append(thumb,title,info,tools);root.append(card)}}catch(e){root.textContent='Bibliothèque locale indisponible. Utilisez les fichiers .motif.'}}
+};thumb.onclick=()=>guard(openRecent);title.style.cursor='pointer';title.onclick=()=>guard(openRecent);action('Ouvrir',openRecent);tools.lastElementChild.classList.add('primary');
+if(r.previous)action('Ouvrir la sauvegarde précédente',async()=>{
+  if(!await preserve())return;
+  const copy=await prepareProject({...r.previous.data,title:r.title+' — récupération'});
+  await applyProject(copy);
+  workspaceId=uid();lastSignature=null;saveRecovery.hidden=true;
+  editorView();await saveLocal();
+});action('Renommer',async()=>{let n=prompt('Nom du projet',r.title)?.trim();if(!n)return;if(workspaceId===r.id){$('projectName').value=n;await saveLocal(true)}else{r.title=r.data.title=n;await dbOp('readwrite',s=>s.put(r))}await library()});action('Dupliquer',async()=>{let copy=structuredClone(r);copy.id=uid();copy.title=copy.data.title=r.title+' — copie';copy.updated=Date.now();await dbOp('readwrite',s=>s.put(copy));await library()});action('Supprimer',async()=>{if(!confirm('Supprimer cette copie locale ? Les fichiers .motif téléchargés restent intacts.'))return;await writeQueue;if(workspaceId===r.id)await resetWorkspace();await dbOp('readwrite',s=>s.delete(r.id));$('homeResume').hidden=!populated();await library()});card.append(thumb,title,info,tools);root.append(card)}}catch(e){root.textContent='Bibliothèque locale indisponible. Utilisez les fichiers .motif.'}}
 $('tryDemo').onclick=safe(async()=>{const response=await fetch('./exemple.motif');if(!response.ok)throw Error('Exemple indisponible.');await openProject(await response.blob())});
 $('homeNew').onclick=()=>guard(async()=>{if(await preserve()){await resetWorkspace();editorView()}});$('homeResume').onclick=editorView;back.onclick=()=>guard(homeView);$('homeOpen').onclick=$('openFromEditor').onclick=()=>$('load').click();
 // Existing drop importer handles the files; start a fresh workspace for resource drops on home.
 window.addEventListener('drop',e=>{if(!hasFiles(e)||!document.body.classList.contains('homeMode'))return;let files=Array.from(e.dataTransfer.files);if(files.some(f=>/\.(motif|json)$/i.test(f.name)))return;if(populated()){e.stopImmediatePropagation();e.preventDefault();clearDrop();guard(async()=>{if(!await preserve())return;await resetWorkspace();editorView();for(let f of files){if(/\.pdf$/i.test(f.name)||f.type.startsWith('image/'))await importDocuments([f]);else if(f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|flac|aac|aiff?)$/i.test(f.name))await importAudioFiles([f]);else alert('Format non reconnu : '+f.name)}await saveLocal()})}else editorView()},true);
 function toggleTheme(){prefs.theme=document.body.classList.contains('dark')?'light':'dark';applyTheme();persistPrefs()}$('theme').onclick=$('homeTheme').onclick=toggleTheme;
 $('homeSettings').onclick=()=>{let d=document.createElement('dialog');d.innerHTML='<h3>Paramètres</h3><label><input id="prefIntro" type="checkbox"> Animation de démarrage</label><label>Fondu entrée (s) <input id="prefFi" type="number" min="0" max="10" step="0.05"></label><label>Fondu sortie (s) <input id="prefFo" type="number" min="0" max="10" step="0.05"></label><p><small>Les fondus par défaut concernent les nouveaux projets.</small></p><button class="primary">Enregistrer</button>';document.body.append(d);d.querySelector('#prefIntro').checked=prefs.intro;d.querySelector('#prefFi').value=prefs.fi;d.querySelector('#prefFo').value=prefs.fo;d.querySelector('button').onclick=()=>{prefs={intro:d.querySelector('#prefIntro').checked,fi:Math.max(0,Math.min(10,+d.querySelector('#prefFi').value)),fo:Math.max(0,Math.min(10,+d.querySelector('#prefFo').value))};persistPrefs();applyTheme();d.close()};d.onclose=()=>d.remove();d.showModal()};$('homeHelp').onclick=()=>alert('1. Créez un projet et importez un PDF et des audios.\n2. Sélectionnez un passage et créez un extrait.\n3. Tracez une zone sur le document.\n4. Activez le crayon avec B pour dessiner. Désactivez-le et utilisez Maj + clic pour sélectionner plusieurs zones.\n5. Dans Partager aux élèves, téléchargez la fiche HTML et déposez-la sur l’ENT.\n6. Enregistrez aussi une copie .motif.');
-$('homeAbout').onclick=()=>{const d=document.createElement('dialog');d.className='motifAbout';d.innerHTML=`<div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><p>MOTIF est un atelier de création de documents interactifs né des besoins de terrain en éducation musicale. Il vise à faciliter l’accès aux ressources sonores et à favoriser l’autonomie des élèves.</p><h3>Conception et direction du projet</h3><p><b>Cian Reid</b><br>Professeur d’éducation musicale et de chant choral<br>Formateur académique au numérique éducatif · Académie de Versailles<br>Membre du GEP de l’académie de Versailles</p><p>Développement assisté par intelligence artificielle. Projet personnel indépendant, sans validation institutionnelle revendiquée.</p><h3>Nos engagements</h3><p>Gratuité, absence de compte obligatoire, traitement local des ressources, autonomie des exports et pérennité des productions.</p><h3>Historique des versions</h3><p><b>0.9.8</b> — Timeline avec zoom, fondus sur la forme d’onde, modes cinéma et plein écran, et création de plusieurs extraits en une passe.<br>Nouvelle identité visuelle — Logo, icônes et animation de démarrage.<br><b>0.6</b> — Visite guidée interactive, accueil, bibliothèque de projets récents, sauvegarde automatique et personnalisation de l’atelier.<br><b>0.5</b> — Fiabilisation de la lecture audio et glisser-déposer des ressources et projets.<br><b>0.4</b> — Identité visuelle de MOTIF et amélioration du lecteur audio.<br><b>0.3</b> — Gestion multipiste, synchronisation des extraits, versions chantées et instrumentales, raccourcis clavier.<br><b>0.2</b> — Découpage audio sur forme d’onde et personnalisation des fondus.<br><b>0.1</b> — Création de documents interactifs associant PDF et extraits sonores.</p><p><small>Conçu par Cian Reid · 2026. Licence de diffusion à définir.</small></p><button class="primary">Fermer</button>`;document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()};
-setInterval(()=>{if(!document.body.classList.contains('homeMode')&&!dropBusy&&!navBusy)saveLocal()},2500);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!navBusy)saveLocal()});window.addEventListener('beforeunload',e=>{if(populated()&&changed(signature())){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(document.body.classList.contains('homeMode')&&!e.target.closest('dialog')&&!['Enter',' ','Tab'].includes(e.key))e.stopImmediatePropagation()},true);homeView();
+$('homeAbout').onclick=()=>{const d=document.createElement('dialog');d.className='motifAbout';d.innerHTML=`<div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><p>MOTIF est un atelier de création de documents interactifs né des besoins de terrain en éducation musicale. Il vise à faciliter l’accès aux ressources sonores et à favoriser l’autonomie des élèves.</p><h3>Conception et direction du projet</h3><p><b>Cian Reid</b><br>Professeur d’éducation musicale et de chant choral<br>Formateur académique au numérique éducatif · Académie de Versailles<br>Membre du GEP de l’académie de Versailles</p><p>Développement assisté par intelligence artificielle. Projet personnel indépendant, sans validation institutionnelle revendiquée.</p><h3>Nos engagements</h3><p>Gratuité, absence de compte obligatoire, traitement local des ressources, autonomie des exports et pérennité des productions.</p><h3>Historique des versions</h3><p><b>0.9.9</b> — Repères de découpage, grille rythmique et récupération des sauvegardes.<br><b>0.9.9</b> — Timeline avec zoom, fondus sur la forme d’onde, modes cinéma et plein écran, et création de plusieurs extraits en une passe.<br>Nouvelle identité visuelle — Logo, icônes et animation de démarrage.<br><b>0.6</b> — Visite guidée interactive, accueil, bibliothèque de projets récents, sauvegarde automatique et personnalisation de l’atelier.<br><b>0.5</b> — Fiabilisation de la lecture audio et glisser-déposer des ressources et projets.<br><b>0.4</b> — Identité visuelle de MOTIF et amélioration du lecteur audio.<br><b>0.3</b> — Gestion multipiste, synchronisation des extraits, versions chantées et instrumentales, raccourcis clavier.<br><b>0.2</b> — Découpage audio sur forme d’onde et personnalisation des fondus.<br><b>0.1</b> — Création de documents interactifs associant PDF et extraits sonores.</p><p><small>Conçu par Cian Reid · 2026. Licence de diffusion à définir.</small></p><button class="primary">Fermer</button>`;document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()};
+setInterval(()=>{if(!document.body.classList.contains('homeMode')&&!dropBusy&&!navBusy)saveLocal()},2500);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!navBusy)saveLocal()});window.addEventListener('beforeunload',e=>{if(populated()&&(pendingSaves||changed(signature()))){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(document.body.classList.contains('homeMode')&&!e.target.closest('dialog')&&!['Enter',' ','Tab'].includes(e.key))e.stopImmediatePropagation()},true);homeView();
 
 // V0.7 — guided tour of the actual editor, without modifying project data.
 function openEditShortcuts() {
@@ -4212,7 +4503,7 @@ function openEditShortcuts() {
     ['Maj + clic','Ajouter ou retirer une zone de la sélection'],
     ['Ctrl/⌘ + clic','Ajouter ou retirer une plage de la sélection en plein écran'],
     ['Suppr / Retour arrière','Supprimer les plages sélectionnées en plein écran'],
-    ['Ctrl/⌘ + Z','Annuler'],['Ctrl + Y ou ⌘ + Maj + Z','Rétablir'],['Échap','Quitter le crayon ou effacer la sélection'],
+    ['X','Afficher ou effacer les repères du dernier découpage'],['M','Poser un marqueur (mode avancé)'],['Ctrl/⌘ + Z','Annuler'],['Ctrl + Y ou ⌘ + Maj + Z','Rétablir'],['Échap','Quitter le crayon ou effacer la sélection'],
   ]) {
     const key=document.createElement('dt'), description=document.createElement('dd');
     key.textContent=keys;
@@ -4264,10 +4555,15 @@ $('homeHelp').onclick=openGuide;const editorGuide=document.createElement('button
 function allMarkers(i){return $('sync').checked?(sources[0]?.markers||[]):(sources[i]?.markers||[])}
 function installMarkerTools(panel,c,i){
  const ruler=document.createElement('div');ruler.className='markerRuler advancedOnly';panel.insertBefore(ruler,c);
- const draw=()=>{ruler.replaceChildren();for(const m of allMarkers(i)){let x=(m.time-viewStart())/viewSpan();if(x<0||x>1)continue;let b=document.createElement('button');b.textContent=m.name;b.style.left=(x*100)+'%';b.title=m.time.toFixed(2)+' s · double-clic pour renommer';ruler.append(b);b.ondblclick=e=>{e.stopPropagation();let input=document.createElement('input');input.value=m.name;input.className='markerEdit77';input.style.left=b.style.left;b.replaceWith(input);input.focus();input.select();let done=false;const finish=save=>{if(done)return;done=true;if(save&&input.value.trim())m.name=input.value.trim();refreshRulers();capture75()};input.onblur=()=>finish(true);input.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter')finish(true);if(ev.key==='Escape')finish(false)};input.onpointerdown=ev=>ev.stopPropagation()};b.oncontextmenu=e=>{e.preventDefault();if(confirm('Supprimer ce marqueur ?')){let a=allMarkers(i);a.splice(a.indexOf(m),1);refreshRulers()}};b.onpointerdown=e=>{if(e.button!==0)return;e.stopPropagation();b.setPointerCapture(e.pointerId);let x=e.clientX,t=m.time,moved=false; b.onpointermove=ev=>{if(!moved&&Math.abs(ev.clientX-x)<4)return;moved=true;m.time=Math.max(0,Math.min(scaleMax(),t+(ev.clientX-x)/ruler.clientWidth*viewSpan()));b.style.left=((m.time-viewStart())/viewSpan()*100)+'%';paintAll()};b.onpointerup=b.onpointercancel=()=>{b.onpointermove=null;if(moved)refreshRulers()}}}};
+ const draw=()=>{ruler.hidden=!markersVisible;ruler.replaceChildren();if(!markersVisible)return;for(const m of allMarkers(i)){let x=(m.time-viewStart())/viewSpan();if(x<0||x>1)continue;let b=document.createElement('button');b.textContent=m.name;b.style.left=(x*100)+'%';b.title=m.time.toFixed(2)+' s · double-clic pour renommer';if(m.color)b.style.borderColor=m.color;ruler.append(b);b.onclick=()=>locateRulerTime(i,m.time);b.ondblclick=e=>{e.stopPropagation();let input=document.createElement('input');input.value=m.name;input.className='markerEdit77';input.style.left=b.style.left;b.replaceWith(input);input.focus();input.select();let done=false;const finish=save=>{if(done)return;done=true;if(save&&input.value.trim())m.name=input.value.trim();refreshRulers();capture75()};input.onblur=()=>finish(true);input.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter')finish(true);if(ev.key==='Escape')finish(false)};input.onpointerdown=ev=>ev.stopPropagation()};b.oncontextmenu=e=>showEditorMenu(e,[
+  ['Renommer…',()=>b.ondblclick(e)],
+  ...[['Violet','#9868ee'],['Bleu','#4797ca'],['Vert','#58a881'],['Orange','#d9a442']].map(([label,color])=>
+    ['Couleur · '+label,()=>{m.color=color;refreshRulers();capture75()}]),
+  ['Supprimer le marqueur',()=>{let a=allMarkers(i);a.splice(a.indexOf(m),1);refreshRulers();capture75()}],
+]);b.onpointerdown=e=>{if(e.button!==0)return;e.stopPropagation();b.setPointerCapture(e.pointerId);let x=e.clientX,t=m.time,moved=false; b.onpointermove=ev=>{if(!moved&&Math.abs(ev.clientX-x)<4)return;moved=true;m.time=Math.max(0,Math.min(scaleMax(),t+(ev.clientX-x)/ruler.clientWidth*viewSpan()));b.style.left=((m.time-viewStart())/viewSpan()*100)+'%';paintAll()};b.onpointerup=b.onpointercancel=()=>{b.onpointermove=null;if(moved){refreshRulers();capture75()}}}}};
  ruler.ondblclick=e=>{if(e.target!==ruler)return;let t=viewStart()+(e.clientX-ruler.getBoundingClientRect().left)/ruler.clientWidth*viewSpan();addMarker(i,t)};ruler._refresh=draw;draw();}
 function refreshRulers(){document.querySelectorAll('.markerRuler').forEach(r=>r._refresh());paintAll()}
-function addMarker(i,t){if(!sources[i])return;let target=$('sync').checked?0:i;let a=sources[target].markers??=[];a.push({time:Math.max(0,Math.min(scaleMax(),t)),name:'Repère '+(a.length+1)});refreshRulers()}
+function addMarker(i,t){if(!sources[i])return;let target=$('sync').checked?0:i;let a=sources[target].markers??=[];a.push({time:Math.max(0,Math.min(scaleMax(),t)),name:'Repère '+(a.length+1)});markersVisible=true;syncRhythmTools();refreshRulers();capture75()}
 // V0.9.4: single workspace.
 const v7=document.createElement('div');v7.id='v7Tools';v7.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0';v7.innerHTML='<span id="v7Advanced"><label>Vitesse <select id="v7Speed"><option value="1">1×</option><option value="0.75">0,75×</option><option value="0.5">0,5×</option></select></label> <button id="v7Norm">Normaliser l’extrait</button> <label>Qualité export <select id="v7Quality"><option value="auto" selected>Auto (poids limité)</option><option value="original">Originale</option><option value="medium">Extraits stéréo préparés</option><option value="low">Compacte</option></select></label></span>';$('multi').before(v7);
 $('v7Speed').onchange=()=>{creatorAudio.preservesPitch=true;creatorAudio.webkitPreservesPitch=true;creatorAudio.playbackRate=+$('v7Speed').value};
@@ -4276,10 +4572,141 @@ async function v7Compress(p,quality=$('v7Quality').value){if(quality==='original
 
 // V0.9.4 — workspace tools
 let advancedMode=false, zoomFactor=1, panFraction=0;
+let rhythmGrid=normalizeRhythmGrid(), markersVisible=true, cutGuide=null, lastCutGroup=null;
+
+function normalizeRhythmGrid(input={}){
+  const {enabled=false,bpm=120,beats=4,unit=4,offset=0,snap=false}=input||{};
+  return {enabled:enabled===true,bpm:Number.isFinite(bpm)?Math.max(20,Math.min(400,bpm)):120,
+    beats:Number.isInteger(beats)&&beats>=1&&beats<=16?beats:4,unit:[2,4,8,16].includes(unit)?unit:4,
+    offset:Number.isFinite(offset)?Math.max(0,offset):0,snap:snap===true};
+}
+function rhythmIntervals(width,span){
+  const beat=60/rhythmGrid.bpm*4/rhythmGrid.unit;
+  const pixels=width*beat/span;
+  const division=pixels>=96?4:pixels>=48?2:1;
+  return {beat,step:pixels>=12?beat/division:beat*rhythmGrid.beats};
+}
+function snapRhythmTime(time,width){
+  if(!advancedMode||!rhythmGrid.enabled||!rhythmGrid.snap)return time;
+  const {step}=rhythmIntervals(width,viewSpan());
+  return rhythmGrid.offset+Math.round((time-rhythmGrid.offset)/step)*step;
+}
+function paintRhythmGrid(canvas,start,span){
+  if(!advancedMode||!rhythmGrid.enabled)return;
+  const {beat,step}=rhythmIntervals(canvas.clientWidth||canvas.width,span);
+  const measure=beat*rhythmGrid.beats;
+  const scale=canvas.width/span,g=canvas.getContext('2d'),height=canvas.height;
+  const end=start+span,offset=rhythmGrid.offset;
+  const stride=measure* Math.max(1,Math.ceil(8/(measure*(canvas.clientWidth||canvas.width)/span)));
+  const startMeasure=Math.floor((start-offset)/stride);
+  g.save();
+  for(let n=startMeasure;offset+n*stride<=end;n++){
+    const x=(offset+n*stride-start)*scale;
+    if(n%2!==0){g.fillStyle='rgba(155,131,222,.10)';g.fillRect(x,0,stride*scale,height)}
+    g.fillStyle='rgba(171,148,239,.58)';g.fillRect(x,0,2,height);
+    if(stride===measure&&measure*scale>36&&x>=0){
+      g.font='600 13px system-ui';g.fillStyle='rgba(215,195,255,.92)';
+      g.fillText(String(n+1),x+5,16);
+    }
+  }
+  if(step<measure){
+    for(let n=Math.ceil((start-offset)/step);offset+n*step<end;n++){
+      const time=n*step,x=(offset+time-start)*scale;
+      g.fillStyle=Math.abs(time/beat-Math.round(time/beat))<.001?'rgba(152,126,207,.34)':'rgba(152,126,207,.19)';
+      g.fillRect(x,0,1,height);
+    }
+  }
+  g.restore();
+}
+function toggleCutGuide(){
+  if(cutGuide){cutGuide=null}
+  else{
+    const last=clips.find(clip=>lastCutGroup&&clip.groupId===lastCutGroup)||clips.at(-1);
+    if(!last){status('Crée un extrait pour afficher ses repères.');return}
+    const group=last.groupId?clips.filter(clip=>clip.groupId===last.groupId):[last];
+    cutGuide=group.map(({source,start,end})=>({source,start,end}));
+  }
+  $('cutGuide').setAttribute('aria-pressed',String(!!cutGuide));
+  paintAll();
+}
+function locateRulerTime(i,time){
+  if(time<viewStart()||time>viewStart()+viewSpan())updateView77(zoomFactor,time-viewSpan()/2);
+  const clip=trackPlaybackClip(i);
+  if(!clip)return;
+  if(time>=clip.start&&time<=clip.end)seekCreator(time-clip.start,false,clip);
+  else{
+    stop();
+    draftTrack=i;
+    const duration=decoded.get(i)?.duration||0;
+    seekCreator(time,false,{...clip,start:0,end:duration,draft:true});
+  }
+}
+function paintCutGuide(panel,i){
+  const ruler=panel.querySelector('.cutGuideRuler');
+  if(!ruler)return;
+  const range=cutGuide?.find(item=>item.source===i);
+  if(ruler.range!==range){
+    ruler.range=range;
+    ruler.replaceChildren();
+    if(range)for(const [label,time] of [['Début précédent',range.start],['Fin précédente',range.end]]){
+      const button=document.createElement('button');
+      button.type='button';button.textContent=label;
+      button.title=label+' · '+formatRulerTime(time,.01,true);
+      button.dataset.time=String(time);button.onclick=()=>locateRulerTime(i,time);
+      ruler.append(button);
+    }
+  }
+  ruler.hidden=!range;
+  for(const button of ruler.children){
+    const percent=(Number(button.dataset.time)-viewStart())*100/viewSpan();
+    button.style.left=Math.max(0,Math.min(100,percent))+'%';
+    button.style.transform='translateX(-'+Math.max(0,Math.min(100,percent))+'%)';
+  }
+}
+function syncRhythmTools(){
+  $('rhythmEnabled').checked=rhythmGrid.enabled;
+  $('rhythmBpm').value=rhythmGrid.bpm;
+  $('rhythmBeats').value=rhythmGrid.beats;
+  $('rhythmUnit').value=rhythmGrid.unit;
+  $('rhythmOffset').value=rhythmGrid.offset;
+  $('rhythmSnap').checked=rhythmGrid.snap;
+  $('markersVisible').checked=markersVisible;
+  $('cutGuide').setAttribute('aria-pressed',String(!!cutGuide));
+}
 try{advancedMode=localStorage.getItem('motif-mode')==='advanced'}catch{}
 function viewSpan(){return scaleMax()/zoomFactor}function viewStart(){return (scaleMax()-viewSpan())*panFraction}
 const readerOptions={loop:true,speed:true,practice:false};
-const bar75=document.createElement('div');bar75.className='tools';bar75.innerHTML=`<label>Atelier <select id="mode75"><option value="essential">Essentiel</option><option value="advanced">Avancé</option></select></label><div class="historyPair" role="group" aria-label="Historique"><button id="undo75" aria-label="Annuler" title="Annuler (Ctrl/⌘ Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></svg></button><button id="redo75" aria-label="Rétablir" title="Rétablir (Ctrl+Y ou ⌘⇧Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/></svg></button></div><span class="advancedOnly"><label>Zoom <select id="zoom75"><option>1</option><option>2</option><option>4</option><option>8</option></select>×</label> <label>Navigation <input id="pan75" type="range" min="0" max="100" value="0"></label> <button id="zoomClip75">Zoom sur l’extrait</button> <button id="marker75">+ Marqueur</button></span>`;v7.before(bar75);
+const bar75=document.createElement('div');bar75.className='tools';bar75.innerHTML=`<label>Atelier <select id="mode75"><option value="essential">Essentiel</option><option value="advanced">Avancé</option></select></label><div class="historyPair" role="group" aria-label="Historique"><button id="undo75" aria-label="Annuler" title="Annuler (Ctrl/⌘ Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></svg></button><button id="redo75" aria-label="Rétablir" title="Rétablir (Ctrl+Y ou ⌘⇧Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/></svg></button></div><button id="cutGuide" aria-pressed="false" aria-keyshortcuts="X" type="button">Repères (X)</button><span class="advancedOnly"><label>Zoom <select id="zoom75"><option>1</option><option>2</option><option>4</option><option>8</option></select>×</label> <label>Navigation <input id="pan75" type="range" min="0" max="100" value="0"></label> <button id="zoomClip75">Zoom sur l’extrait</button> <button id="marker75">+ Marqueur</button></span>`;v7.before(bar75);
+const rhythmTools=document.createElement('details');
+rhythmTools.id='rhythmTools';
+rhythmTools.className='advancedOnly';
+rhythmTools.innerHTML=`<summary>Grille rythmique et marqueurs</summary><div class="tools">
+<label><input id="rhythmEnabled" type="checkbox"> Afficher la grille</label>
+<label>Tempo <input id="rhythmBpm" type="number" min="20" max="400" step="1"> BPM</label>
+<label>Mesure <input id="rhythmBeats" aria-label="Temps par mesure" type="number" min="1" max="16" step="1"> /
+<select id="rhythmUnit" aria-label="Unité de la signature rythmique"><option>2</option><option>4</option><option>8</option><option>16</option></select></label>
+<label>Premier temps <input id="rhythmOffset" type="number" min="0" step=".001"> s</label>
+<button id="rhythmAnchor" type="button">Premier temps au curseur</button>
+<label><input id="rhythmSnap" type="checkbox"> Aimantation des bornes</label>
+<label><input id="markersVisible" type="checkbox"> Afficher les marqueurs</label></div>`;
+bar75.append(rhythmTools);
+$('cutGuide').onclick=toggleCutGuide;
+rhythmTools.onchange=()=>{
+  const before=snap75();
+  markersVisible=$('markersVisible').checked;
+  rhythmGrid=normalizeRhythmGrid({enabled:$('rhythmEnabled').checked,bpm:$('rhythmBpm').valueAsNumber,
+    beats:$('rhythmBeats').valueAsNumber,unit:Number($('rhythmUnit').value),
+    offset:$('rhythmOffset').valueAsNumber,snap:$('rhythmSnap').checked});
+  syncRhythmTools();refreshRulers();capture75(before);
+};
+$('rhythmAnchor').onclick=()=>{
+  const clip=transportContext();
+  if(!clip)return;
+  const before=snap75();
+  rhythmGrid={...rhythmGrid,enabled:true,offset:clip.start+(sameTransport(clip)?position():0)};
+  syncRhythmTools();refreshRulers();capture75(before);
+};
+syncRhythmTools();
 const css75=document.createElement('style');css75.textContent=`body:not(.advanced75) .advancedOnly,body:not(.advanced75) #v7Advanced{display:none!important}.markerRuler{position:relative;height:30px;background:rgba(125,100,170,.13);overflow:hidden;border-radius:5px;cursor:crosshair}.markerRuler button{position:absolute;top:2px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;font-size:11px;border-left:3px solid #d9a442;touch-action:none;cursor:grab}.tools{flex-wrap:wrap}.pages75grid{display:flex;flex-wrap:wrap;gap:12px}.pages75grid button{width:110px}.pages75grid img{width:100%;height:100px;object-fit:contain}`;document.head.append(css75);
 function apply75(){document.body.classList.toggle('advanced75',advancedMode);document.body.classList.toggle('dark',advancedMode);$('mode75').value=advancedMode?'advanced':'essential';refreshRulers()}
 $('mode75').onchange=()=>{advancedMode=$('mode75').value==='advanced';try{localStorage.setItem('motif-mode',advancedMode?'advanced':'essential')}catch{}apply75()};
@@ -4407,7 +4834,7 @@ async function compactAudio(project,quality,getBuffer) {
 let undo75=[],redo75=[],last75,historySources,historyPages,historySourceCount,historyPageCount;
 function snap75() {
   return {
-    document:JSON.stringify({clips,zones,resourceOrder,markers:sources.map(source=>source.markers||[])}),
+    document:JSON.stringify({clips,zones,resourceOrder,rhythmGrid,markersVisible,lastCutGroup,markers:sources.map(source=>source.markers||[])}),
     bounds:JSON.stringify([...bounds]), sync:$('sync').checked, fadeIn:$('fi').value, fadeOut:$('fo').value,
     selected, zoneSelected, drawing, draftTrack, name:$('name').value,
     fullscreenRanges:structuredClone(fullscreenRanges),fullscreenRangeIndex:fullscreenRanges.indexOf(activeFullscreenRange),
@@ -4437,7 +4864,7 @@ function capture75(before) {
   $('undo75').disabled=!undo75.length;
   $('redo75').disabled=!redo75.length;
 }
-function restore75(state) {
+function restore75(state,{rebuild=true}={}) {
   fullscreenRanges=structuredClone(state.fullscreenRanges||[]);
   activeFullscreenRange=fullscreenRanges[state.fullscreenRangeIndex]||null;
   selectedFullscreenRanges.clear();
@@ -4446,9 +4873,12 @@ function restore75(state) {
   selectedZones.clear();
   const project=JSON.parse(state.document);
   stop();
-  ({clips,zones,resourceOrder}=project);
-  showResources();
-  void buildMulti().catch(error=>status(error.message));
+  ({clips,zones,resourceOrder,rhythmGrid,markersVisible,lastCutGroup}=project);
+  syncRhythmTools();
+  if(rebuild){
+    showResources();
+    void buildMulti().catch(error=>status(error.message));
+  }
   sources.forEach((source,i)=>source.markers=project.markers[i]||[]);
   ({selected,zoneSelected,drawing,draftTrack}=state);
   bounds=new Map(JSON.parse(state.bounds));
@@ -4458,7 +4888,7 @@ function restore75(state) {
   $('fo').value=state.fadeOut;
   $('name').value=state.name;
   refreshClips();
-  render();
+  if(rebuild)render();
   refreshRulers();
   paintAll();
   paintTransport();
@@ -4504,7 +4934,7 @@ function zoom77(f,anchor=.5){let old=viewSpan(),at=viewStart()+old*anchor,z=clam
 const multi77=$('multi');function surface77(e){return e.target.closest?.('canvas[data-wave],.markerRuler,.waveTimeline')}
 multi77.addEventListener('wheel',e=>{let el=surface77(e);if(!el)return;let r=el.getBoundingClientRect(),unit=e.deltaMode===1?16:e.deltaMode===2?r.width:1;if(e.ctrlKey||e.metaKey){e.preventDefault();zoom77(Math.exp(-e.deltaY*unit*.005),clamp77((e.clientX-r.left)/r.width,0,1))}else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey){e.preventDefault();updateView77(zoomFactor,viewStart()+(e.deltaX||e.deltaY)*unit/r.width*viewSpan())}},{passive:false});
 let middle77=null;multi77.addEventListener('pointerdown',e=>{let el=surface77(e);if(!advancedMode||!el||e.button!==1)return;e.preventDefault();e.stopImmediatePropagation();middle77={x:e.clientX,start:viewStart(),width:el.getBoundingClientRect().width,id:e.pointerId};el.setPointerCapture(e.pointerId) },true);multi77.addEventListener('pointermove',e=>{if(!middle77||e.pointerId!==middle77.id)return;e.preventDefault();e.stopImmediatePropagation();updateView77(zoomFactor,middle77.start-(e.clientX-middle77.x)/middle77.width*viewSpan())},true);for(let type of ['pointerup','pointercancel','lostpointercapture'])multi77.addEventListener(type,e=>{if(middle77?.id===e.pointerId){middle77=null;e.stopImmediatePropagation()}},true);multi77.addEventListener('auxclick',e=>{if(advancedMode&&surface77(e)&&e.button===1)e.preventDefault()});
-let gesture77=null;multi77.addEventListener('gesturestart',e=>{let el=surface77(e);if(!el)return;e.preventDefault();let r=el.getBoundingClientRect(),a=clamp77((e.clientX-r.left)/r.width,0,1);gesture77={z:zoomFactor,a,at:viewStart()+viewSpan()*a}},{passive:false});multi77.addEventListener('gesturechange',e=>{if(!gesture77)return;e.preventDefault();let z=clamp77(gesture77.z*e.scale,1,maxWaveZoom());updateView77(z,gesture77.at-scaleMax()/z*gesture77.a)},{passive:false});multi77.addEventListener('gestureend',e=>{if(gesture77){e.preventDefault();gesture77=null}},{passive:false});
+let gesture77=null;multi77.addEventListener('gesturestart',e=>{let el=surface77(e);if(!el)return;e.preventDefault();let r=el.getBoundingClientRect(),a=clamp77((e.clientX-r.left)/r.width,0,1);gesture77={z:zoomFactor,a,at:viewStart()+viewSpan()*a}},{passive:false});multi77.addEventListener('gesturechange',e=>{if(!gesture77)return;e.preventDefault();if(waveTouchActive())return;let z=clamp77(gesture77.z*e.scale,1,maxWaveZoom());updateView77(z,gesture77.at-scaleMax()/z*gesture77.a)},{passive:false});multi77.addEventListener('gestureend',e=>{if(gesture77){e.preventDefault();gesture77=null}},{passive:false});
 document.addEventListener('keydown',e=>{
   if(preview||document.body.classList.contains('homeMode')||document.querySelector('dialog[open]')||!(e.ctrlKey||e.metaKey)||e.altKey)return;
   const key=e.key.toLowerCase();
@@ -4524,6 +4954,147 @@ document.addEventListener('keydown',e=>{
 apply75();
 
 const editorViewButtons=[...document.querySelectorAll('[data-editor-view]')];
+function ignoresAtelierFinger(event){
+  return event.pointerType==='touch'&&document.body.classList.contains('atelierPenOnly');
+}
+
+function bindAtelierPinch(root,surface,start,update,{wave=false}={}){
+  let origin=null,gesture=null,heldTouch=null;
+  const touchById=(list,id)=>Array.from(list).find(touch=>touch.identifier===id);
+  const movement=(from,to)=>Math.hypot(to.clientX-from.clientX,to.clientY-from.clientY);
+  function rangeFromTouch(state,tip){
+    const {source,rect,span,origin}=state.settings;
+    const duration=usesSyncedBounds(source)?commonMax():decoded.get(source).duration;
+    const time=x=>clamp77(origin+(x-rect.left)/rect.width*span,0,duration);
+    const a=time(state.tip.clientX),b=time(tip.clientX);
+    return {source,tracks:usesSyncedBounds(source)?activeIds.slice():[source],from:Math.min(a,b),to:Math.max(a,b)};
+  }
+  root.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='touch'&&event.isPrimary)origin={target:event.target,id:event.pointerId};
+  },true);
+  function geometry(event){
+    const [a,b]=event.touches;
+    return {distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),
+      x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};
+  }
+  const options={passive:false,capture:true};
+  root.addEventListener('touchstart',event=>{
+    const target=surface(event.target);
+    if(event.touches.length===1){
+      heldTouch=wave&&target?.matches('canvas[data-wave]')?{touch:event.touches[0],time:event.timeStamp,target}:null;
+      return;
+    }
+    if(!target||gesture||event.touches.length!==2||Array.from(event.touches).some(touch=>touch.touchType==='stylus'))return;
+    const anchor=heldTouch&&touchById(event.touches,heldTouch.touch.identifier);
+    const canAdd=wave&&inFullscreenEditor()&&!document.body.classList.contains('atelierPenOnly')&&
+      target===heldTouch?.target&&target.dataset.markerMode!=='1'&&anchor&&
+      event.timeStamp-heldTouch.time>=220&&movement(heldTouch.touch,anchor)<=8;
+    const tip=canAdd&&Array.from(event.touches).find(touch=>touch.identifier!==anchor.identifier);
+    if(origin){
+      const cancel=new PointerEvent('pointercancel',{pointerId:origin.id,pointerType:'touch'});
+      cancel.motifGesture=true;
+      origin.target.dispatchEvent(cancel);
+    }
+    const point=geometry(event);
+    gesture={point,initial:point,settings:start(target,point),anchor:canAdd?anchor:null,tip:tip||null,mode:canAdd?'pending':'navigate'};
+    event.preventDefault();
+  },options);
+  document.addEventListener('touchmove',event=>{
+    if(!gesture)return;
+    event.preventDefault();
+    if(event.touches.length!==2){
+      if(gesture.mode==='range'&&touchFullscreenDraft){
+        touchFullscreenDraft=null;
+        gesture.mode='finished';
+        paintAll();
+      }
+      return;
+    }
+    const point=geometry(event);
+    if(gesture.anchor){
+      const anchor=touchById(event.touches,gesture.anchor.identifier);
+      const tip=touchById(event.touches,gesture.tip.identifier);
+      if(!anchor||!tip)return;
+      if(gesture.mode==='pending'){
+        if(movement(gesture.anchor,anchor)>8)gesture.mode='navigate';
+        else if(movement(gesture.tip,tip)>=12){
+          gesture.mode=Math.abs(tip.clientX-gesture.tip.clientX)>Math.abs(tip.clientY-gesture.tip.clientY)?'range':'navigate';
+        }else return;
+      }
+      if(gesture.mode==='range'){
+        if(inFullscreenEditor()&&movement(gesture.anchor,anchor)<=16){
+          touchFullscreenDraft=rangeFromTouch(gesture,tip);
+          paintAll();
+          return;
+        }
+        touchFullscreenDraft=null;
+        gesture.mode='navigate';
+      }
+    }
+    update(gesture.settings,gesture.initial,gesture.point,point);
+    gesture.point=point;
+  },options);
+  for(const name of ['touchend','touchcancel'])document.addEventListener(name,event=>{
+    if(!event.touches.length)heldTouch=null;
+    if(!gesture)return;
+    event.preventDefault();
+    if(gesture.mode==='range'&&touchFullscreenDraft){
+      const tip=touchById(event.changedTouches,gesture.tip.identifier);
+      const range=tip&&rangeFromTouch(gesture,tip);
+      if(name==='touchend'&&!tip&&event.touches.length)return;
+      touchFullscreenDraft=null;
+      if(name==='touchend'&&range&&range.to-range.from>=.02&&inFullscreenEditor()){
+        const before=snap75();
+        selectedFullscreenRanges.clear();
+        activateFullscreenRange(rememberFullscreenRange(range.source,range.from,range.to));
+        updateFullscreenRangeControls();
+        capture75(before);
+      }else paintAll();
+      gesture.mode='finished';
+    }
+    if(!event.touches.length||name==='touchcancel')gesture=null;
+  },options);
+  return ()=>Boolean(gesture);
+}
+
+const waveTouchActive=bindAtelierPinch(multi77,target=>surface77({target}),
+  canvas=>({source:Number(canvas.dataset.wave),rect:canvas.getBoundingClientRect(),zoom:zoomFactor,origin:viewStart(),span:viewSpan()}),
+  ({rect,zoom,origin,span},initial,previous,point)=>{
+    const anchor=(initial.x-rect.left)/rect.width;
+    const next=clamp77(zoom*point.distance/initial.distance,1,maxWaveZoom());
+    updateView77(next,origin+span*anchor-scaleMax()/next*((point.x-rect.left)/rect.width));
+    window.scrollBy(0,previous.y-point.y);
+  },{wave:true});
+const editablePages=$('pages');
+let documentZoom=1;
+bindAtelierPinch(editablePages,target=>target.closest('.page'),()=>{
+  return {zoom:documentZoom,base:editablePages.clientWidth-2*parseFloat(getComputedStyle(editablePages).paddingLeft)};
+},({zoom,base},initial,previous,point)=>{
+  const left=editablePages.getBoundingClientRect().left;
+  const anchor=(editablePages.scrollLeft+previous.x-left)/editablePages.scrollWidth;
+  documentZoom=clamp77(zoom*point.distance/initial.distance,1,2.5);
+  editablePages.classList.toggle('is-zoomed',documentZoom>1.01);
+  editablePages.style.setProperty('--atelier-page-width',(base*documentZoom)+'px');
+  editablePages.scrollLeft=anchor*editablePages.scrollWidth-(point.x-left);
+  window.scrollBy(0,previous.y-point.y);
+});
+const tabletWaveZoom=document.createElement('span');
+tabletWaveZoom.className='tabletWaveZoom';
+tabletWaveZoom.setAttribute('role','group');
+tabletWaveZoom.setAttribute('aria-label','Zoom sur l’onde');
+for(const [text,label,action] of [
+  ['−','Dézoomer sur l’onde',()=>zoom77(1/1.4)],
+  ['100 %','Réinitialiser le zoom de l’onde',()=>updateView77(1,0)],
+  ['+','Zoomer sur l’onde',()=>zoom77(1.4)],
+]){
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=text;
+  button.setAttribute('aria-label',label);
+  button.onclick=action;
+  tabletWaveZoom.append(button);
+}
+editorViewButtons[0].before(tabletWaveZoom);
 let editorSize='default';
 const editorViewHistory=[];
 

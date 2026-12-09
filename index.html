@@ -836,7 +836,8 @@ function studentShareHead(title,target=null) {
   const escape=value=>String(value).replace(/[&<>"']/g,char=>({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;',
   })[char]);
-  const image=target?new URL(target.image,target.url).href:'https://cianreid29-collab.github.io/motif/assets/brand/pwa-512.png';
+  const brand='https://cianreid29-collab.github.io/motif/assets/brand/';
+  const image=target?new URL(target.image,target.url).href:brand+'pwa-512.png';
   const meta={
     'og:type':'website','og:title':title,'og:description':'Document sonore interactif créé avec MOTIF.',
     ...(target?{'og:url':target.url.href}:{}),
@@ -845,7 +846,10 @@ function studentShareHead(title,target=null) {
   };
   return '<title>'+escape(title)+'</title>'+
     Object.entries(meta).map(([property,value])=>'<meta property="'+property+'" content="'+escape(value)+'">').join('')+
-    '<meta name="twitter:card" content="summary_large_image">';
+    '<meta name="twitter:card" content="summary_large_image">'+
+    '<meta name="twitter:image" content="'+escape(image)+'">'+
+    (target?'<link rel="icon" type="image/png" sizes="192x192" href="'+brand+'pwa-192.png">'+
+      '<link rel="apple-touch-icon" href="'+brand+'pwa-192.png">':'');
 }
 
 $('exportWeb').onclick=safe(()=>{
@@ -1203,7 +1207,7 @@ function studentDocumentHTML({pages, documentParts, pageParts, legacyDocumentPar
    return '<div class="page"><img alt="Document, page '+(index+1)+'" src="'+safeSource+'"></div>';
  }).join('');
  const data=JSON.stringify(projectData).replace(/</g,'\\u003c');
- return '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+head+'<link rel="icon" type="image/png" href="'+window.motifSymbolPNG+'"><link rel="icon" type="image/svg+xml" href="'+window.motifSymbolURI+'"><style>body{margin:0;background:#eee;font:16px system-ui;padding-bottom:80px}.page{position:relative;max-width:1000px;margin:12px auto}.page img{width:100%;display:block}.zone{position:absolute;background:transparent;border:0;cursor:pointer}.zone:focus-visible{outline:3px solid #6954b5}footer{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px;box-shadow:0 -2px 15px #0002;display:flex;gap:12px;align-items:center}button{font:inherit}footer span{flex:1}footer{flex-wrap:wrap}footer button{border:0;border-radius:8px;padding:9px;background:#ece8f8;color:#49368e}footer[hidden]{display:none}#readerStarting{max-width:1000px;margin:12px auto;padding:12px;border:1px solid #dcccef;border-radius:8px;background:#f9f4ff;color:#292334}.readerReady #readerStarting{display:none} .exportCredit{text-align:center;font-size:12px;color:#555;padding:12px 8px}</style><p id="readerStarting" role="status">Chargement des écoutes et des annotations… Si ce message reste affiché, ouvre la fiche directement dans Safari ou Chrome, de préférence depuis un lien HTTPS. Certains aperçus de fichiers joints affichent seulement les pages.</p><main>'+pageMarkup+'</main><div class="exportCredit"><img alt="" width="20" height="20" src="'+window.motifSymbolURI+'" style="vertical-align:middle;margin-right:5px">Créé avec <strong>Motif.</strong>, un outil conçu par <strong>C. Reid</strong>, professeur d’éducation musicale.</div><footer hidden><span></span><button id="stop">Arrêter</button><button id="repeat">Réécouter</button></footer><script>const p='+data+';'+wav.toString()+';'+makePlayer.toString()+';'+captureStudentPointer.toString()+';'+bindStudentTouch.toString()+';'+studentTextBoxes.toString()+';'+studentAnnotationKey.toString()+';'+newStorageId.toString()+';'+studentAnnotations.toString()+';('+student.toString()+')();<\/script></html>';
+ return '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+'<link rel="icon" type="image/png" sizes="48x48" href="'+window.motifSymbolPNG+'">'+head+'<style>body{margin:0;background:#eee;font:16px system-ui;padding-bottom:80px}.page{position:relative;max-width:1000px;margin:12px auto}.page img{width:100%;display:block}.zone{position:absolute;background:transparent;border:0;cursor:pointer}.zone:focus-visible{outline:3px solid #6954b5}footer{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px;box-shadow:0 -2px 15px #0002;display:flex;gap:12px;align-items:center}button{font:inherit}footer span{flex:1}footer{flex-wrap:wrap}footer button{border:0;border-radius:8px;padding:9px;background:#ece8f8;color:#49368e}footer[hidden]{display:none}#readerStarting{max-width:1000px;margin:12px auto;padding:12px;border:1px solid #dcccef;border-radius:8px;background:#f9f4ff;color:#292334}.readerReady #readerStarting{display:none} .exportCredit{text-align:center;font-size:12px;color:#555;padding:12px 8px}</style><p id="readerStarting" role="status">Chargement des écoutes et des annotations… Si ce message reste affiché, ouvre la fiche directement dans Safari ou Chrome, de préférence depuis un lien HTTPS. Certains aperçus de fichiers joints affichent seulement les pages.</p><main>'+pageMarkup+'</main><div class="exportCredit"><img alt="" width="20" height="20" src="'+window.motifSymbolPNG+'" style="vertical-align:middle;margin-right:5px">Créé avec <strong>Motif.</strong>, un outil conçu par <strong>C. Reid</strong>, professeur d’éducation musicale.</div><footer hidden><span></span><button id="stop">Arrêter</button><button id="repeat">Réécouter</button></footer><script>const p='+data+';'+wav.toString()+';'+makePlayer.toString()+';'+captureStudentPointer.toString()+';'+bindStudentTouch.toString()+';'+studentTextBoxes.toString()+';'+studentAnnotationKey.toString()+';'+newStorageId.toString()+';'+studentAnnotations.toString()+';('+student.toString()+')();<\/script></html>';
 }
 
 function captureStudentPointer(target,id) {
@@ -2125,7 +2129,7 @@ function student(){
  main.before(tools);
  const brandIcon=new Image(24,24);
  brandIcon.alt='';
- brandIcon.src=document.querySelector('link[rel="icon"][type="image/svg+xml"]').href;
+ brandIcon.src=document.querySelector('link[rel="icon"][sizes="48x48"]').href;
  brandIcon.style.cssText='vertical-align:middle;margin-right:6px';
  nav.querySelector('.readerBrand').prepend(brandIcon);
  const list=document.createElement('section');list.className='listen81';list.hidden=true;main.after(list);let seen=new Set();const buttons=[];

@@ -356,9 +356,8 @@ body[data-editor-size=cinema] #editor #multi .waveform,body[data-editor-size=ful
 }
 body[data-editor-size=fullscreen]>.tabletNav{display:none!important}
 .cutGuideRuler{position:relative;min-height:34px;background:var(--halo-soft);border-radius:8px;overflow:hidden}
-.cutGuideRuler button{position:absolute;top:3px;padding:4px 8px;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-inline-start:3px solid var(--halo-accent)}
-.cutGuideRuler button:last-child{top:31px}
-.cutGuideRuler:has(button + button){min-height:60px}
+.cutGuideRuler button{position:absolute;top:3px;transform:translateX(-50%);width:32px;height:28px;padding:0;display:grid;place-items:center}
+.cutGuideRuler svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #rhythmTools{flex-basis:100%}
 #rhythmTools .tools{padding:8px;background:var(--halo-soft);border-radius:8px}
 #rhythmTools label{display:inline-flex;align-items:center;gap:5px;margin:0}
@@ -4560,7 +4559,7 @@ const guideShortcuts=[
     ['Maj + W / Maj + C','Sélectionner et écouter l’extrait précédent ou suivant.'],
   ]],
   ['Découper et éditer',[
-    ['X','Afficher ou effacer les repères du dernier découpage.'],
+    ['X','Poser ou effacer les repères de la plage active.'],
     ['M','Poser un marqueur permanent au curseur en mode avancé.'],
     ['Ctrl/⌘ + A','Sélectionner toute la durée de la piste quand l’onde a le focus.'],
     ['Maj + glisser','Ajouter une plage sur l’onde en plein écran.'],
@@ -4608,7 +4607,7 @@ const tourSteps=[
  {id:'preview',title:'Vérifier la fiche élève',body:'Ouvrez Aperçu élève et écoutez les extraits. Essayez les outils d’annotation. Utilisez Inclure ces annotations dans la fiche élève pour conserver celles de l’aperçu.'},
  {id:'saveMenu',title:'Enregistrer et récupérer',body:'La bibliothèque conserve les changements sur cet appareil. Dans Projet, choisissez Enregistrer le projet prof (.motif) pour garder une copie. À l’accueil, ouvrez la sauvegarde précédente si elle est disponible.'},
  {id:'shareMenu',title:'Distribuer et reprendre le travail élève',body:'Dans Distribuer la fiche élève, téléchargez le HTML pour l’ENT. L’élève peut télécharger son travail .motif depuis la fiche. Dans Projet, utilisez Ouvrir un travail rendu pour le relire.'},
- {id:'cutGuide',title:'Se repérer dans le découpage',body:'X affiche le début et la fin du dernier découpage. Appuyez à nouveau sur X pour les effacer. En mode avancé, M ajoute un marqueur durable que vous pouvez renommer, colorer ou masquer.',art:3},
+ {id:'cutGuide',title:'Se repérer dans le découpage',body:'X pose deux flèches aux bornes de la plage active. Tracez la plage suivante en gardant ces repères, puis appuyez sur X pour les déplacer sur la nouvelle plage. Sur la même plage, X les efface. En mode avancé, M ajoute un marqueur durable que vous pouvez renommer, colorer ou masquer.',art:3},
  {id:'rhythmTools',title:'Caler la grille rythmique',body:'En mode avancé, ouvrez Grille rythmique et marqueurs. Réglez le tempo, la mesure et le premier temps. Activez l’aimantation si vous voulez accrocher les bornes à la grille.',fallback:'mode75',art:4},
  {id:'editor',title:'Découper en plein écran ou au toucher',body:'T ouvre le mode cinéma et F le plein écran. En plein écran, ajoutez des plages avec Maj + glisser ou Ajouter une plage. Au toucher, maintenez un doigt immobile puis tracez avec l’autre. Pincez à deux doigts pour zoomer. Sur tablette, Stylet seul permet de dessiner au stylet tout en faisant défiler au doigt.',art:3},
  {id:'shareMenu',title:'Partager un lien et sa vignette',body:'Dans Publication Web, préparez un ZIP Web pour héberger ensemble la fiche HTML et son JPEG. Pour Padlet ou Digipad, partagez l’adresse HTTPS de la fiche. Pour PowerPoint ou Canva, ajoutez la vignette et associez-lui ce lien.',art:11},
@@ -4797,13 +4796,15 @@ function paintRhythmGrid(canvas,start,span){
   g.restore();
 }
 function toggleCutGuide(){
-  if(cutGuide){cutGuide=null}
-  else{
-    const last=clips.find(clip=>lastCutGroup&&clip.groupId===lastCutGroup)||clips.at(-1);
-    if(!last){status('Crée un extrait pour afficher ses repères.');return}
-    const group=last.groupId?clips.filter(clip=>clip.groupId===last.groupId):[last];
-    cutGuide=group.map(({source,start,end})=>({source,start,end}));
-  }
+  const source=clips[selected]?.source??draftTrack;
+  const active=inFullscreenEditor()?activeFullscreenRange:null;
+  const [start,end]=active?[active.from,active.to]:bounds.get(source)||[];
+  const tracks=active?.tracks||(clips[selected]? [source]:usesSyncedBounds(source)?activeIds:[source]);
+  const next=Number.isFinite(start)&&end>start?tracks.map(source=>({source,start,end})):null;
+  if(!next&&!cutGuide){status('Trace ou sélectionne une plage pour poser ses repères.');return}
+  const same=next&&cutGuide&&next.length===cutGuide.length&&next.every((range,i)=>
+    range.source===cutGuide[i].source&&range.start===cutGuide[i].start&&range.end===cutGuide[i].end);
+  cutGuide=same?null:next;
   $('cutGuide').setAttribute('aria-pressed',String(!!cutGuide));
   paintAll();
 }
@@ -4826,21 +4827,32 @@ function paintCutGuide(panel,i){
   if(ruler.range!==range){
     ruler.range=range;
     ruler.replaceChildren();
-    if(range)for(const [label,time] of [['Début précédent',range.start],['Fin précédente',range.end]]){
+    if(range)for(const [label,time,icon] of [
+      ['Début de la plage repérée',range.start,'M19 12H5m0 0 5-5m-5 5 5 5M3 5v14'],
+      ['Fin de la plage repérée',range.end,'M5 12h14m0 0-5-5m5 5-5 5m7-12v14'],
+    ]){
       const button=document.createElement('button');
-      button.type='button';button.textContent=label;
+      button.type='button';
+      button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg>';
+      button.setAttribute('aria-label',label);
       button.title=label+' · '+formatRulerTime(time,.01,true);
       button.dataset.time=String(time);button.onclick=()=>locateRulerTime(i,time);
       ruler.append(button);
     }
   }
   ruler.hidden=!range;
-  for(const button of ruler.children){
-    const percent=(Number(button.dataset.time)-viewStart())*100/viewSpan();
-    button.style.left=Math.max(0,Math.min(100,percent))+'%';
-    button.style.transform='translateX(-'+Math.max(0,Math.min(100,percent))+'%)';
+  if(!range)return;
+  const width=ruler.clientWidth, half=16, gap=34;
+  const position=time=>Math.max(half,Math.min(width-half,(time-viewStart())*width/viewSpan()));
+  let start=position(range.start),end=position(range.end);
+  if(end-start<gap){
+    start=Math.max(half,Math.min(width-half-gap,(start+end-gap)/2));
+    end=start+gap;
   }
+  ruler.firstElementChild.style.left=start+'px';
+  ruler.lastElementChild.style.left=end+'px';
 }
+
 function syncRhythmTools(){
   $('rhythmEnabled').checked=rhythmGrid.enabled;
   $('rhythmBpm').value=rhythmGrid.bpm;

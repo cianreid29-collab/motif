@@ -4772,6 +4772,7 @@ const guideShortcuts=[
   ]],
   ['Découper et éditer',[
     ['X','Poser ou effacer les repères de la plage active.'],
+    ['Double-clic sur un repère (X)','Aligner le début de la plage active sur ce repère.'],
     ['M','Poser un marqueur permanent au curseur en mode avancé.'],
     ['Ctrl/⌘ + A','Sélectionner toute la durée de la piste quand l’onde a le focus.'],
     ['Maj + glisser','Ajouter une plage sur l’onde en plein écran.'],
@@ -4820,7 +4821,7 @@ const tourSteps=[
  {id:'preview',title:'Vérifier la fiche élève',body:'Ouvrez Aperçu élève et écoutez les extraits. Essayez les outils d’annotation. Utilisez Inclure ces annotations dans la fiche élève pour conserver celles de l’aperçu.'},
  {id:'saveMenu',title:'Enregistrer et récupérer',body:'La bibliothèque conserve les changements sur cet appareil. Dans Projet, choisissez Enregistrer le projet prof (.motif) pour garder une copie. À l’accueil, faites un clic droit sur un projet récent pour voir ses actions ou double-cliquez sur son titre pour le renommer. Vous pouvez aussi ouvrir sa sauvegarde précédente si elle est disponible.'},
  {id:'shareMenu',title:'Distribuer et reprendre le travail élève',body:'Dans Distribuer la fiche élève, téléchargez le HTML pour l’ENT. L’élève peut télécharger son travail .motif depuis la fiche. Dans Projet, utilisez Ouvrir un travail rendu pour le relire.'},
- {id:'cutGuide',title:'Se repérer dans le découpage',body:'X pose deux flèches aux bornes de la plage active. Tracez la plage suivante en gardant ces repères, puis appuyez sur X pour les déplacer sur la nouvelle plage. Sur la même plage, X les efface. En mode avancé, M ajoute un marqueur durable que vous pouvez renommer, colorer ou masquer.',art:3},
+ {id:'cutGuide',title:'Se repérer dans le découpage',body:'X pose deux flèches aux bornes de la plage active. Tracez la plage suivante en gardant ces repères, puis appuyez sur X pour les déplacer sur la nouvelle plage. Sur la même plage, X les efface. Double-cliquez sur une flèche pour y aligner le début de la plage active en gardant sa durée. En mode avancé, M ajoute un marqueur durable que vous pouvez renommer, colorer ou masquer.',art:3},
  {id:'rhythmTools',title:'Caler la grille rythmique',body:'En mode avancé, ouvrez Grille rythmique et marqueurs. Réglez le tempo, la mesure et le premier temps. Activez l’aimantation si vous voulez accrocher les bornes à la grille.',fallback:'mode75',art:4},
  {id:'editor',title:'Découper en plein écran ou au toucher',body:'T ouvre le mode cinéma et F le plein écran. En plein écran, ajoutez des plages avec Maj + glisser ou Ajouter une plage. Au toucher, maintenez un doigt immobile puis tracez avec l’autre. Pincez à deux doigts pour zoomer. Sur tablette, Stylet seul permet de dessiner au stylet tout en faisant défiler au doigt.',art:3},
  {id:'shareMenu',title:'Partager un lien et sa vignette',body:'Dans Publication Web, préparez un ZIP Web pour héberger ensemble la fiche HTML et son JPEG. Pour Padlet ou Digipad, partagez l’adresse HTTPS de la fiche. Pour PowerPoint ou Canva, ajoutez la vignette et associez-lui ce lien.',art:11},
@@ -5033,6 +5034,32 @@ function locateRulerTime(i,time){
     seekCreator(time,false,{...clip,start:0,end:duration,draft:true});
   }
 }
+function alignRangeToCutGuide(time){
+  const active=inFullscreenEditor()?activeFullscreenRange:null;
+  const source=active?.source??clips[selected]?.source??draftTrack;
+  const [start,end]=active?[active.from,active.to]:bounds.get(source)||[];
+  if(!decoded.has(source)||!(end>start)){
+    status('Sélectionne d’abord la plage à déplacer.');
+    return;
+  }
+  const tracks=active?.tracks||(usesSyncedBounds(source)?activeIds:[source]);
+  const limit=Math.min(...tracks.map(track=>decoded.get(track)?.duration??0));
+  const nextEnd=time+end-start;
+  if(time<0||nextEnd>limit+.000001){
+    status('La plage dépasserait la fin de la piste à cet endroit.');
+    return;
+  }
+  const before=snap75();
+  stop();
+  if(active){
+    active.from=time;
+    active.to=Math.min(nextEnd,limit);
+    activateFullscreenRange(active);
+  }else setBounds(source,time,nextEnd);
+  paintTransport();
+  capture75(before);
+  status('Plage alignée sur le repère.');
+}
 function paintCutGuide(panel,i){
   const ruler=panel.querySelector('.cutGuideRuler');
   if(!ruler)return;
@@ -5048,8 +5075,19 @@ function paintCutGuide(panel,i){
       button.type='button';
       button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg>';
       button.setAttribute('aria-label',label);
-      button.title=label+' · '+formatRulerTime(time,.01,true);
-      button.dataset.time=String(time);button.onclick=()=>locateRulerTime(i,time);
+      button.title=label+' · '+formatRulerTime(time,.01,true)+' · Double-clic pour aligner le début de la plage active';
+      button.dataset.time=String(time);
+      button.onclick=event=>{
+        if(event.detail>1)return;
+        const previousTrack=draftTrack;
+        locateRulerTime(i,time);
+        draftTrack=previousTrack;
+      };
+      button.ondblclick=event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        alignRangeToCutGuide(time);
+      };
       ruler.append(button);
     }
   }

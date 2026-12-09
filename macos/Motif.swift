@@ -11,6 +11,8 @@ final class MotifApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigatio
     private let files = FileManager.default
     private var window: NSWindow!
     private var workshop: URL!
+    private var pendingProject: URL?
+    private var workshopReady = false
     private var saves: [ObjectIdentifier: SaveTarget] = [:]
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -56,6 +58,41 @@ final class MotifApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigatio
         window.makeKeyAndOrderFront(nil)
         app.activate(ignoringOtherApps: true)
         view.loadFileURL(index, allowingReadAccessTo: index.deletingLastPathComponent())
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let project = urls.first(where: { $0.isFileURL && $0.pathExtension.lowercased() == "motif" }) else { return }
+        pendingProject = project
+        openPendingProject()
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        workshopReady = webView.url == workshop
+        openPendingProject()
+    }
+
+    private func openPendingProject() {
+        guard workshopReady, let project = pendingProject,
+              let view = window?.contentView as? WKWebView, view.url == workshop else { return }
+        pendingProject = nil
+        do {
+            let data = try Data(contentsOf: project, options: .mappedIfSafe)
+            view.callAsyncJavaScript("""
+                const bytes = Uint8Array.from(atob(data), character => character.charCodeAt(0));
+                const files = new DataTransfer();
+                files.items.add(new File([bytes], name, {type: 'application/json'}));
+                const input = document.getElementById('load');
+                input.files = files.files;
+                input.dispatchEvent(new Event('change'));
+                """, arguments: ["data": data.base64EncodedString(), "name": project.lastPathComponent],
+                in: nil, in: .page) { result in
+                if case .failure(let error) = result {
+                    self.showError("Impossible d’ouvrir ce projet MOTIF.", error)
+                }
+            }
+        } catch {
+            showError("Impossible de lire ce projet MOTIF.", error)
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }

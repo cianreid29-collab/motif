@@ -268,6 +268,16 @@ body.dark .creatorFooter #transportToggle{color:#1c1137}
 .editorViews button{display:grid;place-items:center;min-width:36px;min-height:32px;padding:4px 7px}
 .editorViews svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .editorViews button[aria-pressed=true]{background:var(--halo-accent);color:#fff}
+.editorViews{flex-wrap:wrap;align-items:center}
+#editor .editorViews #waveStyle{order:1;min-height:36px;color:var(--halo-ink);background:var(--halo-toolbar);font-weight:600}
+#homeLibrary .projectRename{width:100%;margin:0}
+#homeLibrary article>strong[tabindex]{cursor:text}
+#editor .editorViews #waveStyle option{background:var(--halo-surface,#faf8ff);color:var(--halo-ink)}
+@media(pointer:coarse) and (max-width:480px){
+  body[data-editor-size=fullscreen] .editorViews{max-width:calc(100% - 16px)}
+  body[data-editor-size=fullscreen] #editor{padding-top:120px}
+}
+
 #saveBrowser{outline:1px solid var(--halo-border);font-weight:650}
 body:not(.homeMode)[data-editor-size=cinema]>main{grid-template-columns:minmax(195px,260px) minmax(0,1fr);grid-template-areas:"editor editor" "sources sheet"}
 body[data-editor-size=cinema] #haloWorkspace{display:contents}
@@ -356,9 +366,8 @@ body[data-editor-size=cinema] #editor #multi .waveform,body[data-editor-size=ful
 }
 body[data-editor-size=fullscreen]>.tabletNav{display:none!important}
 .cutGuideRuler{position:relative;min-height:34px;background:var(--halo-soft);border-radius:8px;overflow:hidden}
-.cutGuideRuler button{position:absolute;top:3px;padding:4px 8px;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-inline-start:3px solid var(--halo-accent)}
-.cutGuideRuler button:last-child{top:31px}
-.cutGuideRuler:has(button + button){min-height:60px}
+.cutGuideRuler button{position:absolute;top:3px;transform:translateX(-50%);width:32px;height:28px;padding:0;display:grid;place-items:center}
+.cutGuideRuler svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #rhythmTools{flex-basis:100%}
 #rhythmTools .tools{padding:8px;background:var(--halo-soft);border-radius:8px}
 #rhythmTools label{display:inline-flex;align-items:center;gap:5px;margin:0}
@@ -380,7 +389,7 @@ body[data-editor-size=fullscreen]>.tabletNav{display:none!important}
 <button id="exportWeb">Préparer un ZIP pour le Web</button></details>
 <button id="publishDemo" hidden></button><button id="disconnectDemo" hidden></button>
 </div>
-</details></header><nav class="tabletNav" aria-label="Sections de l’atelier"><a href="#atelierSources">Sources et extraits</a><a href="#editor">Multipiste</a><a href="#supportPanel">Document</a></nav><main><aside id="atelierSources"><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div><div class="fullscreenRangeBar" id="fullscreenRangeHelp" hidden><button type="button" class="tabletRangeTool" id="tabletAddRange" aria-pressed="false">Ajouter une plage</button><button type="button" class="tabletRangeTool" id="tabletSelectRanges" aria-pressed="false" hidden>Sélection multiple</button><span>Maj + glisser pour ajouter une plage. Sur tablette, maintiens un doigt immobile puis glisse avec l’autre pour ajouter une plage. Ctrl/⌘ + clic pour sélectionner plusieurs plages.</span><span id="fullscreenRangeCount" role="status"></span><button id="fullscreenRangeRemove" type="button" hidden>Supprimer la plage sélectionnée</button></div><div class="editorViews" role="group" aria-label="Affichage de l’éditeur">
+</details></header><nav class="tabletNav" aria-label="Sections de l’atelier"><a href="#atelierSources">Sources et extraits</a><a href="#editor">Multipiste</a><a href="#supportPanel">Document</a></nav><main><aside id="atelierSources"><h3>1. Sources</h3><label>Document PDF ou images</label><input id="pdf" type="file" accept="application/pdf,image/*" multiple><label>Ajouter des ressources audio</label><button class="primary" id="addAudio" style="width:100%">＋ Ajouter un audio</button><input id="audio" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" multiple hidden><small>Chaque import ajoute une piste sans remplacer les précédentes.</small><label>Ressources actives</label><div id="resourceList"></div><details style="margin-top:12px"><summary>Remplacer une piste existante</summary><label>Source à remplacer</label><select id="source"></select><button id="replaceAudio">Remplacer la source</button></details><input id="replacement" type="file" accept="audio/*" hidden><h3>2. Extraits</h3><p id="emptyClips"><small>Aucun extrait pour le moment.</small></p><div id="clips"></div><div class="tools"><button id="renameClip" hidden disabled>Renommer l’extrait</button><button id="deleteClip" hidden disabled>Supprimer l’extrait</button></div><div hidden><input id="zoneColor" type="color" value="#6954b5"><button id="remove" type="button">Supprimer la zone</button><button id="assign" type="button">Associer l’extrait sélectionné</button></div><input id="load" type="file" accept=".motif,.json" hidden></aside><div id="haloWorkspace"><section id="editor"><h3 style="margin-top:0">Éditeur multipiste</h3><div id="multi"></div><canvas id="wave" width="1200" height="160"></canvas><div class="tools"><label>Version instrumentale <select id="karaSource"><option value="">Aucune</option></select></label><label class="syncOption"><input id="sync" type="checkbox" checked><span><strong>Synchroniser le découpage</strong><small>Appliquer les mêmes bornes aux pistes actives</small></span></label></div><div id="karaPanel" hidden><strong style="color:#218570">Instrumental / karaoké</strong><canvas id="wave2" width="1200" height="160"></canvas><div class="tools"><label>Début (s) <input id="ks" type="number" min="0" step="0.01" value="0"></label><label>Fin (s) <input id="ke" type="number" min="0" step="0.01" value="10"></label><button id="listenK">Écouter l’instrumental</button></div></div><div class="tools"><label>Début (s)<input id="start" type="number" min="0" step="0.01" value="0"></label><label>Fin (s)<input id="end" type="number" min="0" step="0.01" value="10"></label><details class="fadeMenu" id="fadeMenu"><summary>Fondus</summary><div class="fadeChoices"><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19c6 0 9-14 18-14"/></svg><span>Fondu d’entrée</span><input aria-label="Fondu entrée (s)" id="fi" type="number" min="0" step="0.05" value="0.1"><small aria-hidden="true">s</small></label><label class="editField fadeField"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 5c9 0 12 14 18 14"/></svg><span>Fondu de sortie</span><input aria-label="Fondu sortie (s)" id="fo" type="number" min="0" step="0.05" value="0.2"><small aria-hidden="true">s</small></label></div></details><label class="editField nameField"><span>Nom de l’extrait</span><input id="name" placeholder="Couplet 1"></label></div><div class="tools" style="margin-top:12px"><div hidden><button id="listen">Écouter la sélection</button><button id="stop">Arrêter</button><input id="loop" type="checkbox"></div><button class="primary" id="add">Créer l’extrait</button><button id="newClip">Nouvel extrait</button><button id="updateClip" type="button" hidden disabled>Enregistrer l’extrait</button><button id="placeClip" hidden disabled>Ajouter une zone sur le PDF</button></div><div class="fullscreenRangeBar" id="fullscreenRangeHelp" hidden><button type="button" class="tabletRangeTool" id="tabletAddRange" aria-pressed="false">Ajouter une plage</button><button type="button" class="tabletRangeTool" id="tabletSelectRanges" aria-pressed="false" hidden>Sélection multiple</button><span>Maj + glisser pour ajouter une plage. Sur tablette, maintiens un doigt immobile puis glisse avec l’autre pour ajouter une plage. Ctrl/⌘ + clic pour sélectionner plusieurs plages.</span><span id="fullscreenRangeCount" role="status"></span><button id="fullscreenRangeRemove" type="button" hidden>Supprimer la plage sélectionnée</button></div><div class="editorViews" role="group" aria-label="Affichage de l’éditeur"><select id="waveStyle" aria-label="Rendu de l’onde" title="Rendu de l’onde"><option value="filled">Enveloppe pleine</option><option value="trace">Trait fin</option><option value="energy">Crêtes et énergie</option></select>
 <button type="button" data-editor-view="cinema" aria-label="Mode cinéma" aria-keyshortcuts="T" title="Mode cinéma (T)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 13h18"/></svg></button>
 <button type="button" data-editor-view="fullscreen" aria-label="Plein écran" aria-keyshortcuts="F" title="Plein écran (F)" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
 </div></section><section id="supportPanel" aria-labelledby="supportHeading"><div id="pagesNavigation"><h2 class="documentTitle" id="supportHeading">Document</h2><div class="documentZoom" role="group" aria-label="Zoom du document"><button type="button" id="documentZoomOut" aria-label="Dézoomer sur le document" title="Dézoomer sur le document (−)">−</button><button type="button" id="documentZoomReset" aria-label="Réinitialiser le zoom du document" title="Réinitialiser le zoom du document (Ctrl/⌘ 0)">100 %</button><button type="button" id="documentZoomIn" aria-label="Zoomer sur le document" title="Zoomer sur le document (+)">+</button></div><button id="draw" type="button" aria-pressed="false" aria-keyshortcuts="B" title="Activer ou désactiver le crayon (B)"><span aria-hidden="true">✎</span> Crayon <kbd>(B)</kbd></button><label class="snapOption" title="Aligne les zones sur les bords, centres et autres zones"><input id="snapZones" type="checkbox" checked> Aimantation des zones</label><button id="pages75">Parcourir</button><button id="manageSupport" type="button">Gérer les pages</button><button id="reader75">Réglages du lecteur</button><button id="returnToWave">Retour à l’onde ↑</button><small class="placementHint" id="placementHint" aria-live="polite"></small><button type="button" id="touchZoneSelect" aria-pressed="false" hidden>Sélection multiple</button><button type="button" id="touchZoneActions" hidden>Actions de la zone</button></div><div id="pages"><p style="text-align:center;color:#666">Ajoute un PDF ou des images dans Sources pour commencer.</p></div></section></div></main><script src="./assets/brand/motif-brand.js"></script>
@@ -2717,27 +2726,86 @@ function setBounds(i,a,b) {
   paintAll();
   if (reset) paintTransport();
 }
-const waveformCache = new WeakMap();
+const waveformCache=new WeakMap();
+const waveStyles=['filled','trace','energy'];
+let waveStyle='filled';
+try{
+  const saved=localStorage.getItem('motif-wave-style');
+  if(waveStyles.includes(saved))waveStyle=saved;
+}catch{}
 
-function waveformPeaks(canvas, buffer, start, span) {
-  const width = canvas.width;
-  const cached = waveformCache.get(canvas);
-  if (cached?.buffer === buffer && cached.start === start && cached.span === span && cached.width === width) {
-    return cached.peaks;
-  }
-  const samples = buffer.getChannelData(0);
-  const peaks = new Float32Array(width * 2);
-  for (let x = 0; x < width; x++) {
-    const from = Math.floor((start + x / width * span) * buffer.sampleRate);
-    const to = Math.min(samples.length, Math.floor((start + (x + 1) / width * span) * buffer.sampleRate));
-    const step = Math.max(1, Math.floor((to - from) / 60));
-    for (let i = from; i < to; i += step) {
-      peaks[x * 2] = Math.min(peaks[x * 2], samples[i]);
-      peaks[x * 2 + 1] = Math.max(peaks[x * 2 + 1], samples[i]);
+function waveformPeaks(canvas,buffer,start,span){
+  const width=canvas.width;
+  const cached=waveformCache.get(canvas);
+  if(cached?.buffer===buffer&&cached.start===start&&cached.span===span&&cached.width===width)return cached;
+  const samples=buffer.getChannelData(0);
+  const framesPerPixel=span*buffer.sampleRate/width;
+  const firstFrame=start*buffer.sampleRate;
+  const peaks=new Float32Array(width*3);
+  const detailed=framesPerPixel<=2;
+  for(let x=0;x<width;x++){
+    const frame=firstFrame+x*framesPerPixel;
+    const from=Math.floor(frame);
+    if(from>=samples.length)break;
+    const peak=x*3;
+    if(detailed){
+      const fraction=frame-from;
+      const sample=samples[from]*(1-fraction)+(samples[from+1]??samples[from])*fraction;
+      peaks[peak]=peaks[peak+1]=sample;
+      continue;
     }
+    const to=Math.min(samples.length,Math.floor(frame+framesPerPixel));
+    const step=Math.max(1,Math.floor((to-from)/120));
+    let minimum=0,maximum=0,squares=0,count=0;
+    for(let i=from;i<to;i+=step){
+      const sample=samples[i];
+      minimum=Math.min(minimum,sample);
+      maximum=Math.max(maximum,sample);
+      squares+=sample*sample;
+      count++;
+    }
+    peaks[peak]=minimum;
+    peaks[peak+1]=maximum;
+    peaks[peak+2]=count?Math.sqrt(squares/count):0;
   }
-  waveformCache.set(canvas, {buffer, start, span, width, peaks});
-  return peaks;
+  const result={buffer,start,span,width,peaks,detailed};
+  waveformCache.set(canvas,result);
+  return result;
+}
+
+function paintWaveform(canvas,buffer,start,span,color){
+  const {width,peaks,detailed}=waveformPeaks(canvas,buffer,start,span);
+  const g=canvas.getContext('2d'),height=canvas.height,center=height/2,amplitude=height*.46;
+  const stroke=Math.max(1,width/canvas.clientWidth);
+  const y=sample=>center-sample*amplitude;
+  g.fillStyle=color+'28';
+  g.fillRect(0,center-stroke/2,width,stroke);
+  g.strokeStyle=color;
+  g.lineWidth=stroke;
+  if(detailed||waveStyle==='trace'){
+    g.beginPath();
+    if(detailed){
+      g.moveTo(0,y(peaks[0]));
+      for(let x=1;x<width;x++)g.lineTo(x,y(peaks[x*3]));
+    }else{
+      const step=Math.max(2,Math.round(stroke*3));
+      g.moveTo(0,y(peaks[1]));
+      for(let x=step;x<width;x+=step)g.lineTo(x,y(peaks[x*3+(x/step%2===0?1:0)]));
+    }
+    g.stroke();
+    return;
+  }
+  function fillEnvelope(lower,upper,fill){
+    g.beginPath();
+    g.moveTo(0,y(upper(0)));
+    for(let x=1;x<width;x++)g.lineTo(x,y(upper(x)));
+    for(let x=width-1;x>=0;x--)g.lineTo(x,y(lower(x)));
+    g.closePath();
+    g.fillStyle=fill;
+    g.fill();
+  }
+  fillEnvelope(x=>peaks[x*3],x=>peaks[x*3+1],waveStyle==='energy'?color+'55':color);
+  if(waveStyle==='energy')fillEnvelope(x=>-peaks[x*3+2],x=>peaks[x*3+2],color);
 }
 
 function paintWaveHandles(canvas,start,span,from,to,color) {
@@ -2786,10 +2854,13 @@ function waveFadeGeometry(canvas,from,to,side) {
 
 function paintWaveFade(canvas,from,to,side,color) {
   if(!side||to<=from)return;
-  const {edge,end,duration}=waveFadeGeometry(canvas,from,to,side);
-  const g=canvas.getContext('2d'), top=14, bottom=canvas.height-12;
-  const handle=Math.max(8,Math.min(canvas.width-8,end));
+  const geometry=waveFadeGeometry(canvas,from,to,side);
+  const width=canvas.clientWidth,height=canvas.clientHeight,scale=canvas.width/width;
+  const edge=geometry.edge/scale,end=geometry.end/scale,duration=geometry.duration;
+  const g=canvas.getContext('2d'),top=14,bottom=height-12;
+  const handle=Math.max(8,Math.min(width-8,end));
   g.save();
+  g.scale(scale,canvas.height/height);
   g.lineJoin='round';
   g.lineWidth=2.5;
   g.fillStyle=color+'38';
@@ -2814,7 +2885,7 @@ function paintWaveFade(canvas,from,to,side,color) {
   const label=duration.toLocaleString('fr-FR',{maximumFractionDigits:2})+' s';
   g.font='600 15px system-ui';
   const w=g.measureText(label).width+14;
-  const x=Math.max(2,Math.min(canvas.width-w-2,handle-w/2));
+  const x=Math.max(2,Math.min(width-w-2,handle-w/2));
   g.fillStyle=color;
   g.beginPath();
   g.roundRect(x,top+10,w,21,5);
@@ -2887,17 +2958,44 @@ function paintTimeRuler(canvas,start,span) {
 }
 let timelineObserver;
 function observeTimeRulers(panel) {
-  timelineObserver??=new ResizeObserver(entries=>{
-    for(const entry of entries)paintTimeRuler(entry.target,viewStart(),viewSpan());
-  });
-  timelineObserver.observe(panel.querySelector('.waveTimeline'));
+  timelineObserver??=new ResizeObserver(paintAll);
+  timelineObserver.observe(panel.querySelector('.waveform'));
 }
 
-function paintAll(){const start = viewStart(), span = viewSpan();for(let i of activeIds){let c=$('multi').querySelector('[data-wave="'+i+'"]'),buf=decoded.get(i);if(!c||!buf)continue;let [a,b]=bounds.get(i)||[0,0],g=c.getContext('2d'),col=colorFor(i),w=c.width,h=c.height;g.clearRect(0,0,w,h);paintRhythmGrid(c,start,span);paintQueuedRanges(c,i,start,span,col);g.fillStyle=col+'33';g.fillRect((a-start)/span*w,0,(b-a)/span*w,h);g.strokeStyle=col;g.beginPath();const peaks = waveformPeaks(c, buf, start, span);
-for (let x = 0; x < w; x++) {
-  g.moveTo(x, h / 2 + peaks[x * 2] * h * .47);
-  g.lineTo(x, h / 2 + peaks[x * 2 + 1] * h * .47);
-}g.stroke();g.fillStyle=col;for(let t of [a,b])g.fillRect((t-start)/span*w-2,0,4,h);for(let m of (advancedMode&&markersVisible?allMarkers(i):[])){let x=(m.time-start)/span*w;g.fillStyle='#b67b20';g.fillRect(x,0,3,h);g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x,12);g.fill()}paintWaveHandles(c,start,span,a,b,col);paintWaveFade(c,a,b,waveFadeSides.get(c),col);let panel=c.parentElement;paintCutGuide(panel,i);paintTimeRuler(panel.querySelector(".waveTimeline"),start,span);panel.querySelector('strong').style.color=col;panel.querySelector('.a').value=a.toFixed(2);panel.querySelector('.b').value=b.toFixed(2);panel.querySelector('small').textContent=start.toFixed(2)+' — '+(start+span).toFixed(2)+' s'}}
+function paintAll(){
+  const start=viewStart(),span=viewSpan();
+  for(const i of activeIds){
+    const c=$('multi').querySelector('[data-wave="'+i+'"]'),buf=decoded.get(i);
+    if(!c||!buf||!c.clientWidth||!c.clientHeight)continue;
+    const ratio=Math.min(3,window.devicePixelRatio||1);
+    const width=Math.round(c.clientWidth*ratio),height=Math.round(c.clientHeight*ratio);
+    if(c.width!==width)c.width=width;
+    if(c.height!==height)c.height=height;
+    const [a,b]=bounds.get(i)||[0,0],g=c.getContext('2d'),col=colorFor(i);
+    g.clearRect(0,0,width,height);
+    paintRhythmGrid(c,start,span);
+    paintQueuedRanges(c,i,start,span,col);
+    g.fillStyle=col+'33';
+    g.fillRect((a-start)/span*width,0,(b-a)/span*width,height);
+    paintWaveform(c,buf,start,span,col);
+    g.fillStyle=col;
+    for(const time of [a,b])g.fillRect((time-start)/span*width-ratio,0,2*ratio,height);
+    for(const marker of advancedMode&&markersVisible?allMarkers(i):[]){
+      const x=(marker.time-start)/span*width;
+      g.fillStyle='#b67b20';g.fillRect(x,0,3*ratio,height);
+      g.beginPath();g.moveTo(x,0);g.lineTo(x+12*ratio,0);g.lineTo(x,12*ratio);g.fill();
+    }
+    paintWaveHandles(c,start,span,a,b,col);
+    paintWaveFade(c,a,b,waveFadeSides.get(c),col);
+    const panel=c.parentElement;
+    paintCutGuide(panel,i);
+    paintTimeRuler(panel.querySelector('.waveTimeline'),start,span);
+    panel.querySelector('strong').style.color=col;
+    panel.querySelector('.a').value=a.toFixed(2);
+    panel.querySelector('.b').value=b.toFixed(2);
+    panel.querySelector('small').textContent=start.toFixed(2)+' — '+(start+span).toFixed(2)+' s';
+  }
+}
 async function buildMulti(){activeIds=normalizeResourceOrder(resourceOrder,sources.length).filter(i=>activeIds.includes(i));let rev=++multiEpoch;for(let i of activeIds){let b=await decode(i);if(rev!==multiEpoch)return;decoded.set(i,b);if(!bounds.has(i))bounds.set(i,[0,0])}if(rev!==multiEpoch)return;let root=$('multi');timelineObserver?.disconnect();root.replaceChildren();for(let i of activeIds){let panel=document.createElement('article');panel.innerHTML='<strong></strong><canvas class="waveTimeline" role="img"></canvas><canvas class="waveform" width="1200" height="120"></canvas><small></small><div class="tools trackTimes"><label class="timeField"><span>Début</span><input class="a" type="number" aria-label="Début (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><label class="timeField"><span>Fin</span><input class="b" type="number" aria-label="Fin (s)" step="0.01" min="0"><span aria-hidden="true">s</span></label><button type="button" aria-label="Lecture/Pause de la piste">Lecture/Pause</button></div>';panel.querySelector('strong').textContent=sources[i].label||sources[i].name;let c=panel.querySelector('.waveform');c.dataset.wave=i;c.tabIndex=0;c.setAttribute('aria-label','Onde audio de '+(sources[i].label||sources[i].name));let a=panel.querySelector('.a'),b=panel.querySelector('.b');a.onchange=b.onchange=()=>{
   if (!editingClipOn(i)) clearSelection();
   draftTrack=i;
@@ -4524,21 +4622,134 @@ async function homeView(){if(preview)$('preview').click();stop();await saveLocal
 async function resetWorkspace(){if(preview)$('preview').click();await applyProject(await prepareProject({pages: [], sources: [], clips: [], zones: [], title: ''}));workspaceId=null;lastSignature=null;prevPages=[];prevAudio=[];draftTrack=null;drawing=false;$('fi').value=prefs.fi;$('fo').value=prefs.fo;indicator.textContent='Nouveau projet'}
 async function guard(fn){if(navBusy)return;navBusy=true;try{return await fn()}catch(e){alert(e.message||String(e))}finally{navBusy=false}}
 async function preserve(){return await saveLocal()||confirm('La sauvegarde locale a échoué. Continuer sans sauvegarde locale ?')}
-async function library(){let root=$('homeLibrary');root.replaceChildren();try{let all=await dbOp('readonly',s=>s.getAll());all.sort((a,b)=>b.updated-a.updated);$('homeCount').textContent=all.length+' projet(s)';if(!all.length){root.textContent='Aucun projet récent. Créez votre premier document !';return}for(let r of all){let card=document.createElement('article'),thumb=document.createElement('button');thumb.className='projectThumb';thumb.setAttribute('aria-label','Ouvrir '+r.title);if(r.data.pages[0]){let img=new Image;img.src=r.data.pages[0];img.alt='';thumb.append(img)}else thumb.textContent='♫';let title=document.createElement('strong');title.textContent=r.title;let info=document.createElement('small');info.textContent=new Date(r.updated).toLocaleString('fr-FR')+' · '+r.data.clips.length+' extrait(s)';let tools=document.createElement('div');tools.className='projectTools';const action=(name,fn)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>guard(fn);tools.append(b)};const openRecent=async()=>{if(workspaceId===r.id){editorView();return}const fresh=await dbOp('readonly',store=>store.get(r.id));if(!fresh)throw Error('Ce projet est introuvable dans la bibliothèque locale.');const next = await prepareProject(fresh.data);
-if (!await preserve()) return;
-await applyProject(next);
-workspaceId = r.id;
-lastSignature = signature();prevPages=pages.slice();prevAudio=sources.map(source=>source.data);
-editorView();
-indicator.textContent = 'Projet ouvert';
-};thumb.onclick=()=>guard(openRecent);title.style.cursor='pointer';title.onclick=()=>guard(openRecent);action('Ouvrir',openRecent);tools.lastElementChild.classList.add('primary');
-if(r.previous)action('Ouvrir la sauvegarde précédente',async()=>{
-  if(!await preserve())return;
-  const copy=await prepareProject({...r.previous.data,title:r.title+' — récupération'});
-  await applyProject(copy);
-  workspaceId=uid();lastSignature=null;saveRecovery.hidden=true;
-  editorView();await saveLocal();
-});action('Renommer',async()=>{let n=prompt('Nom du projet',r.title)?.trim();if(!n)return;if(workspaceId===r.id){$('projectName').value=n;await saveLocal(true)}else{r.title=r.data.title=n;await dbOp('readwrite',s=>s.put(r))}await library()});action('Dupliquer',async()=>{let copy=structuredClone(r);copy.id=uid();copy.title=copy.data.title=r.title+' — copie';copy.updated=Date.now();await dbOp('readwrite',s=>s.put(copy));await library()});action('Supprimer',async()=>{if(!confirm('Supprimer cette copie locale ? Les fichiers .motif téléchargés restent intacts.'))return;await writeQueue;if(workspaceId===r.id)await resetWorkspace();await dbOp('readwrite',s=>s.delete(r.id));$('homeResume').hidden=!populated();await library()});card.append(thumb,title,info,tools);root.append(card)}}catch(e){root.textContent='Bibliothèque locale indisponible. Utilisez les fichiers .motif.'}}
+async function library(){
+  const root=$('homeLibrary');
+  root.replaceChildren();
+  try{
+    const records=await dbOp('readonly',store=>store.getAll());
+    records.sort((a,b)=>b.updated-a.updated);
+    $('homeCount').textContent=records.length+' projet(s)';
+    if(!records.length){root.textContent='Aucun projet récent. Créez votre premier document !';return}
+    for(const record of records){
+      const card=document.createElement('article');
+      const thumb=document.createElement('button');
+      thumb.className='projectThumb';
+      thumb.setAttribute('aria-label','Ouvrir '+record.title);
+      if(record.data.pages[0]){
+        const img=new Image();
+        img.src=record.data.pages[0];img.alt='';
+        thumb.append(img);
+      }else thumb.textContent='♫';
+      const title=document.createElement('strong');
+      title.textContent=record.title;
+      title.tabIndex=0;
+      title.title='Double-clic ou F2 pour renommer';
+      title.setAttribute('aria-keyshortcuts','F2');
+      const info=document.createElement('small');
+      info.textContent=new Date(record.updated).toLocaleString('fr-FR')+' · '+record.data.clips.length+' extrait(s)';
+      const tools=document.createElement('div');
+      tools.className='projectTools';
+      let editingTitle=false;
+      function rename(){
+        if(editingTitle)return;
+        editingTitle=true;
+        const field=document.createElement('input');
+        field.className='projectRename';
+        field.setAttribute('aria-label','Nom du projet récent');
+        field.value=record.title;
+        title.replaceWith(field);
+        field.focus();
+        field.select();
+        const finish=safe(async save=>{
+          if(!editingTitle)return;
+          editingTitle=false;
+          const name=field.value.trim();
+          field.replaceWith(title);
+          if(!save||!name||name===record.title)return;
+          if(workspaceId===record.id){
+            $('projectName').value=name;
+            if(!await saveLocal(true)){
+              $('homeNotice').textContent='Renommage non sauvegardé. Télécharge une copie .motif depuis l’atelier.';
+              return;
+            }
+          }else{
+            await writeQueue;
+            const latest=await dbOp('readonly',store=>store.get(record.id));
+            if(!latest)throw Error('Ce projet est introuvable dans la bibliothèque locale.');
+            latest.title=latest.data.title=name;
+            await dbOp('readwrite',store=>store.put(latest));
+          }
+          record.title=name;
+          title.textContent=name;
+          thumb.setAttribute('aria-label','Ouvrir '+name);
+        });
+        field.onblur=()=>void finish(true);
+        field.onkeydown=event=>{
+          if(event.key!=='Enter'&&event.key!=='Escape')return;
+          event.preventDefault();
+          event.stopPropagation();
+          void finish(event.key==='Enter');
+          title.focus({preventScroll:true});
+        };
+      }
+      const open=()=>guard(async()=>{
+        if(workspaceId===record.id){editorView();return}
+        const fresh=await dbOp('readonly',store=>store.get(record.id));
+        if(!fresh)throw Error('Ce projet est introuvable dans la bibliothèque locale.');
+        const next=await prepareProject(fresh.data);
+        if(!await preserve())return;
+        await applyProject(next);
+        workspaceId=record.id;
+        lastSignature=signature();prevPages=pages.slice();prevAudio=sources.map(source=>source.data);
+        editorView();
+        indicator.textContent='Projet ouvert';
+      });
+      const recover=()=>guard(async()=>{
+        if(!await preserve())return;
+        const copy=await prepareProject({...record.previous.data,title:record.title+' — récupération'});
+        await applyProject(copy);
+        workspaceId=uid();lastSignature=null;saveRecovery.hidden=true;
+        editorView();await saveLocal();
+      });
+      const duplicate=()=>guard(async()=>{
+        const latest=await dbOp('readonly',store=>store.get(record.id));
+        if(!latest)throw Error('Ce projet est introuvable dans la bibliothèque locale.');
+        const copy=structuredClone(latest);
+        copy.id=uid();copy.title=copy.data.title=latest.title+' — copie';copy.updated=Date.now();
+        await dbOp('readwrite',store=>store.put(copy));
+        await library();
+      });
+      const remove=()=>guard(async()=>{
+        if(!confirm('Supprimer cette copie locale ? Les fichiers .motif téléchargés restent intacts.'))return;
+        await writeQueue;
+        if(workspaceId===record.id)await resetWorkspace();
+        await dbOp('readwrite',store=>store.delete(record.id));
+        $('homeResume').hidden=!populated();
+        await library();
+      });
+      const actions=[['Ouvrir',open],['Renommer',rename],['Dupliquer',duplicate],
+        ...(record.previous?[['Ouvrir la sauvegarde précédente',recover]]:[]),['Supprimer',remove]];
+      for(const [name,action] of actions){
+        const button=document.createElement('button');
+        button.type='button';button.textContent=name;button.onclick=action;
+        button.classList.toggle('primary',action===open);
+        tools.append(button);
+      }
+      thumb.onclick=open;
+      title.ondblclick=rename;
+      title.onkeydown=event=>{
+        if(event.key!=='F2')return;
+        event.preventDefault();
+        rename();
+      };
+      card.oncontextmenu=event=>{
+        if(!event.target.closest('input'))showEditorMenu(event,actions);
+      };
+      card.append(thumb,title,info,tools);
+      root.append(card);
+    }
+  }catch(error){root.textContent='Bibliothèque locale indisponible. Utilisez les fichiers .motif.'}
+}
 $('tryDemo').onclick=safe(async()=>{const response=await fetch('./exemple.motif');if(!response.ok)throw Error('Exemple indisponible.');await openProject(await response.blob())});
 $('homeNew').onclick=()=>guard(async()=>{if(await preserve()){await resetWorkspace();editorView()}});$('homeResume').onclick=editorView;back.onclick=()=>guard(homeView);$('homeOpen').onclick=$('openFromEditor').onclick=()=>$('load').click();
 // Existing drop importer handles the files; start a fresh workspace for resource drops on home.
@@ -4546,7 +4757,7 @@ window.addEventListener('drop',e=>{if(!hasFiles(e)||!document.body.classList.con
 function toggleTheme(){prefs.theme=document.body.classList.contains('dark')?'light':'dark';applyTheme();persistPrefs()}$('theme').onclick=$('homeTheme').onclick=toggleTheme;
 $('homeSettings').onclick=()=>{let d=document.createElement('dialog');d.innerHTML='<h3>Paramètres</h3><label><input id="prefIntro" type="checkbox"> Animation de démarrage</label><label>Fondu entrée (s) <input id="prefFi" type="number" min="0" max="10" step="0.05"></label><label>Fondu sortie (s) <input id="prefFo" type="number" min="0" max="10" step="0.05"></label><p><small>Les fondus par défaut concernent les nouveaux projets.</small></p><button class="primary">Enregistrer</button>';document.body.append(d);d.querySelector('#prefIntro').checked=prefs.intro;d.querySelector('#prefFi').value=prefs.fi;d.querySelector('#prefFo').value=prefs.fo;d.querySelector('button').onclick=()=>{prefs={intro:d.querySelector('#prefIntro').checked,fi:Math.max(0,Math.min(10,+d.querySelector('#prefFi').value)),fo:Math.max(0,Math.min(10,+d.querySelector('#prefFo').value))};persistPrefs();applyTheme();d.close()};d.onclose=()=>d.remove();d.showModal()};
 $('homeAbout').onclick=()=>{const d=document.createElement('dialog');d.className='motifAbout';d.innerHTML=`<div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><p>MOTIF est un atelier de création de documents interactifs né des besoins de terrain en éducation musicale. Il vise à faciliter l’accès aux ressources sonores et à favoriser l’autonomie des élèves.</p><h3>Conception et direction du projet</h3><p><b>Cian Reid</b><br>Professeur d’éducation musicale et de chant choral<br>Formateur académique au numérique éducatif · Académie de Versailles<br>Membre du GEP de l’académie de Versailles</p><p>Développement assisté par intelligence artificielle. Projet personnel indépendant, sans validation institutionnelle revendiquée.</p><h3>Nos engagements</h3><p>Gratuité, absence de compte obligatoire, traitement local des ressources, autonomie des exports et pérennité des productions.</p><h3>Historique des versions</h3><p><b>0.9.9</b> — Repères de découpage, grille rythmique et récupération des sauvegardes.<br><b>0.9.9</b> — Timeline avec zoom, fondus sur la forme d’onde, modes cinéma et plein écran, et création de plusieurs extraits en une passe.<br>Nouvelle identité visuelle — Logo, icônes et animation de démarrage.<br><b>0.6</b> — Visite guidée interactive, accueil, bibliothèque de projets récents, sauvegarde automatique et personnalisation de l’atelier.<br><b>0.5</b> — Fiabilisation de la lecture audio et glisser-déposer des ressources et projets.<br><b>0.4</b> — Identité visuelle de MOTIF et amélioration du lecteur audio.<br><b>0.3</b> — Gestion multipiste, synchronisation des extraits, versions chantées et instrumentales, raccourcis clavier.<br><b>0.2</b> — Découpage audio sur forme d’onde et personnalisation des fondus.<br><b>0.1</b> — Création de documents interactifs associant PDF et extraits sonores.</p><p><small>Conçu par Cian Reid · 2026. Licence de diffusion à définir.</small></p><button class="primary">Fermer</button>`;document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()};
-setInterval(()=>{if(!document.body.classList.contains('homeMode')&&!dropBusy&&!navBusy)saveLocal()},2500);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!navBusy)saveLocal()});window.addEventListener('beforeunload',e=>{if(populated()&&(pendingSaves||changed(signature()))){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(document.body.classList.contains('homeMode')&&!e.target.closest('dialog')&&!['Enter',' ','Tab'].includes(e.key))e.stopImmediatePropagation()},true);homeView();
+setInterval(()=>{if(!document.body.classList.contains('homeMode')&&!dropBusy&&!navBusy)saveLocal()},2500);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!navBusy)saveLocal()});window.addEventListener('beforeunload',e=>{if(populated()&&(pendingSaves||changed(signature()))){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(document.body.classList.contains('homeMode')&&!e.target.closest('dialog,#editorContextMenu,#homeLibrary')&&!['Enter',' ','Tab'].includes(e.key))e.stopImmediatePropagation()},true);homeView();
 
 // V0.7 — guided tour of the actual editor, without modifying project data.
 function openEditShortcuts(){openGuide('shortcuts')}
@@ -4560,7 +4771,8 @@ const guideShortcuts=[
     ['Maj + W / Maj + C','Sélectionner et écouter l’extrait précédent ou suivant.'],
   ]],
   ['Découper et éditer',[
-    ['X','Afficher ou effacer les repères du dernier découpage.'],
+    ['X','Poser ou effacer les repères de la plage active.'],
+    ['Double-clic sur un repère (X)','Aligner le début de la plage active sur ce repère.'],
     ['M','Poser un marqueur permanent au curseur en mode avancé.'],
     ['Ctrl/⌘ + A','Sélectionner toute la durée de la piste quand l’onde a le focus.'],
     ['Maj + glisser','Ajouter une plage sur l’onde en plein écran.'],
@@ -4583,6 +4795,7 @@ const guideShortcuts=[
     ['I','Afficher ou masquer l’aide contextuelle.'],['?','Ouvrir cet onglet.'],
     ['Échap','Fermer le menu ouvert, puis quitter le crayon ou effacer la sélection. En plein écran, gérer les plages ou revenir à l’affichage précédent.'],
     ['Ctrl/⌘ + S','Enregistrer dans la bibliothèque de ce navigateur.'],
+    ['F2','Renommer le projet récent dont le titre a le focus.'],
   ]],
   ['Dans la fiche élève',[
     ['Espace / R','Lire, mettre en pause ou rejouer l’extrait.'],
@@ -4606,9 +4819,9 @@ const tourSteps=[
  {id:'draw',title:'Associer une zone à une écoute',body:'Sélectionnez un extrait pour activer le crayon, puis tracez une zone sur la page. Tracez d’autres zones pour les relier à la même écoute.',fallback:'supportPanel'},
  {id:'pages',title:'Zoomer et déplacer les zones',body:'Utilisez les boutons + et −, Ctrl/⌘ + molette ou le pincement. Désactivez le crayon pour déplacer les zones. Utilisez Maj + clic ou Sélection multiple au toucher. Le menu de zone permet de changer sa couleur, son extrait ou de la supprimer.',fallback:'supportPanel'},
  {id:'preview',title:'Vérifier la fiche élève',body:'Ouvrez Aperçu élève et écoutez les extraits. Essayez les outils d’annotation. Utilisez Inclure ces annotations dans la fiche élève pour conserver celles de l’aperçu.'},
- {id:'saveMenu',title:'Enregistrer et récupérer',body:'La bibliothèque conserve les changements sur cet appareil. Dans Projet, choisissez Enregistrer le projet prof (.motif) pour garder une copie. À l’accueil, ouvrez la sauvegarde précédente si elle est disponible.'},
+ {id:'saveMenu',title:'Enregistrer et récupérer',body:'La bibliothèque conserve les changements sur cet appareil. Dans Projet, choisissez Enregistrer le projet prof (.motif) pour garder une copie. À l’accueil, faites un clic droit sur un projet récent pour voir ses actions ou double-cliquez sur son titre pour le renommer. Vous pouvez aussi ouvrir sa sauvegarde précédente si elle est disponible.'},
  {id:'shareMenu',title:'Distribuer et reprendre le travail élève',body:'Dans Distribuer la fiche élève, téléchargez le HTML pour l’ENT. L’élève peut télécharger son travail .motif depuis la fiche. Dans Projet, utilisez Ouvrir un travail rendu pour le relire.'},
- {id:'cutGuide',title:'Se repérer dans le découpage',body:'X affiche le début et la fin du dernier découpage. Appuyez à nouveau sur X pour les effacer. En mode avancé, M ajoute un marqueur durable que vous pouvez renommer, colorer ou masquer.',art:3},
+ {id:'cutGuide',title:'Se repérer dans le découpage',body:'X pose deux flèches aux bornes de la plage active. Tracez la plage suivante en gardant ces repères, puis appuyez sur X pour les déplacer sur la nouvelle plage. Sur la même plage, X les efface. Double-cliquez sur une flèche pour y aligner le début de la plage active en gardant sa durée. En mode avancé, M ajoute un marqueur durable que vous pouvez renommer, colorer ou masquer.',art:3},
  {id:'rhythmTools',title:'Caler la grille rythmique',body:'En mode avancé, ouvrez Grille rythmique et marqueurs. Réglez le tempo, la mesure et le premier temps. Activez l’aimantation si vous voulez accrocher les bornes à la grille.',fallback:'mode75',art:4},
  {id:'editor',title:'Découper en plein écran ou au toucher',body:'T ouvre le mode cinéma et F le plein écran. En plein écran, ajoutez des plages avec Maj + glisser ou Ajouter une plage. Au toucher, maintenez un doigt immobile puis tracez avec l’autre. Pincez à deux doigts pour zoomer. Sur tablette, Stylet seul permet de dessiner au stylet tout en faisant défiler au doigt.',art:3},
  {id:'shareMenu',title:'Partager un lien et sa vignette',body:'Dans Publication Web, préparez un ZIP Web pour héberger ensemble la fiche HTML et son JPEG. Pour Padlet ou Digipad, partagez l’adresse HTTPS de la fiche. Pour PowerPoint ou Canva, ajoutez la vignette et associez-lui ce lien.',art:11},
@@ -4797,13 +5010,15 @@ function paintRhythmGrid(canvas,start,span){
   g.restore();
 }
 function toggleCutGuide(){
-  if(cutGuide){cutGuide=null}
-  else{
-    const last=clips.find(clip=>lastCutGroup&&clip.groupId===lastCutGroup)||clips.at(-1);
-    if(!last){status('Crée un extrait pour afficher ses repères.');return}
-    const group=last.groupId?clips.filter(clip=>clip.groupId===last.groupId):[last];
-    cutGuide=group.map(({source,start,end})=>({source,start,end}));
-  }
+  const source=clips[selected]?.source??draftTrack;
+  const active=inFullscreenEditor()?activeFullscreenRange:null;
+  const [start,end]=active?[active.from,active.to]:bounds.get(source)||[];
+  const tracks=active?.tracks||(clips[selected]? [source]:usesSyncedBounds(source)?activeIds:[source]);
+  const next=Number.isFinite(start)&&end>start?tracks.map(source=>({source,start,end})):null;
+  if(!next&&!cutGuide){status('Trace ou sélectionne une plage pour poser ses repères.');return}
+  const same=next&&cutGuide&&next.length===cutGuide.length&&next.every((range,i)=>
+    range.source===cutGuide[i].source&&range.start===cutGuide[i].start&&range.end===cutGuide[i].end);
+  cutGuide=same?null:next;
   $('cutGuide').setAttribute('aria-pressed',String(!!cutGuide));
   paintAll();
 }
@@ -4819,6 +5034,32 @@ function locateRulerTime(i,time){
     seekCreator(time,false,{...clip,start:0,end:duration,draft:true});
   }
 }
+function alignRangeToCutGuide(time){
+  const active=inFullscreenEditor()?activeFullscreenRange:null;
+  const source=active?.source??clips[selected]?.source??draftTrack;
+  const [start,end]=active?[active.from,active.to]:bounds.get(source)||[];
+  if(!decoded.has(source)||!(end>start)){
+    status('Sélectionne d’abord la plage à déplacer.');
+    return;
+  }
+  const tracks=active?.tracks||(usesSyncedBounds(source)?activeIds:[source]);
+  const limit=Math.min(...tracks.map(track=>decoded.get(track)?.duration??0));
+  const nextEnd=time+end-start;
+  if(time<0||nextEnd>limit+.000001){
+    status('La plage dépasserait la fin de la piste à cet endroit.');
+    return;
+  }
+  const before=snap75();
+  stop();
+  if(active){
+    active.from=time;
+    active.to=Math.min(nextEnd,limit);
+    activateFullscreenRange(active);
+  }else setBounds(source,time,nextEnd);
+  paintTransport();
+  capture75(before);
+  status('Plage alignée sur le repère.');
+}
 function paintCutGuide(panel,i){
   const ruler=panel.querySelector('.cutGuideRuler');
   if(!ruler)return;
@@ -4826,21 +5067,43 @@ function paintCutGuide(panel,i){
   if(ruler.range!==range){
     ruler.range=range;
     ruler.replaceChildren();
-    if(range)for(const [label,time] of [['Début précédent',range.start],['Fin précédente',range.end]]){
+    if(range)for(const [label,time,icon] of [
+      ['Début de la plage repérée',range.start,'M19 12H5m0 0 5-5m-5 5 5 5M3 5v14'],
+      ['Fin de la plage repérée',range.end,'M5 12h14m0 0-5-5m5 5-5 5m7-12v14'],
+    ]){
       const button=document.createElement('button');
-      button.type='button';button.textContent=label;
-      button.title=label+' · '+formatRulerTime(time,.01,true);
-      button.dataset.time=String(time);button.onclick=()=>locateRulerTime(i,time);
+      button.type='button';
+      button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg>';
+      button.setAttribute('aria-label',label);
+      button.title=label+' · '+formatRulerTime(time,.01,true)+' · Double-clic pour aligner le début de la plage active';
+      button.dataset.time=String(time);
+      button.onclick=event=>{
+        if(event.detail>1)return;
+        const previousTrack=draftTrack;
+        locateRulerTime(i,time);
+        draftTrack=previousTrack;
+      };
+      button.ondblclick=event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        alignRangeToCutGuide(time);
+      };
       ruler.append(button);
     }
   }
   ruler.hidden=!range;
-  for(const button of ruler.children){
-    const percent=(Number(button.dataset.time)-viewStart())*100/viewSpan();
-    button.style.left=Math.max(0,Math.min(100,percent))+'%';
-    button.style.transform='translateX(-'+Math.max(0,Math.min(100,percent))+'%)';
+  if(!range)return;
+  const width=ruler.clientWidth, half=16, gap=34;
+  const position=time=>Math.max(half,Math.min(width-half,(time-viewStart())*width/viewSpan()));
+  let start=position(range.start),end=position(range.end);
+  if(end-start<gap){
+    start=Math.max(half,Math.min(width-half-gap,(start+end-gap)/2));
+    end=start+gap;
   }
+  ruler.firstElementChild.style.left=start+'px';
+  ruler.lastElementChild.style.left=end+'px';
 }
+
 function syncRhythmTools(){
   $('rhythmEnabled').checked=rhythmGrid.enabled;
   $('rhythmBpm').value=rhythmGrid.bpm;
@@ -5305,6 +5568,13 @@ for(const [text,label,action] of [
   tabletWaveZoom.append(button);
 }
 editorViewButtons[0].before(tabletWaveZoom);
+const waveStyleSelect=$('waveStyle');
+waveStyleSelect.value=waveStyle;
+waveStyleSelect.onchange=()=>{
+  waveStyle=waveStyleSelect.value;
+  try{localStorage.setItem('motif-wave-style',waveStyle)}catch{}
+  paintAll();
+};
 let editorSize='default';
 const editorViewHistory=[];
 

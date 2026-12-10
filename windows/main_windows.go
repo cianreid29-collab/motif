@@ -128,8 +128,17 @@ func run() error {
 		const root = host.attachShadow({mode:'closed'});
 		const toolbar = document.querySelector('.readerNav81');
 		if (!toolbar) host.style.cssText = 'position:fixed;right:12px;top:12px;z-index:2147483647';
-		root.innerHTML = '<style>button{padding:9px 14px;border:1px solid #d5cae7;border-radius:10px;background:#fff;color:#392364;font:600 14px system-ui;cursor:pointer;box-shadow:0 2px 8px #0003}</style><button type="button">← Menu MOTIF</button>';
-		root.querySelector('button').onclick = () => window.motifReturnFromStudent(url);
+		root.innerHTML = '<style>:host{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}button{padding:9px 14px;border:1px solid #d5cae7;border-radius:10px;background:#fff;color:#392364;font:600 14px system-ui;cursor:pointer;box-shadow:0 2px 8px #0003}[role=status]:not(:empty){background:#fff;color:#821b38;padding:5px;border-radius:6px}</style><button type="button" id="open">Ouvrir une fiche</button><button type="button" id="menu">← Menu MOTIF</button><small role="status"></small>';
+		const open=root.getElementById('open'), menu=root.getElementById('menu');
+		const status=root.querySelector('[role=status]');
+		open.onclick=async()=>{
+			open.disabled=menu.disabled=true;
+			status.textContent='';
+			try { await window.motifReplaceStudentDocument(url); }
+			catch(error){ status.textContent=String(error); }
+			finally { open.disabled=menu.disabled=false; }
+		};
+		menu.onclick=()=>window.motifReturnFromStudent(url);
 		(toolbar || document.body).append(host);
 	}, {once:true});`)
 	navigate := func(path, mode string) {
@@ -138,6 +147,33 @@ func run() error {
 			window.SetTitle(mode)
 			window.Navigate(fileURL(path))
 		})
+	}
+	openStudent := func(path string) error {
+		originalPath := path
+		if strings.EqualFold(filepath.Ext(path), ".motif") {
+			var err error
+			path, err = renderStudentProject(data, path)
+			if err != nil {
+				return err
+			}
+		}
+		lastWorksheet = originalPath
+		_ = os.WriteFile(recentPath, []byte(lastWorksheet), 0600)
+		studentURL = fileURL(path)
+		navigate(path, "MOTIF Élève")
+		return nil
+	}
+	if err := window.Bind("motifReplaceStudentDocument", func(url string) error {
+		if studentURL == "" || studentURL != url {
+			return fmt.Errorf("Ce bouton est réservé à la vue Élève.")
+		}
+		path, err := studentDocument()
+		if err != nil || path == "" {
+			return err
+		}
+		return openStudent(path)
+	}); err != nil {
+		return err
 	}
 	if err := window.Bind("motifOpenStudent", func(key string, resume bool) error {
 		if chosen || key != nonce {
@@ -157,18 +193,7 @@ func run() error {
 			return err
 		}
 		project = ""
-		originalPath := path
-		if strings.EqualFold(filepath.Ext(path), ".motif") {
-			path, err = renderStudentProject(data, path)
-			if err != nil {
-				return err
-			}
-		}
-		lastWorksheet = originalPath
-		_ = os.WriteFile(recentPath, []byte(lastWorksheet), 0600)
-		studentURL = fileURL(path)
-		navigate(path, "MOTIF Élève")
-		return nil
+		return openStudent(path)
 	}); err != nil {
 		return err
 	}

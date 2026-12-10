@@ -23,6 +23,8 @@ form{margin-top:16px;padding:20px;border-radius:12px;background:white;display:gr
 [hidden]{display:none!important}
 #recovery-panel{margin-top:16px;padding:20px;border-radius:12px;background:white;display:grid;gap:12px}
 #recovery-code{font-size:clamp(12px,3vw,20px);overflow-wrap:anywhere;user-select:all}
+#resume{margin-top:12px;max-width:100%;text-align:left}
+#last-worksheet{display:block;color:#554b66;overflow-wrap:anywhere}
 #forgot{justify-self:start;background:white;color:#392364}
 label{display:grid;gap:5px}
 label[hidden]{display:none}
@@ -37,6 +39,7 @@ form button{justify-self:start;color:white;background:#583795;border-color:#5837
 <button type="button" id="student"><strong>Élève</strong><span>Ouvrir une fiche .motif ou HTML</span></button>
 <button type="button" id="teacher" aria-expanded="false" aria-controls="lock"><strong>Atelier prof</strong><span>Créer des fiches et ouvrir les travaux rendus</span></button>
 </div>
+<button type="button" id="resume" hidden><strong>Reprendre ma dernière fiche</strong><span id="last-worksheet">__LAST_WORKSHEET__</span></button>
 <form id="lock" hidden>
 <h2 id="lock-title">Ouvrir l’Atelier</h2>
 <p id="setup-help" hidden>Première connexion avec admin et admin1. Choisis ensuite tes identifiants personnels.</p>
@@ -59,7 +62,8 @@ form button{justify-self:start;color:white;background:#583795;border-color:#5837
 <script>
 const nonce='__NONCE__';
 const find=id=>document.getElementById(id);
-const form=find('lock'), student=find('student'), teacher=find('teacher');
+const form=find('lock'), student=find('student'), teacher=find('teacher'), resume=find('resume');
+resume.hidden=!find('last-worksheet').textContent;
 const password=find('password'), confirm=find('confirm'), unlock=find('unlock');
 const recovery=find('recovery'), forgot=find('forgot'), proceed=find('continue');
 const username=find('username'), changeButton=find('change');
@@ -94,12 +98,13 @@ teacher.addEventListener('click',()=>{
 });
 async function open(action){
   find('error').textContent='';
-  student.disabled=teacher.disabled=unlock.disabled=changeButton.disabled=proceed.disabled=true;
+  student.disabled=resume.disabled=teacher.disabled=unlock.disabled=changeButton.disabled=proceed.disabled=true;
   try {return await action();}
   catch(error){find('error').textContent=String(error);}
-  finally {student.disabled=teacher.disabled=unlock.disabled=changeButton.disabled=proceed.disabled=false;}
+  finally {student.disabled=resume.disabled=teacher.disabled=unlock.disabled=changeButton.disabled=proceed.disabled=false;}
 }
-student.addEventListener('click',()=>open(()=>window.motifOpenStudent(nonce)));
+student.addEventListener('click',()=>open(()=>window.motifOpenStudent(nonce,false)));
+resume.addEventListener('click',()=>open(()=>window.motifOpenStudent(nonce,true)));
 form.addEventListener('submit',async event=>{
   event.preventDefault();
   const action=event.submitter===changeButton?'modifier':mode;

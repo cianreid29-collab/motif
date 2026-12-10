@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"html"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -82,14 +83,24 @@ func run() error {
 	readyToOpen := false
 	changingCredentials := false
 	studentURL := ""
+	recentPath := filepath.Join(data, "derniere-fiche.txt")
+	recent, _ := os.ReadFile(recentPath)
+	lastWorksheet := string(recent)
 	showHome := func() {
 		lockMode := "ouvrir"
 		if newLock {
 			lockMode = "initial"
 		}
+		lastName := ""
+		if lastWorksheet != "" {
+			if info, err := os.Stat(lastWorksheet); err == nil && info.Mode().IsRegular() {
+				lastName = filepath.Base(lastWorksheet)
+			}
+		}
 		window.SetTitle(title)
 		window.SetHtml(strings.NewReplacer(
 			"__NONCE__", nonce,
+			"__LAST_WORKSHEET__", html.EscapeString(lastName),
 			"__LOCK_MODE__", lockMode,
 			"__LOGO__", base64.StdEncoding.EncodeToString(logo),
 		).Replace(home))
@@ -129,25 +140,33 @@ func run() error {
 			window.Navigate(fileURL(path))
 		})
 	}
-	if err := window.Bind("motifOpenStudent", func(key string) error {
+	if err := window.Bind("motifOpenStudent", func(key string, resume bool) error {
 		if chosen || key != nonce {
 			return fmt.Errorf("Rouvre MOTIF pour changer de mode.")
 		}
 		path := project
 		var err error
-		if path == "" {
+		if resume {
+			path = lastWorksheet
+			if info, err := os.Stat(path); err != nil || !info.Mode().IsRegular() {
+				return fmt.Errorf("La dernière fiche est introuvable. Utilise Ouvrir une fiche pour la retrouver.")
+			}
+		} else if path == "" {
 			path, err = studentDocument()
 		}
 		if err != nil || path == "" {
 			return err
 		}
 		project = ""
+		originalPath := path
 		if strings.EqualFold(filepath.Ext(path), ".motif") {
 			path, err = renderStudentProject(data, path)
 			if err != nil {
 				return err
 			}
 		}
+		lastWorksheet = originalPath
+		_ = os.WriteFile(recentPath, []byte(lastWorksheet), 0600)
 		studentURL = fileURL(path)
 		navigate(path, "MOTIF Élève")
 		return nil

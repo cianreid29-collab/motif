@@ -836,7 +836,8 @@ function studentShareHead(title,target=null) {
   const escape=value=>String(value).replace(/[&<>"']/g,char=>({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;',
   })[char]);
-  const image=target?new URL(target.image,target.url).href:'https://cianreid29-collab.github.io/motif/assets/brand/pwa-512.png';
+  const brand='https://cianreid29-collab.github.io/motif/assets/brand/';
+  const image=target?new URL(target.image,target.url).href:brand+'pwa-512.png';
   const meta={
     'og:type':'website','og:title':title,'og:description':'Document sonore interactif créé avec MOTIF.',
     ...(target?{'og:url':target.url.href}:{}),
@@ -845,7 +846,10 @@ function studentShareHead(title,target=null) {
   };
   return '<title>'+escape(title)+'</title>'+
     Object.entries(meta).map(([property,value])=>'<meta property="'+property+'" content="'+escape(value)+'">').join('')+
-    '<meta name="twitter:card" content="summary_large_image">';
+    '<meta name="twitter:card" content="summary_large_image">'+
+    '<meta name="twitter:image" content="'+escape(image)+'">'+
+    (target?'<link rel="icon" type="image/png" sizes="192x192" href="'+brand+'pwa-192.png">'+
+      '<link rel="apple-touch-icon" href="'+brand+'pwa-192.png">':'');
 }
 
 $('exportWeb').onclick=safe(()=>{
@@ -1203,7 +1207,7 @@ function studentDocumentHTML({pages, documentParts, pageParts, legacyDocumentPar
    return '<div class="page"><img alt="Document, page '+(index+1)+'" src="'+safeSource+'"></div>';
  }).join('');
  const data=JSON.stringify(projectData).replace(/</g,'\\u003c');
- return '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+head+'<link rel="icon" type="image/png" href="'+window.motifSymbolPNG+'"><link rel="icon" type="image/svg+xml" href="'+window.motifSymbolURI+'"><style>body{margin:0;background:#eee;font:16px system-ui;padding-bottom:80px}.page{position:relative;max-width:1000px;margin:12px auto}.page img{width:100%;display:block}.zone{position:absolute;background:transparent;border:0;cursor:pointer}.zone:focus-visible{outline:3px solid #6954b5}footer{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px;box-shadow:0 -2px 15px #0002;display:flex;gap:12px;align-items:center}button{font:inherit}footer span{flex:1}footer{flex-wrap:wrap}footer button{border:0;border-radius:8px;padding:9px;background:#ece8f8;color:#49368e}footer[hidden]{display:none}#readerStarting{max-width:1000px;margin:12px auto;padding:12px;border:1px solid #dcccef;border-radius:8px;background:#f9f4ff;color:#292334}.readerReady #readerStarting{display:none} .exportCredit{text-align:center;font-size:12px;color:#555;padding:12px 8px}</style><p id="readerStarting" role="status">Chargement des écoutes et des annotations… Si ce message reste affiché, ouvre la fiche directement dans Safari ou Chrome, de préférence depuis un lien HTTPS. Certains aperçus de fichiers joints affichent seulement les pages.</p><main>'+pageMarkup+'</main><div class="exportCredit"><img alt="" width="20" height="20" src="'+window.motifSymbolURI+'" style="vertical-align:middle;margin-right:5px">Créé avec <strong>Motif.</strong>, un outil conçu par <strong>C. Reid</strong>, professeur d’éducation musicale.</div><footer hidden><span></span><button id="stop">Arrêter</button><button id="repeat">Réécouter</button></footer><script>const p='+data+';'+wav.toString()+';'+makePlayer.toString()+';'+captureStudentPointer.toString()+';'+bindStudentTouch.toString()+';'+studentTextBoxes.toString()+';'+studentAnnotationKey.toString()+';'+newStorageId.toString()+';'+studentAnnotations.toString()+';('+student.toString()+')();<\/script></html>';
+ return '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+'<link rel="icon" type="image/png" sizes="48x48" href="'+window.motifSymbolPNG+'">'+head+'<style>body{margin:0;background:#eee;font:16px system-ui;padding-bottom:80px}.page{position:relative;max-width:1000px;margin:12px auto}.page img{width:100%;display:block}.zone{position:absolute;background:transparent;border:0;cursor:pointer}.zone:focus-visible{outline:3px solid #6954b5}footer{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px;box-shadow:0 -2px 15px #0002;display:flex;gap:12px;align-items:center}button{font:inherit}footer span{flex:1}footer{flex-wrap:wrap}footer button{border:0;border-radius:8px;padding:9px;background:#ece8f8;color:#49368e}footer[hidden]{display:none}#readerStarting{max-width:1000px;margin:12px auto;padding:12px;border:1px solid #dcccef;border-radius:8px;background:#f9f4ff;color:#292334}.readerReady #readerStarting{display:none} .exportCredit{text-align:center;font-size:12px;color:#555;padding:12px 8px}</style><p id="readerStarting" role="status">Chargement des écoutes et des annotations… Si ce message reste affiché, ouvre la fiche directement dans Safari ou Chrome, de préférence depuis un lien HTTPS. Certains aperçus de fichiers joints affichent seulement les pages.</p><main>'+pageMarkup+'</main><div class="exportCredit"><img alt="" width="20" height="20" src="'+window.motifSymbolPNG+'" style="vertical-align:middle;margin-right:5px">Créé avec <strong>Motif.</strong>, un outil conçu par <strong>C. Reid</strong>, professeur d’éducation musicale.</div><footer hidden><span></span><button id="stop">Arrêter</button><button id="repeat">Réécouter</button></footer><script>const p='+data+';'+wav.toString()+';'+makePlayer.toString()+';'+captureStudentPointer.toString()+';'+bindStudentTouch.toString()+';'+studentTextBoxes.toString()+';'+studentAnnotationKey.toString()+';'+newStorageId.toString()+';'+studentAnnotations.toString()+';('+student.toString()+')();<\/script></html>';
 }
 
 function captureStudentPointer(target,id) {
@@ -1627,6 +1631,16 @@ function studentAnnotations(project,nav,main) {
   const palette={Jaune:'#f5d318',Vert:'#38be67',Bleu:'#3898f5',Rose:'#ef65a8'};
   const style=document.createElement('style');
   style.textContent=`
+    .studentSubmission{box-sizing:border-box;width:min(28rem,calc(100% - 24px));
+      max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #ded6ed;border-radius:14px;
+      padding:18px;background:#fff;color:#292334}
+    .studentSubmission::backdrop{background:#29233466}
+    .studentSubmission h2{margin-top:0}
+    .studentSubmission label{display:grid;gap:4px;margin:10px 0}
+    .studentSubmission input,.studentSubmission button{font:inherit;padding:8px;
+      border:1px solid #ded6ed;border-radius:8px}
+    .studentSubmission button[data-download]{background:#6954bd;color:#fff}
+    .submissionActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
     .annotationTools{background:#fff;max-height:35dvh;overflow:auto;
       display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid #ded6ed}
     .annotationTools button{border:1px solid #ded6ed;border-radius:8px;background:#fff;color:#44337b;padding:7px 10px;min-height:40px}
@@ -1691,16 +1705,20 @@ function studentAnnotations(project,nav,main) {
   const temporary=project.previewAnnotations===true;
   let strokes=[];
   let storageAvailable=true;
-  let records=project.studentMarks?.strokes;
+  let saved;
   if (!temporary) {
-    try { records=JSON.parse(localStorage.getItem(key)||'null')??records; }
+    try { saved=JSON.parse(localStorage.getItem(key)||'null'); }
     catch { storageAvailable=false; }
   }
-  if (Array.isArray(records)) strokes=records.filter(stroke=>stroke&&Number.isInteger(stroke.page)&&
+  const validStroke=stroke=>stroke&&Number.isInteger(stroke.page)&&
     stroke.page>=0&&stroke.page<project.pages.length&&
     (stroke.tip==='pen'||Object.prototype.hasOwnProperty.call(palette,stroke.tip))&&Array.isArray(stroke.points)&&
     stroke.points.length>0&&stroke.points.every(point=>Array.isArray(point)&&point.length===2&&
-      point.every(coord=>Number.isFinite(coord)&&coord>=0&&coord<=1)));
+      point.every(coord=>Number.isFinite(coord)&&coord>=0&&coord<=1));
+  const records=Array.isArray(saved)?saved:saved?.strokes??project.studentMarks?.strokes;
+  if (Array.isArray(records)) strokes=records.filter(validStroke);
+  const readActions=actions=>Array.isArray(actions)?actions.filter(action=>action&&
+    Number.isInteger(action.index)&&action.index>=0&&typeof action.adding==='boolean'&&validStroke(action.stroke)):null;
 
   const bar=document.createElement('div');
   bar.className='annotationTools';
@@ -1717,8 +1735,8 @@ function studentAnnotations(project,nav,main) {
   primary.className='annotationPrimary';
   bar.append(primary);
   let mode='pen', highlighter='Jaune', active=false, visible=true, current=null;
-  const history=strokes.map((stroke,index)=>({stroke,index,adding:true}));
-  const undone=[];
+  const history=readActions(saved?.history)??strokes.map((stroke,index)=>({stroke,index,adding:true}));
+  const undone=readActions(saved?.undone)??[];
   function button(label,action) {
     const btn=document.createElement('button');
     btn.type='button';
@@ -1903,7 +1921,7 @@ function studentAnnotations(project,nav,main) {
   function save() {
     if (temporary) return;
     try {
-      localStorage.setItem(key,JSON.stringify(strokes));
+      localStorage.setItem(key,JSON.stringify({strokes,history,undone}));
       storageAvailable=true;
     } catch { storageAvailable=false; }
   }
@@ -2006,18 +2024,68 @@ function studentAnnotations(project,nav,main) {
   if (temporary) {
     window.motifPreviewMarks=getMarks;
   } else {
-    const submit=button('Télécharger mon travail (.motif)',()=>{
-      const title=(project.title||'Document MOTIF')+' — Travail élève';
-      const studentMarks={...getMarks(),submission:true,storageId:newStorageId()};
+    const dialog=document.createElement('dialog');
+    dialog.className='studentSubmission';
+    dialog.setAttribute('aria-labelledby','studentSubmissionTitle');
+    const form=document.createElement('form');
+    form.method='dialog';
+    form.innerHTML=`
+      <h2 id="studentSubmissionTitle">Rendre mon travail</h2>
+      <p>Indique ton nom, ton prénom et ta classe pour aider ton professeur à reconnaître ton fichier.</p>
+      <label>Nom <input name="lastName" maxlength="60" autocomplete="family-name"></label>
+      <label>Prénom <input name="firstName" maxlength="60" autocomplete="given-name"></label>
+      <label>Classe <input name="className" maxlength="30"></label>
+      <p>Télécharge le fichier .motif pour le joindre à un message ou le déposer sur ton ENT.</p>
+      <p role="status" hidden></p>
+      <div class="submissionActions">
+        <button type="submit">Fermer</button>
+        <button type="button" data-share hidden>Partager…</button>
+        <button type="button" data-download>Télécharger (.motif)</button>
+      </div>`;
+    dialog.append(form);
+    document.body.append(dialog);
+
+    function submissionFile() {
+      const identity=Object.fromEntries([...new FormData(form)].map(([key,value])=>[
+        key,value.trim().replace(/\s+/g,' ')
+      ]));
+      const student=[identity.lastName,identity.firstName].filter(Boolean).join(' ');
+      const title=[student,identity.className,project.title||'Document MOTIF','Travail élève'].filter(Boolean).join(' — ');
+      const name=title.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').slice(0,160).trim()+'.motif';
+      const studentMarks={...getMarks(),submission:true,storageId:newStorageId(),identity};
       const {pages,sources,clips,zones}=project;
-      const file=new Blob([JSON.stringify({title,pages,sources,clips,zones,studentMarks})],{type:'application/json'});
+      return new File([JSON.stringify({title,pages,sources,clips,zones,studentMarks})],name,{type:'application/json'});
+    }
+    const message=form.querySelector('[role="status"]');
+    const share=form.querySelector('[data-share]');
+    share.hidden=!(navigator.share&&navigator.canShare?.({
+      files:[new File(['{}'],'travail.motif',{type:'application/json'})]
+    }));
+    share.onclick=async()=>{
+      message.hidden=true;
+      const data={files:[submissionFile()]};
+      try {
+        await navigator.share(data);
+      } catch (error) {
+        if (error.name==='AbortError') return;
+        message.textContent='Télécharge le fichier pour l’envoyer depuis l’application de ton choix.';
+        message.hidden=false;
+      }
+    };
+    form.querySelector('[data-download]').onclick=()=>{
+      const file=submissionFile();
       const link=document.createElement('a');
-      link.href=URL.createObjectURL(file);
-      link.download=title.replace(/[\\/:*?"<>|]/g,'-')+'.motif';
+      const url=URL.createObjectURL(file);
+      link.href=url;
+      link.download=file.name;
       document.body.append(link);
       link.click();
       link.remove();
-      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+    };
+    const submit=button('Rendre mon travail',()=>{
+      message.hidden=true;
+      dialog.showModal();
     });
     nav.append(submit);
   }
@@ -2061,7 +2129,7 @@ function student(){
  main.before(tools);
  const brandIcon=new Image(24,24);
  brandIcon.alt='';
- brandIcon.src=document.querySelector('link[rel="icon"][type="image/svg+xml"]').href;
+ brandIcon.src=document.querySelector('link[rel="icon"][sizes="48x48"]').href;
  brandIcon.style.cssText='vertical-align:middle;margin-right:6px';
  nav.querySelector('.readerBrand').prepend(brandIcon);
  const list=document.createElement('section');list.className='listen81';list.hidden=true;main.after(list);let seen=new Set();const buttons=[];
@@ -4626,7 +4694,7 @@ async function library(){
   const root=$('homeLibrary');
   root.replaceChildren();
   try{
-    const records=await dbOp('readonly',store=>store.getAll());
+    const records=(await dbOp('readonly',store=>store.getAll())).filter(record=>record.id!=='last-student-worksheet');
     records.sort((a,b)=>b.updated-a.updated);
     $('homeCount').textContent=records.length+' projet(s)';
     if(!records.length){root.textContent='Aucun projet récent. Créez votre premier document !';return}
@@ -4818,7 +4886,7 @@ const tourSteps=[
  {id:'add',title:'Créer et parcourir les extraits',body:'Nommez l’extrait, puis choisissez Créer l’extrait. Dans la liste, W sélectionne le précédent et C le suivant. Maintenez Maj pour écouter immédiatement.'},
  {id:'draw',title:'Associer une zone à une écoute',body:'Sélectionnez un extrait pour activer le crayon, puis tracez une zone sur la page. Tracez d’autres zones pour les relier à la même écoute.',fallback:'supportPanel'},
  {id:'pages',title:'Zoomer et déplacer les zones',body:'Utilisez les boutons + et −, Ctrl/⌘ + molette ou le pincement. Désactivez le crayon pour déplacer les zones. Utilisez Maj + clic ou Sélection multiple au toucher. Le menu de zone permet de changer sa couleur, son extrait ou de la supprimer.',fallback:'supportPanel'},
- {id:'preview',title:'Vérifier la fiche élève',body:'Ouvrez Aperçu élève et écoutez les extraits. Essayez les outils d’annotation. Utilisez Inclure ces annotations dans la fiche élève pour conserver celles de l’aperçu.'},
+ {id:'preview',title:'Vérifier la fiche élève',body:'Ouvrez Aperçu élève et écoutez les extraits. Essayez les outils d’annotation. Utilisez Inclure ces annotations dans la fiche élève pour conserver celles de l’aperçu. Dans la fiche exportée, Rendre mon travail permet à l’élève d’indiquer son nom, son prénom et sa classe, puis de télécharger un fichier .motif à remettre.'},
  {id:'saveMenu',title:'Enregistrer et récupérer',body:'La bibliothèque conserve les changements sur cet appareil. Dans Projet, choisissez Enregistrer le projet prof (.motif) pour garder une copie. À l’accueil, faites un clic droit sur un projet récent pour voir ses actions ou double-cliquez sur son titre pour le renommer. Vous pouvez aussi ouvrir sa sauvegarde précédente si elle est disponible.'},
  {id:'shareMenu',title:'Distribuer et reprendre le travail élève',body:'Dans Distribuer la fiche élève, téléchargez le HTML pour l’ENT. L’élève peut télécharger son travail .motif depuis la fiche. Dans Projet, utilisez Ouvrir un travail rendu pour le relire.'},
  {id:'cutGuide',title:'Se repérer dans le découpage',body:'X pose deux flèches aux bornes de la plage active. Tracez la plage suivante en gardant ces repères, puis appuyez sur X pour les déplacer sur la nouvelle plage. Sur la même plage, X les efface. Double-cliquez sur une flèche pour y aligner le début de la plage active en gardant sa durée. En mode avancé, M ajoute un marqueur durable que vous pouvez renommer, colorer ou masquer.',art:3},
@@ -5779,6 +5847,84 @@ $('preview').onclick=()=>{
  d.showModal();
  loadPreview();
 };
+if(typeof window.motifReturnToMenu!=='function'){
+  const recentStudentKey='last-student-worksheet';
+  const openStudentButton=document.createElement('button');
+  openStudentButton.textContent='Ouvrir en mode élève';
+  const resumeStudentButton=document.createElement('button');
+  resumeStudentButton.textContent='Reprendre ma fiche élève';
+  resumeStudentButton.hidden=true;
+  $('homeOpen').after(openStudentButton,resumeStudentButton);
+
+  const dialog=document.createElement('dialog');
+  dialog.className='studentPreviewDialog';
+  dialog.setAttribute('aria-label','Mode élève');
+  const bar=document.createElement('div');
+  bar.className='previewBar';
+  const open=document.createElement('button');
+  open.textContent='Ouvrir une fiche';
+  const menu=document.createElement('button');
+  menu.textContent='← Menu MOTIF';
+  menu.onclick=()=>dialog.close();
+  const notice=document.createElement('small');
+  notice.setAttribute('role','status');
+  const picker=document.createElement('input');
+  picker.type='file';
+  picker.accept='.motif';
+  picker.hidden=true;
+  const stage=document.createElement('div');
+  stage.className='previewStage';
+  const frame=document.createElement('iframe');
+  frame.title='Fiche élève';
+  stage.append(frame);
+  bar.append(open,menu,notice);
+  dialog.append(bar,stage,picker);
+  document.body.append(dialog);
+
+  let recent;
+  function showWorksheet(data){
+    frame.srcdoc=studentDocumentHTML(data);
+    if(!dialog.open)dialog.showModal();
+  }
+  open.onclick=openStudentButton.onclick=()=>picker.click();
+  resumeStudentButton.onclick=()=>{
+    notice.textContent='';
+    showWorksheet(recent);
+  };
+  picker.onchange=async()=>{
+    const file=picker.files[0];
+    picker.value='';
+    if(!file)return;
+    open.disabled=openStudentButton.disabled=resumeStudentButton.disabled=true;
+    try{
+      const data=await prepareProject(JSON.parse(await file.text()));
+      if(!data.pages.length)throw Error('Cette fiche ne contient aucune page.');
+      const {pages,sources,clips,zones,title,studentMarks}=data;
+      recent={pages,sources,clips,zones,title,studentMarks};
+      resumeStudentButton.hidden=false;
+      notice.textContent='';
+      showWorksheet(recent);
+      try{
+        await dbOp('readwrite',store=>store.put({id:recentStudentKey,data:recent}));
+      }catch{
+        notice.textContent='La fiche ne pourra pas être reprise après fermeture de MOTIF.';
+      }
+    }catch(error){
+      if(dialog.open)notice.textContent=error.message;
+      else alert(error.message);
+    }finally{
+      open.disabled=openStudentButton.disabled=resumeStudentButton.disabled=false;
+    }
+  };
+  dialog.addEventListener('close',()=>frame.removeAttribute('srcdoc'));
+  dbOp('readonly',store=>store.get(recentStudentKey)).then(record=>{
+    if(!recent&&record?.data){
+      recent=record.data;
+      resumeStudentButton.hidden=false;
+    }
+  }).catch(()=>{});
+}
+
 // Local structural analysis: log spectral bands + chroma, novelty and similarity.
 function analysisFrames(samples, sampleRate) {
   const size=1024, hop=Math.max(size,Math.round(sampleRate*.25));

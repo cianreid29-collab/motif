@@ -4694,7 +4694,7 @@ async function library(){
   const root=$('homeLibrary');
   root.replaceChildren();
   try{
-    const records=await dbOp('readonly',store=>store.getAll());
+    const records=(await dbOp('readonly',store=>store.getAll())).filter(record=>record.id!=='last-student-worksheet');
     records.sort((a,b)=>b.updated-a.updated);
     $('homeCount').textContent=records.length+' projet(s)';
     if(!records.length){root.textContent='Aucun projet récent. Créez votre premier document !';return}
@@ -5847,6 +5847,84 @@ $('preview').onclick=()=>{
  d.showModal();
  loadPreview();
 };
+if(typeof window.motifReturnToMenu!=='function'){
+  const recentStudentKey='last-student-worksheet';
+  const openStudentButton=document.createElement('button');
+  openStudentButton.textContent='Ouvrir en mode élève';
+  const resumeStudentButton=document.createElement('button');
+  resumeStudentButton.textContent='Reprendre ma fiche élève';
+  resumeStudentButton.hidden=true;
+  $('homeOpen').after(openStudentButton,resumeStudentButton);
+
+  const dialog=document.createElement('dialog');
+  dialog.className='studentPreviewDialog';
+  dialog.setAttribute('aria-label','Mode élève');
+  const bar=document.createElement('div');
+  bar.className='previewBar';
+  const open=document.createElement('button');
+  open.textContent='Ouvrir une fiche';
+  const menu=document.createElement('button');
+  menu.textContent='← Menu MOTIF';
+  menu.onclick=()=>dialog.close();
+  const notice=document.createElement('small');
+  notice.setAttribute('role','status');
+  const picker=document.createElement('input');
+  picker.type='file';
+  picker.accept='.motif';
+  picker.hidden=true;
+  const stage=document.createElement('div');
+  stage.className='previewStage';
+  const frame=document.createElement('iframe');
+  frame.title='Fiche élève';
+  stage.append(frame);
+  bar.append(open,menu,notice);
+  dialog.append(bar,stage,picker);
+  document.body.append(dialog);
+
+  let recent;
+  function showWorksheet(data){
+    frame.srcdoc=studentDocumentHTML(data);
+    if(!dialog.open)dialog.showModal();
+  }
+  open.onclick=openStudentButton.onclick=()=>picker.click();
+  resumeStudentButton.onclick=()=>{
+    notice.textContent='';
+    showWorksheet(recent);
+  };
+  picker.onchange=async()=>{
+    const file=picker.files[0];
+    picker.value='';
+    if(!file)return;
+    open.disabled=openStudentButton.disabled=resumeStudentButton.disabled=true;
+    try{
+      const data=await prepareProject(JSON.parse(await file.text()));
+      if(!data.pages.length)throw Error('Cette fiche ne contient aucune page.');
+      const {pages,sources,clips,zones,title,studentMarks}=data;
+      recent={pages,sources,clips,zones,title,studentMarks};
+      resumeStudentButton.hidden=false;
+      notice.textContent='';
+      showWorksheet(recent);
+      try{
+        await dbOp('readwrite',store=>store.put({id:recentStudentKey,data:recent}));
+      }catch{
+        notice.textContent='La fiche ne pourra pas être reprise après fermeture de MOTIF.';
+      }
+    }catch(error){
+      if(dialog.open)notice.textContent=error.message;
+      else alert(error.message);
+    }finally{
+      open.disabled=openStudentButton.disabled=resumeStudentButton.disabled=false;
+    }
+  };
+  dialog.addEventListener('close',()=>frame.removeAttribute('srcdoc'));
+  dbOp('readonly',store=>store.get(recentStudentKey)).then(record=>{
+    if(!recent&&record?.data){
+      recent=record.data;
+      resumeStudentButton.hidden=false;
+    }
+  }).catch(()=>{});
+}
+
 // Local structural analysis: log spectral bands + chroma, novelty and similarity.
 function analysisFrames(samples, sampleRate) {
   const size=1024, hop=Math.max(size,Math.round(sampleRate*.25));

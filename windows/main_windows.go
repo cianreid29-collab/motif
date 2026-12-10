@@ -5,7 +5,6 @@ import (
 	_ "embed"
 	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"html"
 	"net/url"
@@ -174,9 +173,41 @@ func run() error {
 		return err
 	}
 	windowMode := fullscreenWindow{handle: uintptr(window.Window())}
-	workshopOpened := false
+	workshopKey := ""
+	type workshopFile struct {
+		Data string `json:"data"`
+		Name string `json:"name"`
+	}
+	var pendingWorkshopFile *workshopFile
+	if err := window.Bind("motifTakeWorkshopFile", func(key string) *workshopFile {
+		if workshopKey == "" || key != workshopKey {
+			return nil
+		}
+		file := pendingWorkshopFile
+		pendingWorkshopFile = nil
+		return file
+	}); err != nil {
+		return err
+	}
+	if err := window.Bind("motifReturnFromWorkshop", func(key string) error {
+		if workshopKey == "" || key != workshopKey {
+			return fmt.Errorf("Le retour au menu est réservé à l’Atelier ouvert.")
+		}
+		if err := windowMode.set(false); err != nil {
+			return err
+		}
+		workshopKey = ""
+		pendingWorkshopFile = nil
+		window.Dispatch(func() {
+			chosen, readyToOpen, changingCredentials = false, false, false
+			showHome()
+		})
+		return nil
+	}); err != nil {
+		return err
+	}
 	if err := window.Bind("motifWindowMode", func(key string, active bool) error {
-		if !workshopOpened || key != nonce {
+		if workshopKey == "" || key != workshopKey {
 			return fmt.Errorf("Le plein écran est réservé à l’Atelier.")
 		}
 		return windowMode.set(active)
@@ -235,26 +266,34 @@ func run() error {
 			return "", err
 		}
 		target := fileURL(path)
+		keyBytes := make([]byte, 32)
+		if _, err := rand.Read(keyBytes); err != nil {
+			return "", err
+		}
 		if project != "" {
 			contents, err := os.ReadFile(project)
 			if err != nil {
 				return "", fmt.Errorf("Impossible de lire ce projet MOTIF : %w", err)
 			}
-			window.Init(fmt.Sprintf(`if (self === top && location.href === %q) {
-				window.addEventListener('DOMContentLoaded', () => {
-					const bytes = Uint8Array.from(atob(%q), character => character.charCodeAt(0));
-					const files = new DataTransfer();
-					files.items.add(new File([bytes], %s, {type: 'application/json'}));
-					const input = document.getElementById('load');
-					input.files = files.files;
-					input.dispatchEvent(new Event('change'));
-				}, {once:true});
-			}`, target, base64.StdEncoding.EncodeToString(contents), javascriptString(filepath.Base(project))))
+			pendingWorkshopFile = &workshopFile{Data: base64.StdEncoding.EncodeToString(contents), Name: filepath.Base(project)}
+			project = ""
 		}
+		workshopKey = hex.EncodeToString(keyBytes)
 		window.Init(fmt.Sprintf(`if (self === top && location.href === %q) {
-			window.motifSetWorkshopFullscreen = active => window.motifWindowMode(%q, active);
-		}`, target, nonce))
-		workshopOpened = true
+			const key = %q;
+			window.motifSetWorkshopFullscreen = active => window.motifWindowMode(key, active);
+			window.motifReturnToMenu = () => window.motifReturnFromWorkshop(key);
+			window.addEventListener('DOMContentLoaded', async () => {
+				const file = await window.motifTakeWorkshopFile(key);
+				if (!file) return;
+				const bytes = Uint8Array.from(atob(file.data), character => character.charCodeAt(0));
+				const files = new DataTransfer();
+				files.items.add(new File([bytes], file.name, {type: 'application/json'}));
+				const input = document.getElementById('load');
+				input.files = files.files;
+				input.dispatchEvent(new Event('change'));
+			}, {once:true});
+		}`, target, workshopKey))
 		navigate(path, "MOTIF Atelier")
 		return "", nil
 	}); err != nil {
@@ -263,11 +302,6 @@ func run() error {
 	showHome()
 	window.Run()
 	return nil
-}
-
-func javascriptString(value string) string {
-	encoded, _ := json.Marshal(value)
-	return string(encoded)
 }
 
 func fileURL(path string) string {

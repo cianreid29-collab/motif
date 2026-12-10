@@ -37,7 +37,7 @@ def prepare_student_reader(html, destination):
     wav_end = html.index("\n", wav_start)
     brand = (ROOT / "assets" / "brand" / "motif-brand.js").read_text(encoding="utf-8")
     icon = json.loads(next(line for line in brand.splitlines()
-                           if line.startswith("window.motifSymbolURI = ")).split(" = ", 1)[1].rstrip(";"))
+                           if line.startswith("window.motifSymbolPNG = ")).split(" = ", 1)[1].rstrip(";"))
     template = (ROOT / "windows" / "student-project.html").read_text(encoding="utf-8")
     scripts = html[start:end] + "\n" + html[wav_start:wav_end]
     # The reader is inline so it can also work with no network or companion files.

@@ -38,7 +38,11 @@ func run() error {
 	_ = registerProjectAssociation()
 	var project string
 	if len(os.Args) > 1 && strings.EqualFold(filepath.Ext(os.Args[1]), ".motif") {
-		project = os.Args[1]
+		absolute, err := filepath.Abs(os.Args[1])
+		if err != nil {
+			return err
+		}
+		project = absolute
 	}
 	local, err := os.UserCacheDir()
 	if err != nil {
@@ -67,14 +71,57 @@ func run() error {
 	}
 	defer window.Destroy()
 
-	// The bridges are reserved for this embedded welcome page. A worksheet
-	// never receives the nonce and the bridges are closed before navigation.
+	// Privileged bridges require the nonce from the embedded welcome page.
+	// Student documents can only request a return to the welcome page.
 	nonceBytes := make([]byte, 32)
 	if _, err := rand.Read(nonceBytes); err != nil {
 		return err
 	}
 	nonce := hex.EncodeToString(nonceBytes)
 	chosen := false
+	readyToOpen := false
+	changingCredentials := false
+	studentURL := ""
+	showHome := func() {
+		lockMode := "ouvrir"
+		if newLock {
+			lockMode = "initial"
+		}
+		window.SetTitle(title)
+		window.SetHtml(strings.NewReplacer(
+			"__NONCE__", nonce,
+			"__LOCK_MODE__", lockMode,
+			"__LOGO__", base64.StdEncoding.EncodeToString(logo),
+		).Replace(home))
+	}
+	if err := window.Bind("motifStudentMenuAvailable", func(url string) bool {
+		return studentURL != "" && url == studentURL
+	}); err != nil {
+		return err
+	}
+	if err := window.Bind("motifReturnFromStudent", func(url string) {
+		if studentURL == "" || studentURL != url {
+			return
+		}
+		studentURL = ""
+		window.Dispatch(func() {
+			chosen, readyToOpen, changingCredentials = false, false, false
+			showHome()
+		})
+	}); err != nil {
+		return err
+	}
+	window.Init(`if (self === top) addEventListener('DOMContentLoaded', async () => {
+		const url = location.href.split('#')[0];
+		if (!await window.motifStudentMenuAvailable(url)) return;
+		const host = document.createElement('div');
+		const root = host.attachShadow({mode:'closed'});
+		const toolbar = document.querySelector('.readerNav81');
+		if (!toolbar) host.style.cssText = 'position:fixed;right:12px;top:12px;z-index:2147483647';
+		root.innerHTML = '<style>button{padding:9px 14px;border:1px solid #d5cae7;border-radius:10px;background:#fff;color:#392364;font:600 14px system-ui;cursor:pointer;box-shadow:0 2px 8px #0003}</style><button type="button">← Menu MOTIF</button>';
+		root.querySelector('button').onclick = () => window.motifReturnFromStudent(url);
+		(toolbar || document.body).append(host);
+	}, {once:true});`)
 	navigate := func(path, mode string) {
 		chosen = true
 		window.Dispatch(func() {
@@ -86,11 +133,24 @@ func run() error {
 		if chosen || key != nonce {
 			return fmt.Errorf("Rouvre MOTIF pour changer de mode.")
 		}
-		path, err := studentDocument()
-		if err == nil && path != "" {
-			navigate(path, "MOTIF Élève")
+		path := project
+		var err error
+		if path == "" {
+			path, err = studentDocument()
 		}
-		return err
+		if err != nil || path == "" {
+			return err
+		}
+		project = ""
+		if strings.EqualFold(filepath.Ext(path), ".motif") {
+			path, err = renderStudentProject(data, path)
+			if err != nil {
+				return err
+			}
+		}
+		studentURL = fileURL(path)
+		navigate(path, "MOTIF Élève")
+		return nil
 	}); err != nil {
 		return err
 	}
@@ -104,36 +164,53 @@ func run() error {
 	}); err != nil {
 		return err
 	}
-	readyToOpen := false
 	var nextTry time.Time
-	if err := window.Bind("motifOpenWorkshop", func(key, action, password, confirm, recovery string) (string, error) {
+	if err := window.Bind("motifOpenWorkshop", func(key, action, username, password, confirm, recovery string) (string, error) {
 		if chosen || key != nonce {
 			return "", fmt.Errorf("Rouvre MOTIF pour changer de mode.")
 		}
 		if time.Now().Before(nextTry) {
 			return "", fmt.Errorf("Réessaie dans un instant.")
 		}
-		if action == "creer" || action == "recuperer" {
-			if newLock != (action == "creer") {
-				return "", fmt.Errorf("Le verrou Atelier a déjà été configuré.")
+		username = strings.TrimSpace(username)
+		if action == "initial" || action == "modifier" {
+			var err error
+			if newLock {
+				if action != "initial" || username != initialUsername || password != initialPassword {
+					err = fmt.Errorf("Identifiant ou mot de passe incorrect.")
+				}
+			} else {
+				err = verifyCredentials(lockPath, username, password)
 			}
-			code, err := setPassword(lockPath, password, confirm, recovery, newLock)
 			if err != nil {
 				nextTry = time.Now().Add(time.Second)
 				return "", err
 			}
-			newLock, readyToOpen = false, true
+			changingCredentials = true
+			return "configurer", nil
+		}
+		if action == "configurer" || action == "recuperer" {
+			if action == "configurer" && !changingCredentials || action == "recuperer" && newLock {
+				return "", fmt.Errorf("Déverrouille d’abord l’Atelier.")
+			}
+			code, err := setCredentials(lockPath, username, password, confirm, recovery, newLock, action == "configurer")
+			if err != nil {
+				nextTry = time.Now().Add(time.Second)
+				return "", err
+			}
+			newLock, readyToOpen, changingCredentials = false, true, false
 			return code, nil
 		}
-		if !readyToOpen {
+		if action != "continuer" || !readyToOpen {
 			if action != "ouvrir" || newLock {
 				return "", fmt.Errorf("Configure ou déverrouille d’abord l’Atelier.")
 			}
-			if err := verifyPassword(lockPath, password); err != nil {
+			if err := verifyCredentials(lockPath, username, password); err != nil {
 				nextTry = time.Now().Add(time.Second)
 				return "", err
 			}
 		}
+		readyToOpen = false
 		path, err := workshopDocument(data)
 		if err != nil {
 			return "", err
@@ -164,16 +241,7 @@ func run() error {
 	}); err != nil {
 		return err
 	}
-	lockMode := "ouvrir"
-	if newLock {
-		lockMode = "creer"
-	}
-	window.SetHtml(strings.NewReplacer(
-		"__NONCE__", nonce,
-		"__LOCK_MODE__", lockMode,
-		"__LOGO__", base64.StdEncoding.EncodeToString(logo),
-		"__OPEN_PROJECT__", fmt.Sprint(project != ""),
-	).Replace(home))
+	showHome()
 	window.Run()
 	return nil
 }

@@ -85,3 +85,32 @@ func TestLegacyRecoveryCode(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestChangeWorkshopCredentials(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "atelier.lock")
+	const original = "mot-de-passe-initial"
+	const replacement = "mot-de-passe-remplace"
+
+	if _, err := setPassword(path, original, original, "", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyCredentials(path, initialUsername, original); err != nil {
+		t.Fatal(err)
+	}
+	code, err := setCredentials(path, "prof-musique", replacement, replacement, "", false, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyCredentials(path, "prof-musique", replacement); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyCredentials(path, initialUsername, replacement); err == nil {
+		t.Fatal("l’ancien identifiant fonctionne encore")
+	}
+	if _, err := setCredentials(path, "prof-musique", original, original, code, false, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyCredentials(path, "prof-musique", original); err != nil {
+		t.Fatal(err)
+	}
+}

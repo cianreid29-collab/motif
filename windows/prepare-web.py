@@ -30,6 +30,23 @@ def replace_once(text, old, new):
     return text.replace(old, new, 1)
 
 
+def prepare_student_reader(html, destination):
+    start = html.index("function captureStudentPointer(")
+    end = html.index("let previewPlayer;", start)
+    wav_start = html.index("function wav(b,clip)")
+    wav_end = html.index("\n", wav_start)
+    brand = (ROOT / "assets" / "brand" / "motif-brand.js").read_text(encoding="utf-8")
+    icon = json.loads(next(line for line in brand.splitlines()
+                           if line.startswith("window.motifSymbolURI = ")).split(" = ", 1)[1].rstrip(";"))
+    template = (ROOT / "windows" / "student-project.html").read_text(encoding="utf-8")
+    scripts = html[start:end] + "\n" + html[wav_start:wav_end]
+    # The reader is inline so it can also work with no network or companion files.
+    scripts = scripts.replace("</script", "<\\/script")
+    output = replace_once(template, "__MOTIF_READER__", scripts)
+    output = replace_once(output, "__MOTIF_ICON__", icon)
+    (destination / "student-project.html").write_text(output, encoding="utf-8")
+
+
 def main(destination):
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     config_script = '<script src="./sharing-config.js"></script>'
@@ -113,6 +130,7 @@ def main(destination):
     ):
         shutil.copyfile(ROOT / "assets" / "brand" / name, brand_dir / name)
 
+    prepare_student_reader(html, destination)
     (destination / "index.html").write_text(html, encoding="utf-8")
     (destination / "pdf-local.js").write_text(loader, encoding="utf-8")
     (destination / "PDF.js-LICENSE.txt").write_text(license_text, encoding="utf-8")

@@ -20,10 +20,13 @@ const iterations = 600000
 const legacyRecordSize = saltSize + 2*digestSize
 const numericRecordSize = legacyRecordSize + 1
 const numericVersion = 1
+const initialUsername = "admin"
+const initialPassword = "admin1"
 
 func readLock(path string) ([]byte, error) {
 	record, err := os.ReadFile(path)
-	valid := len(record) == legacyRecordSize || len(record) == numericRecordSize && record[legacyRecordSize] == numericVersion
+	valid := len(record) == legacyRecordSize || len(record) >= numericRecordSize && record[legacyRecordSize] == numericVersion &&
+		(len(record) == numericRecordSize || validUsername(string(record[numericRecordSize:])))
 	if err != nil || !valid {
 		return nil, errors.New("Le verrou Atelier est inaccessible. Vérifie le profil Windows utilisé.")
 	}
@@ -48,14 +51,41 @@ func verifyPassword(path, password string) error {
 	return nil
 }
 
+func validUsername(username string) bool {
+	return username != "" && len(username) <= 128 && strings.TrimSpace(username) == username
+}
+
+func verifyCredentials(path, username, password string) error {
+	record, err := readLock(path)
+	if err != nil {
+		return err
+	}
+	expected := initialUsername
+	if len(record) > numericRecordSize {
+		expected = string(record[numericRecordSize:])
+	}
+	if username != expected {
+		return errors.New("Identifiant ou mot de passe incorrect.")
+	}
+	return verifyPassword(path, password)
+}
+
 func setPassword(path, password, confirmation, recovery string, create bool) (string, error) {
+	return setCredentials(path, initialUsername, password, confirmation, recovery, create, false)
+}
+
+// authenticated permits changing credentials after the current password was verified.
+func setCredentials(path, username, password, confirmation, recovery string, create, authenticated bool) (string, error) {
+	if !validUsername(username) {
+		return "", errors.New("Choisis un identifiant valide de 128 octets maximum.")
+	}
 	if len([]rune(password)) < 8 || len(password) > 1024 {
 		return "", errors.New("Choisis un mot de passe d’au moins 8 caractères et de 256 caractères maximum.")
 	}
 	if password != confirmation {
 		return "", errors.New("Les deux mots de passe doivent être identiques.")
 	}
-	if !create {
+	if !create && !authenticated {
 		record, err := readLock(path)
 		if err != nil {
 			return "", err
@@ -87,6 +117,9 @@ func setPassword(path, password, confirmation, recovery string, create bool) (st
 		return "", err
 	}
 	record := append(append(append(salt, derived...), digest...), numericVersion)
+	if username != initialUsername {
+		record = append(record, username...)
+	}
 	if err := writeLock(path, record, create); err != nil {
 		return "", err
 	}

@@ -49,9 +49,9 @@ func studentDocument() (string, error) {
 		return "", err
 	}
 	switch strings.ToLower(filepath.Ext(path)) {
-	case ".htm", ".html":
+	case ".motif", ".htm", ".html":
 	default:
-		return "", fmt.Errorf("Choisis la fiche élève au format HTML exportée depuis MOTIF Atelier.")
+		return "", fmt.Errorf("Choisis la fiche élève au format .motif ou HTML exportée depuis MOTIF Atelier.")
 	}
 	info, err := os.Stat(path)
 	if err != nil || !info.Mode().IsRegular() {
@@ -61,8 +61,8 @@ func studentDocument() (string, error) {
 }
 
 func chooseWorksheet() (string, error) {
-	filter := windows.StringToUTF16("Fiches élève MOTIF (*.html;*.htm)")
-	filter = append(filter, windows.StringToUTF16("*.html;*.htm")...)
+	filter := windows.StringToUTF16("Fiches élève MOTIF (*.motif;*.html;*.htm)")
+	filter = append(filter, windows.StringToUTF16("*.motif;*.html;*.htm")...)
 	filter = append(filter, 0)
 	caption, _ := windows.UTF16PtrFromString("MOTIF Élève — Ouvrir une fiche")
 	file := make([]uint16, 32768)

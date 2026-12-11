@@ -259,9 +259,10 @@ body.dark .creatorFooter #transportToggle{color:#1c1137}
 #clips .clipRow [data-clip]{flex:1;min-width:0}
 #clips .clipEditButton{width:auto;flex:none;padding:6px 8px}
 .clipEditBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:10px;border:1px solid #9e8aca;border-radius:12px;background:var(--card,#f3eefb)}
-.clipEditBar[hidden]{display:none}
+.clipEditBar[hidden],.syncOption[hidden]{display:none}
 .clipEditBar strong{flex:1 1 220px}
 .clipEditBar label{white-space:normal}
+.clipEditBar .syncOption{flex-basis:100%}
 .excerptDrop{outline:2px solid #7955c2;outline-offset:1px;background:#a886db15}
 .fadeMenu{position:relative;margin:0}
 .fadeMenu summary{padding:9px 11px;border:1px solid #a68fc678;border-radius:9px;cursor:pointer}
@@ -2782,11 +2783,13 @@ function paintQueuedRanges(canvas,source,start,span,color) {
 }
 
 function setBounds(i,a,b) {
-  const sync=usesSyncedBounds(i);
-  const max=sync ? commonMax() : decoded.get(i).duration;
+  const tracks=boundTracks(i);
+  const max=boundLimit(i,tracks);
   a=Math.max(0,Math.min(max,a));
   b=Math.max(a,Math.min(max,b));
-  const tracks=sync ? activeIds : [i];
+  if(editingClipOn(i)&&$('clipEditGroup').checked){
+    clipEdit.syncBoundsChanged=otherClipVersions(clipEdit.clip).some(clip=>clip.start!==a||clip.end!==b);
+  }
   for (const track of tracks) bounds.set(track,[a,b]);
   if(!clipEdit&&inFullscreenEditor()&&activeFullscreenRange?.tracks.includes(i)){
     activeFullscreenRange.from=a;
@@ -3066,7 +3069,7 @@ function paintAll(){
     paintCutGuide(panel,i);
     paintTimeRuler(panel.querySelector('.waveTimeline'),start,span);
     const locked=!!clipEdit&&!editingClipOn(i);
-    for(const control of panel.querySelectorAll('.trackTimes input,.trackTimes button'))control.disabled=locked;
+    for(const control of panel.querySelectorAll('.trackTimes input'))control.disabled=locked;
     panel.querySelector('strong').style.color=col;
     panel.querySelector('.a').value=a.toFixed(2);
     panel.querySelector('.b').value=b.toFixed(2);
@@ -3082,16 +3085,20 @@ async function buildMulti(){activeIds=normalizeResourceOrder(resourceOrder,sourc
   capture75(before);
   if (editingClipOn(i)) status('Bornes ajustées. Clique sur « Appliquer » pour conserver les retouches.');
 };panel.querySelector('button').onclick=safe(async()=>{
-  if(clipEdit&&!editingClipOn(i))return;
-  if (clips[selected]?.source!==i && (selected >= 0 || draftTrack !== i)) {
+  if(clipEdit&&!boundTracks(clipEdit.clip.source).includes(i))return;
+  if (!clipEdit&&clips[selected]?.source!==i && (selected >= 0 || draftTrack !== i)) {
     clearSelection();
     draftTrack = i;
   }
   const clip=trackPlaybackClip(i);
+  if(clipEdit&&!editingClipOn(i)){
+    const version=otherClipVersions(clipEdit.clip).find(item=>item.source===i);
+    if(version)Object.assign(clip,{fi:version.fi,fo:version.fo,name:version.name});
+  }
   await toggleCreatorPlayback(clip);
 });installMarkerTools(panel,c,i);const cutRuler=document.createElement('div');cutRuler.className='cutGuideRuler';cutRuler.hidden=true;panel.querySelector('.waveTimeline').after(cutRuler);
 let gesture, rangeGesture, fadeGesture, lastSelectionClick;
-const trackLimit = () => usesSyncedBounds(i) ? commonMax() : decoded.get(i).duration;
+const trackLimit = () => boundLimit(i);
 c.onkeydown=event=>{
   if (!(event.ctrlKey||event.metaKey)||event.altKey||event.key.toLowerCase()!=='a') return;
   event.preventDefault();
@@ -3484,7 +3491,7 @@ let clipEdit=null;
 const clipEditBar=document.createElement('div');
 clipEditBar.className='clipEditBar';
 clipEditBar.hidden=true;
-clipEditBar.innerHTML='<strong id="clipEditTitle"></strong><button type="button" id="clipEditListen">Écouter la modification</button><button type="button" id="clipEditCancel">Annuler</button><label id="clipEditGroupLabel" hidden><input type="checkbox" id="clipEditGroup"> Appliquer les bornes aux autres versions</label>';
+clipEditBar.innerHTML='<strong id="clipEditTitle"></strong><button type="button" id="clipEditListen">Écouter</button><button type="button" id="clipEditCancel">Annuler</button><label class="syncOption" id="clipEditGroupLabel" hidden><input type="checkbox" id="clipEditGroup"><span><strong>Synchroniser les versions</strong><small>Le début et la fin bougent ensemble dans cette partie.</small></span></label>';
 $('editor').querySelector('h3').after(clipEditBar);
 clipEditBar.querySelector('button').before($('updateClip'));
 $('updateClip').textContent='Appliquer';
@@ -3494,14 +3501,30 @@ function usesSyncedBounds(index) { return !clipEdit&&$('sync').checked&&activeId
 function otherClipVersions(clip) {
   return clip.groupId?clips.filter(item=>item!==clip&&item.groupId===clip.groupId):[];
 }
+function boundTracks(index) {
+  if(editingClipOn(index)&&$('clipEditGroup').checked)return clipEdit.tracks;
+  return usesSyncedBounds(index)?activeIds:[index];
+}
+function boundLimit(index,tracks=boundTracks(index)) {
+  return Math.min(...tracks.map(track=>decoded.get(track)?.duration??decoded.get(index).duration));
+}
+function restoreSiblingBounds() {
+  for(const [source,range] of clipEdit.originalBounds) {
+    if(source===clipEdit.clip.source)continue;
+    if(range)bounds.set(source,range);
+    else bounds.delete(source);
+  }
+}
 function refreshClipEdit() {
   clipEditBar.hidden=!clipEdit;
-  $('sync').disabled=$('add').hidden=!!clipEdit;
+  $('sync').closest('label').hidden=$('add').hidden=!!clipEdit;
+  $('sync').disabled=!!clipEdit;
   $('updateClip').disabled=$('updateClip').hidden=!clipEdit;
   $('clipEditGroupLabel').hidden=!clipEdit||!otherClipVersions(clipEdit.clip).length;
 }
 function closeClipEdit() {
   const {clip,index}=clipEdit;
+  restoreSiblingBounds();
   clipEdit=null;
   stop();
   if(clips[index]===clip)selectIndependent(index,{place:false});
@@ -3513,7 +3536,7 @@ function leaveClipEdit() {
   const [start,end]=bounds.get(clip.source);
   const changed=start!==clip.start||end!==clip.end||
     $('name').value.trim()!==clip.name||Number($('fi').value)!==(clip.fi??prefs.fi)||
-    Number($('fo').value)!==(clip.fo??prefs.fo)||$('clipEditGroup').checked;
+    Number($('fo').value)!==(clip.fo??prefs.fo)||($('clipEditGroup').checked&&clipEdit.syncBoundsChanged);
   if(changed&&!confirm('Abandonner les retouches de cet extrait ? Choisis Annuler pour rester et les appliquer.'))return false;
   closeClipEdit();
   return true;
@@ -3522,9 +3545,18 @@ function startClipEdit(index) {
   if(clipEdit?.index===index)return;
   if(!selectIndependent(index,{place:false}))return;
   const clip=clips[index];
-  clipEdit={clip,index};
-  $('clipEditTitle').textContent='Modification · '+groupName(clip)+' · '+(sources[clip.source].label||sources[clip.source].name);
-  $('clipEditGroup').checked=false;
+  const siblings=otherClipVersions(clip);
+  const tracks=[...new Set([clip,...siblings].map(version=>version.source))];
+  for(const version of siblings)if(version.source!==clip.source)bounds.set(version.source,[version.start,version.end]);
+  const originalBounds=new Map(tracks.map(source=>[source,bounds.get(source)]));
+  clipEdit={clip,index,tracks,originalBounds};
+  $('clipEditTitle').textContent='Modifier · '+groupName(clip)+' · '+(sources[clip.source].label||sources[clip.source].name);
+  $('clipEditGroup').checked=!!siblings.length;
+  const missing=tracks.filter(source=>!activeIds.includes(source));
+  if(missing.length){
+    activeIds.push(...missing);
+    void buildMulti().catch(error=>status(error.message));
+  }
   refreshClips();
   paintAll();
   clipEditBar.scrollIntoView({block:'nearest'});
@@ -3534,6 +3566,13 @@ $('clipEditCancel').onclick=()=>{closeClipEdit();status('Retouches annulées.');
 $('clipEditListen').onclick=safe(async()=>{
   if(clipEdit)await play(await valid(draftClip(clipEdit.clip.source)),0);
 });
+
+$('clipEditGroup').onchange=()=>{
+  if(!clipEdit)return;
+  const {source}=clipEdit.clip;
+  if($('clipEditGroup').checked)setBounds(source,...bounds.get(source));
+  else {restoreSiblingBounds();paintAll()}
+};
 
 function selectIndependent(index,{place=true}={}) {
   if(clipEdit?.index===index)return false;
@@ -3653,15 +3692,14 @@ refreshClips=function(){
       row.className='clipRow';
       row.dataset.clipRow=index;
       row.append(button);
-      if(index===selected&&!clipEdit){
-        const modify=document.createElement('button');
-        modify.type='button';
-        modify.className='clipEditButton';
-        modify.textContent='Modifier';
-        modify.setAttribute('aria-label','Modifier '+clip.name);
-        modify.onclick=()=>startClipEdit(index);
-        row.append(modify);
-      }
+      const modify=document.createElement('button');
+      modify.type='button';
+      modify.disabled=clipEdit?.index===index;
+      modify.className='clipEditButton';
+      modify.textContent='Modifier';
+      modify.setAttribute('aria-label','Modifier '+clip.name);
+      modify.onclick=()=>startClipEdit(index);
+      row.append(modify);
       box.append(row);
     }
     root.append(box);
@@ -3730,7 +3768,7 @@ $('updateClip').onclick=safe(async()=>{
   const name=$('name').value.trim()||old.name;
   const siblingClips=otherClipVersions(old);
   const currentClip=await valid({...old,...trackClip(old.source),name,color:old.color});
-  const updates=$('clipEditGroup').checked
+  const updates=$('clipEditGroup').checked&&edit.syncBoundsChanged
     ? await Promise.all(siblingClips.map(async clip=>[clip,await valid({
       ...clip,start:currentClip.start,end:currentClip.end,
     })])) : [];
@@ -3740,7 +3778,10 @@ $('updateClip').onclick=safe(async()=>{
   before.fadeIn=String(old.fi??prefs.fi);
   before.fadeOut=String(old.fo??prefs.fo);
   const oldBounds=new Map(bounds);
-  oldBounds.set(old.source,[old.start,old.end]);
+  for(const [source,range] of edit.originalBounds) {
+    if(range)oldBounds.set(source,range);
+    else oldBounds.delete(source);
+  }
   before.bounds=JSON.stringify([...oldBounds]);
   const groupName=siblingClips.length?old.groupName:name;
   clips[index]={...currentClip,groupName};
@@ -4363,7 +4404,7 @@ const editorHints=[
   ['#marker75','Ajoute un repère sur la piste au curseur ou au début de la sélection.'],
   ['.markerRuler button','Clique pour placer le curseur au repère. Double-clique pour le renommer.'],
   ['.markerRuler','Double-clique dans la règle pour poser un repère audio.'],
-  ['#sync,label:has(#sync)','Répercute les bornes sur les pistes actives lors d’un nouveau découpage. En modification, utilise l’option Appliquer les bornes aux autres versions.'],
+  ['#sync,label:has(#sync)','Répercute les bornes sur les pistes actives lors d’un nouveau découpage. En modification, utilise Synchroniser les versions.'],
   ['.waveTimeline','Repère le minutage. Pince sur le pavé tactile ou utilise Ctrl/⌘ et la molette pour zoomer sur l’onde.'],
   ['#multi .waveform',selectionHelp+' Près des bords supérieurs de la sélection, glisse une poignée pour régler le fondu (Maj pour affiner).'],
   ['.timeField,#start,#end,#ks,#ke','Règle le début ou la fin en secondes. Valide avec Entrée ou quitte le champ.'],

@@ -2,7 +2,7 @@
 
 Prototype pour les cours d’anglais. Prépare une fiche d’écoute dans l’Atelier et utilise **Record zone**, sous l’éditeur multipiste, pour enregistrer une consigne ou un modèle avec le micro. Clique sur **Afficher les micros** pour autoriser l’accès, puis choisis la source d’entrée, par exemple ton interface MOTU M2. Après la prise, tu peux la réécouter, télécharger le MP3 ou l’ajouter aux pistes. La Record zone accompagne les modes standard, cinéma et plein écran. La synchronisation du découpage est décochée par défaut pour les nouveaux projets.
 
-Dans les nouvelles fiches HTML (MP3 encodé localement), l’élève peut ouvrir **Record zone** pour s’enregistrer, mettre l’enregistrement en pause, se réécouter et télécharger sa prise audio. Le navigateur doit avoir accès au microphone. Pour les fiches hébergées, utilise une adresse HTTPS. L’encodage local utilise [lamejs 1.2.1 / LAME](https://registry.npmjs.org/lamejs/-/lamejs-1.2.1.tgz) sous [GNU LGPL](assets/vendor/lamejs/COPYING). Les prises restent sur l’appareil et une prise à conserver doit être téléchargée avant de fermer la fiche.
+Dans les nouvelles fiches HTML (MP3 encodé localement), l’élève peut ouvrir **Oral** pour s’enregistrer, mettre l’enregistrement en pause, se réécouter et télécharger sa prise audio. Le navigateur doit avoir accès au microphone. Pour les fiches hébergées, utilise une adresse HTTPS. L’encodage local utilise [lamejs 1.2.1 / LAME](https://registry.npmjs.org/lamejs/-/lamejs-1.2.1.tgz) sous [GNU LGPL](assets/vendor/lamejs/COPYING). Les prises restent sur l’appareil et une prise à conserver doit être téléchargée avant de fermer la fiche.
 
 Si le micro ne fournit du son que sur l’un des deux canaux, la Record zone exporte la prise en MP3 mono centré. Une prise avec du son sur les deux canaux conserve sa stéréo.
 
@@ -10,34 +10,55 @@ Si le micro ne fournit du son que sur l’un des deux canaux, la Record zone exp
 
 Les prises restent en mémoire jusqu’au changement de projet ou à la fermeture de la fiche. Sélectionne la meilleure prise pour la réécouter, la télécharger ou la joindre à une remise. L’avertissement de fermeture dépend du navigateur. Sur mobile, sauvegarde avant de changer d’application.
 
-### Préparer et pratiquer
+### Préparer une activité
 
-Dans **Record zone → Listen & Respond**, saisis la consigne et choisis le modèle initial par son nom. Utilise des noms distincts et associe chaque extrait à une zone pour le retrouver dans l’export. La préparation et la durée de réponse sont en secondes. Zéro désactive la minuterie. Elle guide l’entraînement et ne limite pas le nombre de tentatives.
+Dans **Studio oral → Activité de la fiche**, choisis l’objectif de l’élève.
 
-- **Listen & Compare** lit le modèle à la vitesse choisie, attend puis lit la prise. Cliquer sur une zone de la fiche sélectionne aussi son modèle.
-- **Shadowing** démarre le micro et le modèle ensemble. Utilise un casque pour éviter la reprise du modèle au micro.
-- **Role Play** enregistre la réplique après le modèle. Prépare un extrait par tour de parole. Chaque réponse constitue une prise indépendante.
+| Objectif | Exemple | Ce que fait l’élève |
+| --- | --- | --- |
+| **Comparer** · Listen & Compare | « Repeat the sentence. Focus on the stressed words. » | Écouter, répéter, puis écouter le modèle et sa voix à la suite. |
+| **Répondre** · Listen & Respond | « What would you do in London? Give two reasons. » | Écouter la question, enregistrer sa propre réponse et la joindre au travail. |
+
+1. Associe un extrait à une zone du document. Donne un nom distinct à chaque extrait.
+2. Choisis l’extrait dans l’activité et ajoute une consigne si nécessaire. Sous **Minuterie et aides facultatives**, règle le temps de préparation et la durée de prise en secondes. Zéro désactive la limite.
+3. Clique sur **Essayer côté élève**. Cet aperçu permet de tester le parcours sans remise. Exporte ensuite une nouvelle fiche HTML pour distribuer l’activité.
+
+Une fiche préparée s’ouvre sur **Oral**. Sans activité, elle s’ouvre sur **Document**. Les trois onglets séparent la page à annoter, les **Écoutes** et l’enregistrement. La prise reste disponible quand on change d’onglet. Pendant la capture et la conversion, les autres onglets et la remise sont indisponibles.
+
+### Options d’entraînement
+
+- **Parler en même temps** (Shadowing) démarre le micro et le modèle ensemble. Utilise un casque pour éviter la reprise du modèle au micro.
+- **Répondre après l’écoute** (Role Play) démarre une prise après le modèle. Prépare un extrait par tour de parole. Chaque réponse constitue une prise indépendante.
 - Dans la transcription, écris par exemple « I [live] here. ». Les crochets créent des trous. La correction ignore la casse. Le texte peut aussi être dévoilé ligne par ligne. Les réponses se trouvent dans la fiche et servent à l’entraînement.
-- **Word Bank** accepte une expression par ligne. Ajoute une barre verticale puis le nom exact d’un extrait pour associer un son, par exemple « chorus | Refrain ».
+- Le lexique accepte une expression par ligne. Ajoute une barre verticale puis le nom exact d’un extrait pour associer un son, par exemple « chorus | Refrain ».
 - Ajoute un critère d’autoévaluation par ligne. Les critères cochés peuvent accompagner la prise.
 
 ### Remettre et écouter
 
-Sur une nouvelle fiche HTML, choisis **Rendre mon travail**, puis coche l’option pour joindre la prise et les critères cochés. Nom, prénom et classe sont alors requis. Sans cette option, la remise habituelle reste disponible. Le MP3 joint devient une source audio dans le fichier .motif. Aucun envoi automatique. Le fichier contient des données personnelles et doit être transmis par le canal prévu par l’établissement. Réexporte les anciennes fiches pour obtenir ces fonctions.
+Après une réponse, **Joindre ma réponse** ouvre la remise avec la prise choisie cochée. Le bouton général **Rendre mon travail** laisse cette case décochée. Vérifie le contenu affiché avant de télécharger le fichier. Le nom, le prénom et la classe sont requis pour joindre la voix. Le bouton **Autres options** permet aussi de récupérer le MP3 seul.
+
+La remise .motif contient la prise jointe comme source audio. Aucun envoi automatique. Le fichier contient des données personnelles et doit être transmis par le canal prévu par l’établissement. Réexporte les anciennes fiches pour obtenir ces fonctions.
 
 Dans l’Atelier, ouvre **Remises orales** sous la Record zone et sélectionne plusieurs fichiers .motif. Choisis une réponse dans la liste ou passe à la suivante. Pour la retravailler, ouvre sa remise comme projet. Évite de redistribuer un travail nominatif.
 
 ### Son en mode Avancé
 
-Le gain numérique de la Record zone va de −24 à +18 dB. Règle d’abord le niveau matériel. Les alertes de niveau sont indicatives. Un signal déjà écrêté ne peut pas être récupéré.
+**Réglages du micro** permet de doser le gain numérique de −24 à +18 dB. Règle d’abord le niveau matériel. Les alertes de niveau sont indicatives. Un signal déjà écrêté ne peut pas être récupéré.
 
-Après **Ajouter aux pistes**, ouvre **FX · Voix** sur la piste. Ajuste graves, présence, aigus, compression, saturation et sortie, puis clique sur **Appliquer à la piste**. Pour comparer à l’original, coche **Désactiver les effets** puis applique. **MP3 de la piste** exporte les derniers réglages appliqués. La prise de la Record zone garde le son enregistré avant ces effets.
+**Retour casque** permet de s’entendre avant et pendant une prise. Branche d’abord un casque, baisse son volume et évite de cumuler le retour matériel d’une interface et celui du navigateur. Le volume du retour est indépendant de la prise. Le retour est coupé à la fin de la prise. Sa latence dépend du navigateur et du matériel.
 
-Le projet conserve la source et les paramètres, sans dupliquer l’audio traité. Les effets utilisent Web Audio à l’application et à la réouverture. Le rendu peut prendre du temps et de la mémoire sur les longues pistes. Les extraits préparés intègrent le traitement. Avec la qualité originale, le lecteur le recalcule localement.
+Après **Ajouter aux pistes**, ouvre **FX · Voix**. **Écouter en boucle** lit la sélection ou la piste entière. Ajuste graves, présence, aigus, compression, saturation et sortie en direct. **Original** permet d’écouter le son sans traitement. **MP3 de la piste** utilise les réglages courants. **Appliquer à la piste** mémorise les réglages dans le projet pour les extraits et la fiche. La prise initiale reste disponible dans la Record zone.
+
+Dans la **Console de mixage**, les pistes actives partent ensemble du début. Règle volume, panoramique et niveau général pendant l’écoute. **Muet** coupe une piste et **Solo** isole les pistes choisies. L’export du mix produit un MP3 stéréo distinct à 192 kbit/s. Ces réglages de mixage sont mémorisés dans le projet et concernent uniquement la console et son export. Les extraits de la fiche continuent à se lire séparément.
+
+Le projet conserve la source et les paramètres, sans dupliquer l’audio traité. Les effets utilisent Web Audio. Le rendu peut prendre du temps et de la mémoire sur les longues pistes. Les extraits préparés intègrent le traitement. Avec la qualité originale, le lecteur le recalcule localement.
 
 ### Validation
 
-Exécuter `node --test`. Le parcours facultatif `python3 tests/pattern-browser.py` utilise Playwright Python et Chromium (variable CHROMIUM si nécessaire). Il simule le micro, ouvre le projet exemple, teste le traitement, exporte une fiche et vérifie hors ligne la correspondance entre MP3 et remise. Ces outils de test ne font pas partie de l’application.
+Lance `node --test`. Deux parcours facultatifs utilisent Playwright Python et Chromium (variable CHROMIUM si nécessaire). Ces outils de test ne font pas partie de l’application.
+
+- `python3 tests/pattern-browser.py` simule le micro, ouvre le projet exemple, teste le traitement, exporte les deux types d’activités et vérifie hors ligne la correspondance entre MP3 et remise.
+- `python3 tests/mix-browser.py` vérifie le transport, les réglages en direct, le panoramique du MP3 et la réouverture des réglages.
 
 ## Lire et annoter sur tablette ou téléphone
 

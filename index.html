@@ -567,6 +567,7 @@ function startZoneDrag(node,handle,zone,index,page,position,event) {
     paintZoneSelection();
     return;
   }
+  if(zone.c!==selected&&!leaveClipEdit())return;
   const resize=event.target===handle;
   if(resize||!selectedZones.has(zone)) selectOnlyZone(zone);
   zoneSelected=index;
@@ -619,7 +620,7 @@ e.preventDefault();let [x,y]=snapPoint94(el,p,...pos(e),e),z={p,x,y,w:0,h:0,c:se
   const instruction='Trace un rectangle sur la page pour « '+clips[selected].name+' ».';
   $('placementHint').textContent=instruction;
   status(instruction);
-};$('remove').onclick=()=>{if(zoneSelected>=0||selectedZones.size){zones=zones.filter((z,i)=>i!==zoneSelected&&!selectedZones.has(z));selectedZones.clear();zoneSelected=-1;render()}};$('assign').onclick=()=>assignClipToZone(selected,zoneSelected);$('preview').onclick=()=>{stop();preview=!preview;$('preview').textContent=preview?'Retour édition':'Prévisualiser';render()};$('theme').onclick=()=>document.body.classList.toggle('dark');function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}let studentMarks=null;function project(){return {rhythmGrid,markersVisible,lastCutGroup,pages,sources,clips,zones,resourceOrder,studentMarks,reader:{...readerOptions},documentParts,pageParts,legacyDocumentParts,analysisSource,sync:$('sync').checked,title:$('projectName').value}}function filename(ext,title=$('projectName').value){let n=prompt('Nom du fichier', title||'Mon document MOTIF');if(n===null)return null;n=n.trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\.(motif|html)$/i,'');if(!n)return null;return n+ext}$('save').onclick=()=>{let n=filename('.motif');if(n)download(n,JSON.stringify(project()),'application/json')};$('load').onchange=safe(async()=>{stop();let p=JSON.parse(await $('load').files[0].text());({pages,sources,clips,zones}=p);$('projectName').value=p.title||'';bufferCache.clear();selected=-1;zoneSelected=-1;refreshSources();refreshClips();render();if(sources.length)await waveform(true)});
+};$('remove').onclick=()=>{if(zoneSelected>=0||selectedZones.size){zones=zones.filter((z,i)=>i!==zoneSelected&&!selectedZones.has(z));selectedZones.clear();zoneSelected=-1;render()}};$('assign').onclick=()=>assignClipToZone(selected,zoneSelected);$('preview').onclick=()=>{stop();preview=!preview;$('preview').textContent=preview?'Retour édition':'Prévisualiser';render()};$('theme').onclick=()=>document.body.classList.toggle('dark');function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}let studentMarks=null;function project(){return {rhythmGrid,markersVisible,lastCutGroup,pages,sources,clips,zones,resourceOrder,studentMarks,reader:{...readerOptions},documentParts,pageParts,legacyDocumentParts,analysisSource,sync:$('sync').checked,title:$('projectName').value}}function filename(ext,title=$('projectName').value){let n=prompt('Nom du fichier', title||'Mon document MOTIF');if(n===null)return null;n=n.trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\.(motif|html)$/i,'');if(!n)return null;return n+ext}$('save').onclick=safe(()=>{requireAppliedClipEdit();let n=filename('.motif');if(n)download(n,JSON.stringify(project()),'application/json')});$('load').onchange=safe(async()=>{stop();let p=JSON.parse(await $('load').files[0].text());({pages,sources,clips,zones}=p);$('projectName').value=p.title||'';bufferCache.clear();selected=-1;zoneSelected=-1;refreshSources();refreshClips();render();if(sources.length)await waveform(true)});
 for (const shareMenu of document.querySelectorAll('header .motifShare')) {
   const shareChoices=shareMenu.querySelector('.motifShareChoices');
   shareMenu.addEventListener('toggle',()=>{
@@ -645,8 +646,11 @@ for (const shareMenu of document.querySelectorAll('header .motifShare')) {
 }
 
 $('saveBrowser').onclick=safe(async()=>{
+  requireAppliedClipEdit();
   if (!populated()) throw Error('Ajoute un document ou un audio à sauvegarder.');
-  if (await saveLocal(true)) status('Projet sauvegardé. Retrouve-le dans les projets récents à l’accueil.');
+  if (await saveLocal(true)) status(workspaceWrite.conflictCopy
+    ? 'Copie sauvegardée. Retrouve-la dans les projets récents à l’accueil.'
+    : 'Projet sauvegardé. Retrouve-le dans les projets récents à l’accueil.');
 });
 
 function isStudentSubmission(marks) {
@@ -661,6 +665,7 @@ function studentDistributionProject(data=project()) {
 }
 
 function checkStudentExport() {
+  requireAppliedClipEdit();
   if (!pages.length||!zones.length) throw Error('Ajoute un document et au moins une zone.');
   if (zones.some(zone=>!clips[zone.c]||!pages[zone.p])) throw Error('Une zone est invalide. Vérifie les associations.');
 }
@@ -3081,6 +3086,7 @@ function observeTimeRulers(panel) {
 }
 
 function paintAll(){
+  updateClipEditStatus();
   const start=viewStart(),span=viewSpan();
   for(const i of activeIds){
     const c=$('multi').querySelector('[data-wave="'+i+'"]'),buf=decoded.get(i);
@@ -3532,7 +3538,7 @@ let clipEdit=null;
 const clipEditBar=document.createElement('div');
 clipEditBar.className='clipEditBar';
 clipEditBar.hidden=true;
-clipEditBar.innerHTML='<strong id="clipEditTitle"></strong><button type="button" id="clipEditListen">Écouter</button><button type="button" id="clipEditCancel">Annuler</button><label class="syncOption" id="clipEditGroupLabel" hidden><input type="checkbox" id="clipEditGroup"><span><strong>Synchroniser les versions</strong><small>Le début et la fin bougent ensemble dans cette partie.</small></span></label>';
+clipEditBar.innerHTML='<strong id="clipEditTitle"></strong><button type="button" id="clipEditListen">Écouter</button><button type="button" id="clipEditCancel">Annuler</button><label class="syncOption" id="clipEditGroupLabel" hidden><input type="checkbox" id="clipEditGroup"><span><strong>Synchroniser les versions</strong><small>Le début et la fin bougent ensemble dans cette partie.</small></span></label><small id="clipEditStatus" role="status" hidden>Retouche non appliquée</small>';
 $('editor').querySelector('h3').after(clipEditBar);
 clipEditBar.querySelector('button').before($('updateClip'));
 $('updateClip').textContent='Appliquer';
@@ -3557,6 +3563,7 @@ function restoreSiblingBounds() {
   }
 }
 function refreshClipEdit() {
+  updateClipEditStatus();
   clipEditBar.hidden=!clipEdit;
   $('sync').closest('label').hidden=$('add').hidden=!!clipEdit;
   $('sync').disabled=!!clipEdit;
@@ -3571,17 +3578,29 @@ function closeClipEdit() {
   if(clips[index]===clip)selectIndependent(index,{place:false});
   else refreshClips();
 }
-function leaveClipEdit() {
-  if(!clipEdit)return true;
+function clipEditHasChanges() {
+  if(!clipEdit)return false;
   const {clip}=clipEdit;
-  const [start,end]=bounds.get(clip.source);
-  const changed=start!==clip.start||end!==clip.end||
+  const [start,end]=bounds.get(clip.source)??[clip.start,clip.end];
+  return start!==clip.start||end!==clip.end||
     $('name').value.trim()!==clip.name||Number($('fi').value)!==(clip.fi??prefs.fi)||
     Number($('fo').value)!==(clip.fo??prefs.fo)||($('clipEditGroup').checked&&clipEdit.syncBoundsChanged);
-  if(changed&&!confirm('Abandonner les retouches de cet extrait ? Choisis Annuler pour rester et les appliquer.'))return false;
+}
+function updateClipEditStatus() {
+  const pending=!!clipEditHasChanges();
+  $('clipEditStatus').hidden=!pending;
+  $('localSave')?.toggleAttribute('hidden',pending);
+}
+function leaveClipEdit() {
+  if(!clipEdit)return true;
+  if(clipEditHasChanges()&&!confirm('Abandonner la retouche ? Pour la conserver, reviens à l’extrait et clique sur Appliquer.'))return false;
   closeClipEdit();
   return true;
 }
+function requireAppliedClipEdit() {
+  if(clipEditHasChanges())throw Error('Applique ou annule la retouche en cours avant de continuer.');
+}
+for(const field of ['name','fi','fo'])$(field).addEventListener('input',updateClipEditStatus);
 function startClipEdit(index) {
   if(clipEdit?.index===index)return;
   if(!selectIndependent(index,{place:false}))return;
@@ -3835,6 +3854,7 @@ $('updateClip').onclick=safe(async()=>{
   paintTransport();
   capture75(before);
   status('Extrait modifié · zones conservées.');
+  void saveLocal();
 });
 // Convert older grouped versions while preserving existing zone indices.
 async function openProject(file) {
@@ -3857,7 +3877,7 @@ async function openProject(file) {
       next.clips.push(...tracks.slice(1).map(convert));
     }
     await applyProject(next);
-    workspaceId = uid();
+    setWorkspaceId(uid());
     lastSignature = null;
     editorView();
     await saveLocal(true);
@@ -3996,7 +4016,7 @@ $('renameClip').onclick=()=>renameExcerpt(selected);
 
 function deleteExcerpt(index) {
   const clip=clips[index];
-  if (!clip) return;
+  if (!clip||!leaveClipEdit()) return;
   const linked=zones.filter(zone=>zone.c===index).length;
   if (linked && !confirm('Supprimer « '+clip.name+' » et les '+linked+' zone(s) associée(s) ?')) return;
   if (sameTransport(clip)) stop();
@@ -4016,7 +4036,7 @@ $('deleteClip').onclick=()=>deleteExcerpt(selected);
 
 function assignClipToZone(clipIndex,zoneIndex) {
   const clip=clips[clipIndex], zone=zones[zoneIndex];
-  if (!clip || !zone) return;
+  if (!clip||!zone||(clipIndex!==selected&&!leaveClipEdit()))return;
   zone.c=clipIndex;
   zone.color=clip.color||colorFor(clip.source);
   selected=clipIndex;
@@ -4265,7 +4285,7 @@ $('pages').addEventListener('drop',event=>{
   assignClipToZone(draggedClip,Number(target.dataset.zone));
   draggedClip=null;
 });
-function pasteZone(z){if(!z||!pages[z.p]||!clips[z.c])return;let copy={...z,x:Math.min(1-z.w,z.x+.015),y:Math.min(1-z.h,z.y+.015)};zones.push(copy);zoneSelected=zones.length-1;selected=copy.c;drawing=false;refreshClips();render();status('Zone dupliquée')}
+function pasteZone(z){if(!z||!pages[z.p]||!clips[z.c]||(z.c!==selected&&!leaveClipEdit()))return;let copy={...z,x:Math.min(1-z.w,z.x+.015),y:Math.min(1-z.h,z.y+.015)};zones.push(copy);zoneSelected=zones.length-1;selected=copy.c;drawing=false;refreshClips();render();status('Zone dupliquée')}
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||document.body.classList.contains('homeMode')||document.querySelector('dialog[open]'))return;
   const selector='details[open]';
@@ -4822,36 +4842,82 @@ function database(){return dbPromise??=new Promise((resolve,reject)=>{try{let r=
 async function dbOp(mode,fn){let db=await database();return new Promise((resolve,reject)=>{let tx=db.transaction('projects',mode),r=fn(tx.objectStore('projects'));tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(tx.error||r.error||Error('Stockage indisponible'))})}
 function signature(){return JSON.stringify([rhythmGrid,markersVisible,lastCutGroup,studentMarks,readerOptions,resourceOrder,$('projectName').value,pages.map(x=>x.length),sources.map(x=>[x.name,x.label,x.data.length,x.markers,x.form93]),clips,zones,documentParts,pageParts,legacyDocumentParts,analysisSource,$('sync').checked])}let prevPages=[],prevAudio=[];function changed(sig){return sig!==lastSignature||pages.some((p,i)=>p!==prevPages[i])||sources.some((s,i)=>s.data!==prevAudio[i])}
 let pendingSaves=0;
+let workspaceWrite={id:null,revision:null};
+function setWorkspaceId(id,revision=null){
+  workspaceId=id;
+  workspaceWrite={id,revision};
+}
+function projectRevision(record){
+  return record?(record.revision??record.updated):null;
+}
+async function updateProjectRecord(id,revise){
+  const db=await database();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('projects','readwrite');
+    const store=tx.objectStore('projects');
+    const lookup=store.get(id);
+    let next;
+    lookup.onsuccess=()=>{
+      try{
+        next=revise(lookup.result);
+        if(next)store.put(next);
+      }catch(error){
+        tx.abort();
+        reject(error);
+      }
+    };
+    tx.oncomplete=()=>resolve(next);
+    tx.onabort=()=>reject(tx.error||Error('Stockage indisponible'));
+  });
+}
 function saveLocal(force=false){
   if(!populated())return Promise.resolve(true);
   const sig=signature(),modified=changed(sig);
   if(!force&&!modified)return writeQueue;
-  workspaceId??=uid();
-  const id=workspaceId,data=structuredClone(project());
-  const record={id,title:data.title||'Projet sans titre',updated:Date.now(),data};
+  if(!workspaceId)setWorkspaceId(uid());
+  const target=workspaceWrite,data=structuredClone(project());
+  const snapshot={title:data.title||'Projet sans titre',updated:Date.now(),data,revision:uid()};
   lastSignature=sig;prevPages=pages.slice();prevAudio=sources.map(s=>s.data);
   indicator.textContent='Enregistrement local…';
   pendingSaves++;
   writeQueue=writeQueue.catch(()=>{}).then(async()=>{
     try{
-      const existing=await dbOp('readonly',store=>store.get(id));
-      if(existing){
-        record.previous=modified?{updated:existing.updated,data:existing.data}:existing.previous;
-      }
-      try{await dbOp('readwrite',store=>store.put(record))}
+      // The comparison and write share one transaction across tabs.
+      const write=(keepPrevious)=>updateProjectRecord(target.id,existing=>{
+        if(projectRevision(existing)!==target.revision){
+          return {...snapshot,id:uid(),conflictCopy:true};
+        }
+        const record={...snapshot,id:target.id};
+        if(existing?.conflictCopy)record.conflictCopy=true;
+        if(existing&&keepPrevious){
+          record.previous=modified?{updated:existing.updated,data:existing.data}:existing.previous;
+        }
+        return record;
+      });
+      let record;
+      try{record=await write(true)}
       catch(error){
-        if(error.name!=='QuotaExceededError'||!record.previous)throw error;
-        delete record.previous;
-        await dbOp('readwrite',store=>store.put(record));
+        if(error.name!=='QuotaExceededError')throw error;
+        record=await write(false);
       }
-      if(workspaceId===id){
+      const forked=record.id!==target.id;
+      target.id=record.id;
+      target.revision=record.revision;
+      target.conflictCopy=record.conflictCopy;
+      if(workspaceWrite===target){
+        workspaceId=record.id;
         const time=new Date(record.updated).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-        indicator.textContent='Enregistré sur cet appareil à '+time;
+        indicator.textContent=record.conflictCopy?'Copie locale enregistrée à '+time:'Enregistré sur cet appareil à '+time;
+        if(forked){
+          const message='Projet modifié dans une autre fenêtre. Tes changements sont conservés dans une copie locale.';
+          status(message);
+          $('homeNotice').textContent=message;
+        }
         saveRecovery.hidden=true;
       }
       return true;
     }catch(error){
-      if(workspaceId===id){
+      if(workspaceWrite===target){
         lastSignature=null;
         indicator.textContent='Sauvegarde locale impossible';
         saveRecovery.hidden=false;
@@ -4864,7 +4930,7 @@ function saveLocal(force=false){
 }
 function editorView(){document.body.classList.remove('homeMode');home.hidden=true;paintTransport()}
 async function homeView(){if(!leaveClipEdit())return;if(preview)$('preview').click();stop();await saveLocal();document.body.classList.add('homeMode');home.hidden=false;$('homeResume').hidden=!populated();await library()}
-async function resetWorkspace(){if(preview)$('preview').click();await applyProject(await prepareProject({pages: [], sources: [], clips: [], zones: [], title: ''}));workspaceId=null;lastSignature=null;prevPages=[];prevAudio=[];draftTrack=null;drawing=false;$('fi').value=prefs.fi;$('fo').value=prefs.fo;indicator.textContent='Nouveau projet'}
+async function resetWorkspace(){if(preview)$('preview').click();await applyProject(await prepareProject({pages: [], sources: [], clips: [], zones: [], title: ''}));setWorkspaceId(null);lastSignature=null;prevPages=[];prevAudio=[];draftTrack=null;drawing=false;$('fi').value=prefs.fi;$('fo').value=prefs.fo;indicator.textContent='Nouveau projet'}
 async function guard(fn){if(navBusy)return;navBusy=true;try{return await fn()}catch(e){alert(e.message||String(e))}finally{navBusy=false}}
 async function preserve(){if(!leaveClipEdit())return false;return await saveLocal()||confirm('La sauvegarde locale a échoué. Continuer sans sauvegarde locale ?')}
 async function library(){
@@ -4891,7 +4957,7 @@ async function library(){
       title.title='Double-clic ou F2 pour renommer';
       title.setAttribute('aria-keyshortcuts','F2');
       const info=document.createElement('small');
-      info.textContent=new Date(record.updated).toLocaleString('fr-FR')+' · '+record.data.clips.length+' extrait(s)';
+      info.textContent=new Date(record.updated).toLocaleString('fr-FR')+' · '+record.data.clips.length+' extrait(s)'+(record.conflictCopy?' · Copie (édition simultanée)':'');
       const tools=document.createElement('div');
       tools.className='projectTools';
       let editingTitle=false;
@@ -4917,12 +4983,15 @@ async function library(){
               $('homeNotice').textContent='Renommage non sauvegardé. Télécharge une copie .motif depuis l’atelier.';
               return;
             }
+            if(workspaceId!==record.id){await library();return}
           }else{
             await writeQueue;
-            const latest=await dbOp('readonly',store=>store.get(record.id));
-            if(!latest)throw Error('Ce projet est introuvable dans la bibliothèque locale.');
-            latest.title=latest.data.title=name;
-            await dbOp('readwrite',store=>store.put(latest));
+            await updateProjectRecord(record.id,latest=>{
+              if(!latest)throw Error('Ce projet est introuvable dans la bibliothèque locale.');
+              latest.title=latest.data.title=name;
+              latest.revision=uid();
+              return latest;
+            });
           }
           record.title=name;
           title.textContent=name;
@@ -4944,7 +5013,7 @@ async function library(){
         const next=await prepareProject(fresh.data);
         if(!await preserve())return;
         await applyProject(next);
-        workspaceId=record.id;
+        setWorkspaceId(record.id,projectRevision(fresh));
         lastSignature=signature();prevPages=pages.slice();prevAudio=sources.map(source=>source.data);
         editorView();
         indicator.textContent='Projet ouvert';
@@ -4953,7 +5022,7 @@ async function library(){
         if(!await preserve())return;
         const copy=await prepareProject({...record.previous.data,title:record.title+' — récupération'});
         await applyProject(copy);
-        workspaceId=uid();lastSignature=null;saveRecovery.hidden=true;
+        setWorkspaceId(uid());lastSignature=null;saveRecovery.hidden=true;
         editorView();await saveLocal();
       });
       const duplicate=()=>guard(async()=>{
@@ -5002,7 +5071,8 @@ window.addEventListener('drop',e=>{if(!hasFiles(e)||!document.body.classList.con
 function toggleTheme(){prefs.theme=document.body.classList.contains('dark')?'light':'dark';applyTheme();persistPrefs()}$('theme').onclick=$('homeTheme').onclick=toggleTheme;
 $('homeSettings').onclick=()=>{let d=document.createElement('dialog');d.innerHTML='<h3>Paramètres</h3><label><input id="prefIntro" type="checkbox"> Animation de démarrage</label><label>Fondu entrée (s) <input id="prefFi" type="number" min="0" max="10" step="0.05"></label><label>Fondu sortie (s) <input id="prefFo" type="number" min="0" max="10" step="0.05"></label><p><small>Les fondus par défaut concernent les nouveaux projets.</small></p><button class="primary">Enregistrer</button>';document.body.append(d);d.querySelector('#prefIntro').checked=prefs.intro;d.querySelector('#prefFi').value=prefs.fi;d.querySelector('#prefFo').value=prefs.fo;d.querySelector('button').onclick=()=>{prefs={intro:d.querySelector('#prefIntro').checked,fi:Math.max(0,Math.min(10,+d.querySelector('#prefFi').value)),fo:Math.max(0,Math.min(10,+d.querySelector('#prefFo').value))};persistPrefs();applyTheme();d.close()};d.onclose=()=>d.remove();d.showModal()};
 $('homeAbout').onclick=()=>{const d=document.createElement('dialog');d.className='motifAbout';d.innerHTML=`<div class="homeBrand"><img src="./assets/brand/motif-symbol.svg" alt="">Motif<span>.</span></div><p>MOTIF est un atelier de création de documents interactifs né des besoins de terrain en éducation musicale. Il vise à faciliter l’accès aux ressources sonores et à favoriser l’autonomie des élèves.</p><h3>Conception et direction du projet</h3><p><b>Cian Reid</b><br>Professeur d’éducation musicale et de chant choral<br>Formateur académique au numérique éducatif · Académie de Versailles<br>Membre du GEP de l’académie de Versailles</p><p>Développement assisté par intelligence artificielle. Projet personnel indépendant, sans validation institutionnelle revendiquée.</p><h3>Nos engagements</h3><p>Gratuité, absence de compte obligatoire, traitement local des ressources, autonomie des exports et pérennité des productions.</p><h3>Historique des versions</h3><p><b>0.9.9</b> — Repères de découpage, grille rythmique et récupération des sauvegardes.<br><b>0.9.9</b> — Timeline avec zoom, fondus sur la forme d’onde, modes cinéma et plein écran, et création de plusieurs extraits en une passe.<br>Nouvelle identité visuelle — Logo, icônes et animation de démarrage.<br><b>0.6</b> — Visite guidée interactive, accueil, bibliothèque de projets récents, sauvegarde automatique et personnalisation de l’atelier.<br><b>0.5</b> — Fiabilisation de la lecture audio et glisser-déposer des ressources et projets.<br><b>0.4</b> — Identité visuelle de MOTIF et amélioration du lecteur audio.<br><b>0.3</b> — Gestion multipiste, synchronisation des extraits, versions chantées et instrumentales, raccourcis clavier.<br><b>0.2</b> — Découpage audio sur forme d’onde et personnalisation des fondus.<br><b>0.1</b> — Création de documents interactifs associant PDF et extraits sonores.</p><p><small>Conçu par Cian Reid · 2026. Licence de diffusion à définir.</small></p><button class="primary">Fermer</button>`;document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()};
-setInterval(()=>{if(!document.body.classList.contains('homeMode')&&!dropBusy&&!navBusy)saveLocal()},2500);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!navBusy)saveLocal()});window.addEventListener('beforeunload',e=>{if(populated()&&(pendingSaves||changed(signature()))){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(document.body.classList.contains('homeMode')&&!e.target.closest('dialog,#editorContextMenu,#homeLibrary')&&!['Enter',' ','Tab'].includes(e.key))e.stopImmediatePropagation()},true);homeView();
+setInterval(()=>{if(!document.body.classList.contains('homeMode')&&!dropBusy&&!navBusy)saveLocal()},2500);document.addEventListener('visibilitychange',()=>{if(document.hidden&&!navBusy)saveLocal()});window.addEventListener('beforeunload',e=>{if(clipEditHasChanges()){e.preventDefault();e.returnValue=''}
+else if(populated()&&(pendingSaves||changed(signature()))){e.preventDefault();e.returnValue=''}});document.addEventListener('keydown',e=>{if(document.body.classList.contains('homeMode')&&!e.target.closest('dialog,#editorContextMenu,#homeLibrary')&&!['Enter',' ','Tab'].includes(e.key))e.stopImmediatePropagation()},true);homeView();
 
 // V0.7 — guided tour of the actual editor, without modifying project data.
 function openEditShortcuts(){openGuide('shortcuts')}
@@ -5915,7 +5985,8 @@ function keepPreviewAnnotations(frame) {
   return button;
 }
 
-$('preview').onclick=()=>{
+$('preview').onclick=safe(()=>{
+ requireAppliedClipEdit();
  if(!pages.length){alert('Ajoute un document avant de prévisualiser.');return}stop();
  const d=document.createElement('dialog');
  d.className='studentPreviewDialog';
@@ -6028,7 +6099,7 @@ $('preview').onclick=()=>{
  });
  d.showModal();
  loadPreview();
-};
+});
 if(typeof window.motifReturnToMenu!=='function'){
   const recentStudentKey='last-student-worksheet';
   const openStudentButton=document.createElement('button');

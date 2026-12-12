@@ -263,7 +263,6 @@ body.dark .creatorFooter #transportToggle{color:#0f2f39}
 .excerptHeading .clipGroupTitle,.excerptHeading .clipGroupInput{min-width:0;overflow-wrap:anywhere}
 #clips .clipRow{min-width:0;display:flex;align-items:center;gap:4px}
 #clips .clipRow [data-clip]{flex:1;min-width:0}
-#clips .clipEditButton{width:auto;flex:none;padding:6px 8px}
 .clipEditBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:10px;border:1px solid #87c6cd;border-radius:12px;background:var(--card,#edfbfc)}
 .clipEditBar[hidden],.syncOption[hidden]{display:none}
 .clipEditBar strong{flex:1 1 220px}
@@ -3776,7 +3775,7 @@ function makePlayer(p,footer){
   }
  }
  document.addEventListener('keydown',keyboard);
- audio.addEventListener('stalled',()=>{if(ready)message('Chargement audio ralenti…')});audio.addEventListener('playing',()=>message(''));let timer=setInterval(paint,100);return {stop,dispose(){disposed=true;stop();clearInterval(timer);cache.clear();document.removeEventListener('keydown',keyboard);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',finish)},select(i){base=p.clips[i];if(!base)return;q('.version').replaceChildren(...versions(base).map((v,i)=>new Option(v.label||p.sources[v.source].name,i)));q('.version').hidden=versions(base).length<2;q('.version').style.display=versions(base).length<2?'none':'inline-block';q('.version').value='0';q('strong').textContent=base.name;footer.style.display='flex';load(base)}}
+ audio.addEventListener('stalled',()=>{if(ready)message('Chargement audio ralenti…')});audio.addEventListener('playing',()=>message(''));let timer=setInterval(paint,100);return {stop,dispose(){disposed=true;stop();clearInterval(timer);cache.clear();document.removeEventListener('keydown',keyboard);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',finish)},select(i){const next=p.clips[i];if(!next)return;if(base===next&&(ready||loading)){q('.toggle').click();return}base=next;q('.version').replaceChildren(...versions(base).map((v,i)=>new Option(v.label||p.sources[v.source].name,i)));q('.version').hidden=versions(base).length<2;q('.version').style.display=versions(base).length<2?'none':'inline-block';q('.version').value='0';q('strong').textContent=base.name;footer.style.display='flex';load(base)}}
 }
 
 let previewPlayer;const footer=document.createElement('footer');footer.className='studentFooter';document.body.append(footer);const oldPreview=$('preview').onclick;$('preview').onclick=()=>{if(previewPlayer){previewPlayer.dispose();previewPlayer=null}oldPreview();document.body.classList.toggle('studentMode',preview);if(preview)previewPlayer=makePlayer(project(),footer)};
@@ -5005,19 +5004,14 @@ refreshClips=function(){
       labelClipButton(button,clip,ids.length);
       button.dataset.clip=index;
       button.draggable=true;
-      button.onclick=()=>selectIndependent(index);
+      button.onclick=safe(async()=>{
+        if(selected!==index)selectIndependent(index);
+        if(selected===index)await toggleCreatorPlayback(trackPlaybackClip(clip.source));
+      });
       const row=document.createElement('div');
       row.className='clipRow';
       row.dataset.clipRow=index;
       row.append(button);
-      const modify=document.createElement('button');
-      modify.type='button';
-      modify.disabled=clipEdit?.index===index;
-      modify.className='clipEditButton';
-      modify.textContent='Modifier';
-      modify.setAttribute('aria-label','Modifier '+clip.name);
-      modify.onclick=()=>startClipEdit(index);
-      row.append(modify);
       box.append(row);
     }
     root.append(box);
@@ -5401,11 +5395,7 @@ document.addEventListener('contextmenu',event=>{
     const clip=clips[Number(excerpt.dataset.clip)];
     if (!clip) return;
     showEditorMenu(event,[
-      ['Modifier le découpage',()=>{
-        selectIndependent(Number(excerpt.dataset.clip));
-        $('editor').scrollIntoView({block:'nearest'});
-        $('multi').querySelector('[data-wave="'+clip.source+'"]')?.focus({preventScroll:true});
-      }],
+      ['Modifier',()=>startClipEdit(Number(excerpt.dataset.clip))],
       ['Renommer l’extrait',()=>renameExcerpt(Number(excerpt.dataset.clip))],
       ['Copier l’extrait',()=>copyEditorItem('clip',clip)],
       ['Coller l’extrait',()=>pasteEditorItem('clip'),editorClipboard?.type==='clip'],
@@ -5737,7 +5727,7 @@ const editorHints=[
   ['#v7Norm','Ajuste le volume maximal de l’extrait.'],
   ['#v7Speed','Règle la vitesse d’écoute.'],
   ['#v7Quality','Auto prépare les extraits pour la tablette quand ils restent assez légers. Si le WAV grossit trop la fiche, MOTIF garde l’audio d’origine.'],
-  ['.clipEditButton,#updateClip','Sélectionne une version, puis clique sur Modifier. Retouche les bornes ou les fondus, écoute le résultat, puis clique sur Appliquer. Les zones restent associées.'],
+  ['#clips,#updateClip','Fais un clic droit sur une version puis choisis Modifier. Retouche les bornes ou les fondus, écoute le résultat, puis clique sur Appliquer. Les zones restent associées.'],
   ['#add','Crée un extrait par piste active avec les bornes actuelles.'],
   ['#newClip','Commence une nouvelle sélection audio.'],
   ['#placeClip','Va sur la fiche pour tracer une zone liée à l’extrait sélectionné.'],

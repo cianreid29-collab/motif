@@ -6,6 +6,39 @@ Dans les nouvelles fiches HTML (MP3 encodé localement), l’élève peut ouvrir
 
 Si le micro ne fournit du son que sur l’un des deux canaux, la Record zone exporte la prise en MP3 mono centré. Une prise avec du son sur les deux canaux conserve sa stéréo.
 
+## Atelier oral
+
+Les prises restent en mémoire jusqu’au changement de projet ou à la fermeture de la fiche. Sélectionne la meilleure prise pour la réécouter, la télécharger ou la joindre à une remise. L’avertissement de fermeture dépend du navigateur. Sur mobile, sauvegarde avant de changer d’application.
+
+### Préparer et pratiquer
+
+Dans **Record zone → Listen & Respond**, saisis la consigne et choisis le modèle initial par son nom. Utilise des noms distincts et associe chaque extrait à une zone pour le retrouver dans l’export. La préparation et la durée de réponse sont en secondes. Zéro désactive la minuterie. Elle guide l’entraînement et ne limite pas le nombre de tentatives.
+
+- **Listen & Compare** lit le modèle à la vitesse choisie, attend puis lit la prise. Cliquer sur une zone de la fiche sélectionne aussi son modèle.
+- **Shadowing** démarre le micro et le modèle ensemble. Utilise un casque pour éviter la reprise du modèle au micro.
+- **Role Play** enregistre la réplique après le modèle. Prépare un extrait par tour de parole. Chaque réponse constitue une prise indépendante.
+- Dans la transcription, écris par exemple « I [live] here. ». Les crochets créent des trous. La correction ignore la casse. Le texte peut aussi être dévoilé ligne par ligne. Les réponses se trouvent dans la fiche et servent à l’entraînement.
+- **Word Bank** accepte une expression par ligne. Ajoute une barre verticale puis le nom exact d’un extrait pour associer un son, par exemple « chorus | Refrain ».
+- Ajoute un critère d’autoévaluation par ligne. Les critères cochés peuvent accompagner la prise.
+
+### Remettre et écouter
+
+Sur une nouvelle fiche HTML, choisis **Rendre mon travail**, puis coche l’option pour joindre la prise et les critères cochés. Nom, prénom et classe sont alors requis. Sans cette option, la remise habituelle reste disponible. Le MP3 joint devient une source audio dans le fichier .motif. Aucun envoi automatique. Le fichier contient des données personnelles et doit être transmis par le canal prévu par l’établissement. Réexporte les anciennes fiches pour obtenir ces fonctions.
+
+Dans l’Atelier, ouvre **Remises orales** sous la Record zone et sélectionne plusieurs fichiers .motif. Choisis une réponse dans la liste ou passe à la suivante. Pour la retravailler, ouvre sa remise comme projet. Évite de redistribuer un travail nominatif.
+
+### Son en mode Avancé
+
+Le gain numérique de la Record zone va de −24 à +18 dB. Règle d’abord le niveau matériel. Les alertes de niveau sont indicatives. Un signal déjà écrêté ne peut pas être récupéré.
+
+Après **Ajouter aux pistes**, ouvre **FX · Voix** sur la piste. Ajuste graves, présence, aigus, compression, saturation et sortie, puis clique sur **Appliquer à la piste**. Pour comparer à l’original, coche **Désactiver les effets** puis applique. **MP3 de la piste** exporte les derniers réglages appliqués. La prise de la Record zone garde le son enregistré avant ces effets.
+
+Le projet conserve la source et les paramètres, sans dupliquer l’audio traité. Les effets utilisent Web Audio à l’application et à la réouverture. Le rendu peut prendre du temps et de la mémoire sur les longues pistes. Les extraits préparés intègrent le traitement. Avec la qualité originale, le lecteur le recalcule localement.
+
+### Validation
+
+Exécuter `node --test`. Le parcours facultatif `python3 tests/pattern-browser.py` utilise Playwright Python et Chromium (variable CHROMIUM si nécessaire). Il simule le micro, ouvre le projet exemple, teste le traitement, exporte une fiche et vérifie hors ligne la correspondance entre MP3 et remise. Ces outils de test ne font pas partie de l’application.
+
 ## Lire et annoter sur tablette ou téléphone
 
 Ouvrir la fiche élève HTML dans Safari sur iPhone ou iPad, ou dans Chrome sur Android. Dans la fiche, pincer avec deux doigts pour zoomer et glisser avec deux doigts pour se déplacer. Les boutons de zoom restent accessibles.

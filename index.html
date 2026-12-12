@@ -1674,6 +1674,7 @@ function studentAnnotations(project,nav,main) {
       padding:18px;background:#fff;color:#292334}
     .studentSubmission::backdrop{background:#29233466}
     .studentSubmission h2{margin-top:0}
+    .studentSubmission [data-submission-name]{overflow-wrap:anywhere}
     .studentSubmission label{display:grid;gap:4px;margin:10px 0}
     .studentSubmission input,.studentSubmission button{font:inherit;padding:8px;
       border:1px solid #ded6ed;border-radius:8px}
@@ -2150,7 +2151,8 @@ function mountStudentAnnotations(project,nav,main,storage) {
       <label>Nom <input name="lastName" maxlength="60" autocomplete="family-name"></label>
       <label>Prénom <input name="firstName" maxlength="60" autocomplete="given-name"></label>
       <label>Classe <input name="className" maxlength="30"></label>
-      <p>Télécharge le fichier .motif pour le joindre à un message ou le déposer sur ton ENT.</p>
+      <p>Fichier à déposer <strong data-submission-name></strong></p>
+      <p>Après le téléchargement, joins le fichier à ton message ou dépose-le à l’endroit indiqué par ton professeur.</p>
       <p role="status" hidden></p>
       <div class="submissionActions">
         <button type="submit">Fermer</button>
@@ -2161,13 +2163,21 @@ function mountStudentAnnotations(project,nav,main,storage) {
     dialog.append(form);
     document.body.append(dialog);
 
-    function submissionFile() {
+    function submissionInfo() {
       const identity=Object.fromEntries([...new FormData(form)].map(([key,value])=>[
         key,value.trim().replace(/\s+/g,' ')
       ]));
       const student=[identity.lastName,identity.firstName].filter(Boolean).join(' ');
       const title=[student,identity.className,project.title||'Document MOTIF','Travail élève'].filter(Boolean).join(' — ');
       const name=title.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').slice(0,160).trim()+'.motif';
+      return {title,name,identity};
+    }
+    const filenamePreview=form.querySelector('[data-submission-name]');
+    const showFilename=()=>{filenamePreview.textContent=submissionInfo().name};
+    form.addEventListener('input',showFilename);
+
+    function submissionFile() {
+      const {title,name,identity}=submissionInfo();
       const studentMarks={...getMarks(),submission:true,storageId:newStorageId(),identity};
       const {pages,sources,clips,zones,reader}=project;
       return new File([JSON.stringify({title,pages,sources,clips,zones,reader,studentMarks})],name,{type:'application/json'});
@@ -2201,8 +2211,11 @@ function mountStudentAnnotations(project,nav,main,storage) {
       link.click();
       link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
+      message.textContent='Téléchargement lancé. Dépose ensuite ce fichier pour le rendre.';
+      message.hidden=false;
     };
     const submit=button('Rendre mon travail',()=>{
+      showFilename();
       message.hidden=true;
       dialog.showModal();
     });

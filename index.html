@@ -1235,7 +1235,7 @@ function studentDocumentHTML({pages, documentParts, pageParts, legacyDocumentPar
    return '<div class="page"><img alt="Document, page '+(index+1)+'" src="'+safeSource+'"></div>';
  }).join('');
  const data=JSON.stringify(projectData).replace(/</g,'\\u003c');
- return '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+'<link rel="icon" type="image/png" sizes="48x48" href="'+window.motifSymbolPNG+'">'+head+'<style>body{margin:0;background:#eee;font:16px system-ui;padding-bottom:80px}.page{position:relative;max-width:1000px;margin:12px auto}.page img{width:100%;display:block}.zone{position:absolute;background:transparent;border:0;cursor:pointer}.zone:focus-visible{outline:3px solid #6954b5}footer{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px;box-shadow:0 -2px 15px #0002;display:flex;gap:12px;align-items:center}button{font:inherit}footer span{flex:1}footer{flex-wrap:wrap}footer button{border:0;border-radius:8px;padding:9px;background:#ece8f8;color:#49368e}footer[hidden]{display:none}#readerStarting{max-width:1000px;margin:12px auto;padding:12px;border:1px solid #dcccef;border-radius:8px;background:#f9f4ff;color:#292334}.readerReady #readerStarting{display:none} .exportCredit{text-align:center;font-size:12px;color:#555;padding:12px 8px}</style><p id="readerStarting" role="status">Chargement des écoutes et des annotations… Si ce message reste affiché, ouvre la fiche directement dans Safari ou Chrome, de préférence depuis un lien HTTPS. Certains aperçus de fichiers joints affichent seulement les pages.</p><main>'+pageMarkup+'</main><div class="exportCredit"><img alt="" width="20" height="20" src="'+window.motifSymbolPNG+'" style="vertical-align:middle;margin-right:5px">Créé avec <strong>Motif.</strong>, un outil conçu par <strong>C. Reid</strong>, professeur d’éducation musicale.</div><footer hidden><span></span><button id="stop">Arrêter</button><button id="repeat">Réécouter</button></footer><script>const p='+data+';'+wav.toString()+';'+makePlayer.toString()+';'+captureStudentPointer.toString()+';'+bindStudentTouch.toString()+';'+studentTextBoxes.toString()+';'+studentAnnotationKey.toString()+';'+newStorageId.toString()+';'+studentAnnotations.toString()+';('+student.toString()+')();<\/script></html>';
+ return '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+'<link rel="icon" type="image/png" sizes="48x48" href="'+window.motifSymbolPNG+'">'+head+'<style>body{margin:0;background:#eee;font:16px system-ui;padding-bottom:80px}.page{position:relative;max-width:1000px;margin:12px auto}.page img{width:100%;display:block}.zone{position:absolute;background:transparent;border:0;cursor:pointer}.zone:focus-visible{outline:3px solid #6954b5}footer{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px;box-shadow:0 -2px 15px #0002;display:flex;gap:12px;align-items:center}button{font:inherit}footer span{flex:1}footer{flex-wrap:wrap}footer button{border:0;border-radius:8px;padding:9px;background:#ece8f8;color:#49368e}footer[hidden]{display:none}#readerStarting{max-width:1000px;margin:12px auto;padding:12px;border:1px solid #dcccef;border-radius:8px;background:#f9f4ff;color:#292334}.readerReady #readerStarting{display:none} .exportCredit{text-align:center;font-size:12px;color:#555;padding:12px 8px}</style><p id="readerStarting" role="status">Chargement des écoutes et des annotations… Si ce message reste affiché, ouvre la fiche directement dans Safari ou Chrome, de préférence depuis un lien HTTPS. Certains aperçus de fichiers joints affichent seulement les pages.</p><main>'+pageMarkup+'</main><div class="exportCredit"><img alt="" width="20" height="20" src="'+window.motifSymbolPNG+'" style="vertical-align:middle;margin-right:5px">Créé avec <strong>Motif.</strong>, un outil conçu par <strong>C. Reid</strong>, professeur d’éducation musicale.</div><footer hidden><span></span><button id="stop">Arrêter</button><button id="repeat">Réécouter</button></footer><script>const p='+data+';'+wav.toString()+';'+makePlayer.toString()+';'+captureStudentPointer.toString()+';'+bindStudentTouch.toString()+';'+studentTextBoxes.toString()+';'+studentAnnotationKey.toString()+';'+newStorageId.toString()+';'+studentAnnotations.toString()+';'+mountStudentAnnotations.toString()+';('+student.toString()+')();<\/script></html>';
 }
 
 function captureStudentPointer(target,id) {
@@ -1293,18 +1293,13 @@ function bindStudentTouch(target,allowFinger=()=>true) {
   }
 }
 
-function studentTextBoxes(main,bar,key,reportStorage,initial,temporary) {
+function studentTextBoxes(main,bar,storage,initial) {
   const colors={Noir:'#18151c',Vert:'#126338',Bleu:'#174f99',Rouge:'#a32532'};
   const fonts={Arial:'Arial, sans-serif',Verdana:'Verdana, sans-serif',Georgia:'Georgia, serif',
     'Times New Roman':'"Times New Roman", serif',Monospace:'monospace'};
   const sizes={Petite:22,Moyenne:32,Grande:42};
   let records=[];
-  const storedKey=key+'-text';
-  let raw=initial;
-  if (!temporary) {
-    try { raw=JSON.parse(localStorage.getItem(storedKey)||'null')??initial; }
-    catch { reportStorage(false); }
-  }
+  const raw=storage.read('text')??initial;
   if (Array.isArray(raw)) records=raw.filter(box=>box&&Number.isInteger(box.page)&&
       typeof box.text==='string'&&Object.prototype.hasOwnProperty.call(colors,box.color)&&Object.prototype.hasOwnProperty.call(fonts,box.font)&&
       Object.prototype.hasOwnProperty.call(sizes,box.size)&&[box.x,box.y,box.w,box.h].every(Number.isFinite)&&
@@ -1337,11 +1332,7 @@ function studentTextBoxes(main,bar,key,reportStorage,initial,temporary) {
     armed=true;
     refresh(editing,visible);
   }
-  function save() {
-    if (temporary) return;
-    try { localStorage.setItem(storedKey,JSON.stringify(records)); reportStorage(true); }
-    catch { reportStorage(false); }
-  }
+  function save() { storage.write('text',records); }
   function setting(label,property,choices) {
     const select=document.createElement('select');
     select.setAttribute('aria-label',label);
@@ -1656,7 +1647,26 @@ function newStorageId() {
 }
 
 function studentAnnotations(project,nav,main) {
-  const palette={Jaune:'#f5d318',Vert:'#38be67',Bleu:'#3898f5',Rose:'#ef65a8'};
+  const temporary=project.previewAnnotations===true;
+  if(temporary){
+    return mountStudentAnnotations(project,nav,main,{read:()=>null,write:()=>{},subscribe:()=>{}});
+  }
+
+  const base=(project.annotationKey||studentAnnotationKey(project))+(project.studentMarks?.storageId?'-'+project.studentMarks.storageId:'');
+  const prefix=base+'-draft-';
+  const unavailable='Ce navigateur ne peut pas conserver tes annotations après fermeture.';
+  const conflict='Ce travail a changé dans un autre onglet. Télécharge les annotations de cet onglet pour les conserver.';
+  let refresh=()=>{}, initialIssue='';
+  const drafts=new Set();
+  try{
+    if(localStorage.getItem(base)!==null||localStorage.getItem(base+'-text')!==null)drafts.add('legacy');
+    for(const key of Object.keys(localStorage)){
+      if(!key.startsWith(prefix))continue;
+      const id=key.slice(prefix.length).replace(/-text$/,'');
+      if(/^\d+-[a-z0-9-]+$/i.test(id))drafts.add(id);
+    }
+  }catch{initialIssue=unavailable}
+
   const style=document.createElement('style');
   style.textContent=`
     .studentSubmission{box-sizing:border-box;width:min(28rem,calc(100% - 24px));
@@ -1669,6 +1679,95 @@ function studentAnnotations(project,nav,main) {
       border:1px solid #ded6ed;border-radius:8px}
     .studentSubmission button[data-download]{background:#6954bd;color:#fff}
     .submissionActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+    .studentSubmission select{max-width:100%;font:inherit;padding:8px}
+  `;
+  document.head.append(style);
+  function mount(id){
+    const key=id==='legacy'?base:prefix+id;
+    const keys={ink:key,text:key+'-text'};
+    const expected={ink:null,text:null};
+    let issue=initialIssue, notify=()=>{};
+    function warn(message){
+      issue=message;
+      notify(issue);
+    }
+    const check=()=>Object.entries(keys).every(([part,key])=>localStorage.getItem(key)===expected[part]);
+    try{
+      for(const [part,key] of Object.entries(keys))expected[part]=localStorage.getItem(key);
+    }catch{warn(unavailable)}
+    const storage={
+      read(part){
+        try{return JSON.parse(expected[part])}
+        catch{warn(unavailable);return null}
+      },
+      write(part,value){
+        if(issue)return;
+        try{
+          if(!check()){warn(conflict);return}
+          const record=JSON.stringify(value);
+          localStorage.setItem(keys[part],record);
+          expected[part]=record;
+        }catch{warn(unavailable)}
+      },
+      subscribe(update){notify=update;notify(issue)},
+      end(){
+        try{
+          if(!check()){warn(conflict);return}
+          for(const key of Object.values(keys))localStorage.removeItem(key);
+        }catch{warn(unavailable);return}
+        if(window.dispatchEvent(new Event('motifStudentSessionEnded',{cancelable:true})))location.reload();
+      }
+    };
+    window.addEventListener('storage',event=>{
+      if(issue||event.key!==null&&![keys.ink,keys.text].includes(event.key))return;
+      try{if(!check())warn(conflict)}
+      catch{warn(unavailable)}
+    });
+    refresh=mountStudentAnnotations(project,nav,main,storage);
+  }
+
+  const newDraft=()=>Date.now()+'-'+newStorageId();
+  if(!drafts.size)mount(newDraft());
+  else {
+    const chooser=document.createElement('dialog');
+    chooser.className='studentSubmission';
+    chooser.setAttribute('aria-labelledby','studentSessionTitle');
+    chooser.innerHTML=`
+      <h2 id="studentSessionTitle">Travail sur cet appareil</h2>
+      <p>Un brouillon existe dans ce navigateur. Reprends-le si c’est le tien.</p>
+      <label>Brouillon <select></select></label>
+      <div class="submissionActions">
+        <button type="button" data-new-session autofocus>Nouvelle session</button>
+        <button type="button" data-resume-session>Reprendre mon travail</button>
+      </div>`;
+    const select=chooser.querySelector('select');
+    for(const id of [...drafts].sort((a,b)=>(parseInt(b)||0)-(parseInt(a)||0))){
+      const date=new Date(parseInt(id));
+      const label=Number.isNaN(date.getTime())?'Ancien brouillon':'Brouillon du '+date.toLocaleString('fr-FR');
+      select.add(new Option(label,id));
+    }
+    if(drafts.size===1)select.parentElement.hidden=true;
+    function choose(keep){
+      chooser.close();
+      chooser.remove();
+      mount(keep?select.value:newDraft());
+    }
+    chooser.querySelector('[data-new-session]').onclick=()=>choose(false);
+    chooser.querySelector('[data-resume-session]').onclick=()=>choose(true);
+    chooser.addEventListener('cancel',event=>{
+      event.preventDefault();
+      choose(false);
+    });
+    document.body.append(chooser);
+    chooser.showModal();
+  }
+  return ()=>refresh();
+}
+
+function mountStudentAnnotations(project,nav,main,storage) {
+  const palette={Jaune:'#f5d318',Vert:'#38be67',Bleu:'#3898f5',Rose:'#ef65a8'};
+  const style=document.createElement('style');
+  style.textContent=`
     .annotationTools{background:#fff;max-height:35dvh;overflow:auto;
       display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid #ded6ed}
     .annotationTools button{border:1px solid #ded6ed;border-radius:8px;background:#fff;color:#44337b;padding:7px 10px;min-height:40px}
@@ -1729,15 +1828,9 @@ function studentAnnotations(project,nav,main) {
   `;
   document.head.append(style);
 
-  const key=(project.annotationKey||studentAnnotationKey(project))+(project.studentMarks?.storageId?'-'+project.studentMarks.storageId:'');
   const temporary=project.previewAnnotations===true;
   let strokes=[];
-  let storageAvailable=true;
-  let saved;
-  if (!temporary) {
-    try { saved=JSON.parse(localStorage.getItem(key)||'null'); }
-    catch { storageAvailable=false; }
-  }
+  const saved=storage.read('ink');
   const validStroke=stroke=>stroke&&Number.isInteger(stroke.page)&&
     stroke.page>=0&&stroke.page<project.pages.length&&
     (stroke.tip==='pen'||Object.prototype.hasOwnProperty.call(palette,stroke.tip))&&Array.isArray(stroke.points)&&
@@ -1847,14 +1940,15 @@ function studentAnnotations(project,nav,main) {
   else mobile.addListener?.(onMobileChange);
   const storageWarning=document.createElement('small');
   storageWarning.setAttribute('role','status');
-  storageWarning.textContent='Ce navigateur ne peut pas conserver tes annotations après fermeture.';
   storageWarning.hidden=true;
-  bar.append(storageWarning);
-  const textBoxes=studentTextBoxes(main,bar,key,available=>{
-    storageAvailable=available;
-    storageWarning.hidden=available;
-    info.textContent=available?'Annotations conservées dans ce navigateur.':'Sauvegarde locale indisponible dans ce navigateur.';
-  },project.studentMarks?.textBoxes,temporary);
+  nav.parentElement.insertBefore(storageWarning,bar);
+  storageWarning.style.padding='6px 12px';
+  const textBoxes=studentTextBoxes(main,bar,storage,project.studentMarks?.textBoxes);
+  storage.subscribe(issue=>{
+    storageWarning.textContent=issue;
+    storageWarning.hidden=!issue;
+    info.textContent=temporary?'Annotations temporaires dans cet aperçu.':issue?'Sauvegarde locale indisponible.':'Annotations conservées dans ce navigateur.';
+  });
 
   const layers=[...main.querySelectorAll('.page')].map((page,index)=>{
     const canvas=document.createElement('canvas');
@@ -1946,13 +2040,7 @@ function studentAnnotations(project,nav,main) {
     return {canvas,paint};
   });
 
-  function save() {
-    if (temporary) return;
-    try {
-      localStorage.setItem(key,JSON.stringify({strokes,history,undone}));
-      storageAvailable=true;
-    } catch { storageAvailable=false; }
-  }
+  function save() { storage.write('ink',{strokes,history,undone}); }
   function eraseStroke(page,[x,y],rect) {
     const {width,height}=rect;
     for (let index=strokes.length-1;index>=0;index--) {
@@ -2017,8 +2105,7 @@ function studentAnnotations(project,nav,main) {
       paint();
     }
     textBoxes.refresh(active&&mode==='text'&&!main.hidden,visible);
-    storageWarning.hidden=storageAvailable;
-    info.textContent=temporary?'Annotations temporaires dans cet aperçu.':storageAvailable?'Annotations conservées dans ce navigateur.':'Sauvegarde locale indisponible dans ce navigateur.';
+
   }
   function closeTools() {
     active=false;
@@ -2067,6 +2154,7 @@ function studentAnnotations(project,nav,main) {
       <p role="status" hidden></p>
       <div class="submissionActions">
         <button type="submit">Fermer</button>
+        <button type="button" data-end-session>Terminer ma session</button>
         <button type="button" data-share hidden>Partager…</button>
         <button type="button" data-download>Télécharger (.motif)</button>
       </div>`;
@@ -2085,6 +2173,9 @@ function studentAnnotations(project,nav,main) {
       return new File([JSON.stringify({title,pages,sources,clips,zones,reader,studentMarks})],name,{type:'application/json'});
     }
     const message=form.querySelector('[role="status"]');
+    form.querySelector('[data-end-session]').onclick=()=>{
+      if(window.confirm('Retirer le brouillon de cette fiche de ce navigateur ? Télécharge ton fichier .motif d’abord si tu veux garder ton travail.'))storage.end();
+    };
     const share=form.querySelector('[data-share]');
     share.hidden=!(navigator.share&&navigator.canShare?.({
       files:[new File(['{}'],'travail.motif',{type:'application/json'})]
@@ -6134,7 +6225,7 @@ if(typeof window.motifReturnToMenu!=='function'){
   dialog.append(bar,stage,picker);
   document.body.append(dialog);
 
-  let recent;
+  let recent, recentVersion;
   function showWorksheet(data){
     frame.srcdoc=studentDocumentHTML(data);
     if(!dialog.open)dialog.showModal();
@@ -6154,11 +6245,12 @@ if(typeof window.motifReturnToMenu!=='function'){
       if(!data.pages.length)throw Error('Cette fiche ne contient aucune page.');
       const {pages,sources,clips,zones,title,studentMarks,reader}=data;
       recent={pages,sources,clips,zones,title,studentMarks,reader};
+      recentVersion=newStorageId();
       resumeStudentButton.hidden=false;
       notice.textContent='';
       showWorksheet(recent);
       try{
-        await dbOp('readwrite',store=>store.put({id:recentStudentKey,data:recent}));
+        await dbOp('readwrite',store=>store.put({id:recentStudentKey,data:recent,version:recentVersion}));
       }catch{
         notice.textContent='La fiche ne pourra pas être reprise après fermeture de MOTIF.';
       }
@@ -6169,10 +6261,29 @@ if(typeof window.motifReturnToMenu!=='function'){
       open.disabled=openStudentButton.disabled=resumeStudentButton.disabled=false;
     }
   };
+  frame.addEventListener('load',()=>{
+    frame.contentWindow?.addEventListener('motifStudentSessionEnded',event=>{
+      event.preventDefault();
+      const version=recentVersion;
+      recent=null;
+      resumeStudentButton.hidden=true;
+      dialog.close();
+      dbOp('readwrite',store=>{
+        const request=store.get(recentStudentKey);
+        request.addEventListener('success',()=>{
+          if(request.result?.version===version)store.delete(recentStudentKey);
+        });
+        return request;
+      }).catch(()=>{
+        notice.textContent='Impossible de retirer le raccourci de cette fiche.';
+      });
+    },{once:true});
+  });
   dialog.addEventListener('close',()=>frame.removeAttribute('srcdoc'));
   dbOp('readonly',store=>store.get(recentStudentKey)).then(record=>{
     if(!recent&&record?.data){
       recent=record.data;
+      recentVersion=record.version;
       resumeStudentButton.hidden=false;
     }
   }).catch(()=>{});

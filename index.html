@@ -160,6 +160,9 @@ body:not(.homeMode)>main>aside{padding:13px}
 #editor .timeField input:focus{outline:none}
 #editor .historyButton{display:inline-grid;place-items:center;width:36px;height:36px;padding:0}
 .historyButton svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* L’espace transparent autour de l’aide laisse passer les clics vers les commandes. */
+#infoDock{pointer-events:none}
+#infoDock button{pointer-events:auto}
 #infoDock{position:fixed;z-index:11;right:12px;bottom:calc(var(--atelier-player-height,96px) + 20px);
   display:grid;justify-items:end;gap:6px;max-width:calc(100vw - 24px);color:var(--halo-ink)}
 #infoDock button{border-radius:50%;width:36px;height:36px;padding:0;background:var(--halo-soft);color:var(--halo-accent-ink);border:1px solid var(--halo-border);font-weight:700}
@@ -359,8 +362,6 @@ body[data-editor-size=cinema] #editor #multi .waveform,body[data-editor-size=ful
   body:not([data-editor-size=fullscreen]) .editorViews{
     order:-1;margin:0 0 8px;padding:0 0 6px;border:0;border-bottom:1px solid var(--halo-border)
   }
-  #infoDock{pointer-events:none}
-  #infoDock button{pointer-events:auto}
 
   body:not(.homeMode)>header .brand+small{display:none}
   body:not(.homeMode)>header :is(button,summary){min-height:44px}

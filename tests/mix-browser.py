@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     page.route('**/*', local)
     page.goto('https://pattern.test/')
     page.set_input_files('#load', root / 'exemple.motif')
-    page.locator('[data-record]').wait_for()
+    page.locator('#editor').wait_for()
     mixer = page.locator('#patternMixer')
     assert not mixer.is_visible()
     page.select_option('#mode75', 'advanced')

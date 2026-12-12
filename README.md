@@ -1,31 +1,41 @@
 # Pattern (Motif Anglais)
 
-Prototype pour les cours d’anglais. Prépare une fiche d’écoute dans l’Atelier et utilise **Record zone**, sous l’éditeur multipiste, pour enregistrer une consigne ou un modèle avec le micro. Clique sur **Afficher les micros** pour autoriser l’accès, puis choisis la source d’entrée, par exemple ton interface MOTU M2. Après la prise, tu peux la réécouter, télécharger le MP3 ou l’ajouter aux pistes. La Record zone accompagne les modes standard, cinéma et plein écran. La synchronisation du découpage est décochée par défaut pour les nouveaux projets.
+Prototype pour les cours d’anglais. Dans l’Atelier, **Sources** et **Extraits** restent à gauche. Le panneau **Création de la fiche** à droite réunit **Éditeur multipiste**, **Record zone** et **Intégration d’activités**. Utilise **Record zone** pour enregistrer une consigne ou un modèle avec le micro. Clique sur **Afficher les micros** pour autoriser l’accès, puis choisis la source d’entrée, par exemple ton interface MOTU M2. Après la prise, tu peux la réécouter, télécharger le MP3 ou l’ajouter aux pistes. La synchronisation du découpage est décochée par défaut pour les nouveaux projets.
 
 Dans les nouvelles fiches HTML (MP3 encodé localement), l’élève peut ouvrir **Exercice** si une activité est prévue pour s’enregistrer, mettre l’enregistrement en pause, se réécouter et télécharger sa prise audio. Le navigateur doit avoir accès au microphone. Pour les fiches hébergées, utilise une adresse HTTPS. L’encodage local utilise [lamejs 1.2.1 / LAME](https://registry.npmjs.org/lamejs/-/lamejs-1.2.1.tgz) sous [GNU LGPL](assets/vendor/lamejs/COPYING). Les prises restent sur l’appareil et une prise à conserver doit être téléchargée avant de fermer la fiche.
 
 Si le micro ne fournit du son que sur l’un des deux canaux, la Record zone exporte la prise en MP3 mono centré. Une prise avec du son sur les deux canaux conserve sa stéréo.
 
-## Atelier oral
+## Activités et enregistrement
 
 Les prises restent en mémoire jusqu’au changement de projet ou à la fermeture de la fiche. Sélectionne la meilleure prise pour la réécouter, la télécharger ou la joindre à une remise. L’avertissement de fermeture dépend du navigateur. Sur mobile, sauvegarde avant de changer d’application.
 
 ### Préparer une activité
 
-Dans **Studio oral → Activité de la fiche**, choisis l’objectif de l’élève.
+Ouvre **Intégration d’activités** et choisis un objectif. Chaque carte ajoute une activité. **Terminer** revient à la liste. Clique sur le titre pour modifier l’activité, utilise les flèches pour la déplacer ou la croix pour la retirer. La fiche peut en contenir plusieurs, dans l’ordre choisi.
+
+| Objectif | Activités |
+| --- | --- |
+| Comprendre | Listen & Choose (QCM), True or False (affirmation), Minimal Pairs (deux mots proches), Odd One Out (intrus), Listen & Order (remise en ordre), Listen & Match (association d’extraits et de mots) |
+| Écrire | Listen & Write (dictée avec vérification locale) |
+| Parler | Listen & Compare, Listen & Respond, Read Aloud (lecture), Describe It (description d’une page), Complete the Dialogue (réplique à enregistrer) |
+
+Pour un QCM, saisis un choix par ligne et sélectionne la bonne réponse. Pour la remise en ordre, saisis les éléments dans l’ordre attendu. Pour les associations, choisis au moins deux extraits distincts. La vérification est destinée à l’entraînement. Les solutions sont incluses dans le fichier HTML et accessibles à qui en inspecte le contenu.
+
+### Préparer une prise de parole
 
 | Objectif | Exemple | Ce que fait l’élève |
 | --- | --- | --- |
 | **Comparer** · Listen & Compare | « Repeat the sentence. Focus on the stressed words. » | Écouter, répéter, puis écouter le modèle et sa voix à la suite. |
 | **Répondre** · Listen & Respond | « What would you do in London? Give two reasons. » | Écouter la question, enregistrer sa propre réponse et la joindre au travail. |
 
-1. Associe un extrait à une zone du document. Donne un nom distinct à chaque extrait.
+1. Associe un extrait à une zone du document. Donne un nom distinct à chaque extrait. Pour Read Aloud et Describe It, le document seul suffit.
 2. Choisis l’extrait dans l’activité et ajoute une consigne si nécessaire. Sous **Minuterie et aides facultatives**, règle le temps de préparation et la durée de prise en secondes. Zéro désactive la limite.
 3. Clique sur **Essayer côté élève**. Cet aperçu permet de tester le parcours sans remise. Exporte ensuite une nouvelle fiche HTML pour distribuer l’activité.
 
 Dans **Comparer**, les courbes du modèle et de la prise se superposent sur une même échelle de temps. Les hauteurs sont normalisées séparément pour observer le rythme. Les boutons **Modèle** et **Ma voix** permettent de passer de l’un à l’autre sans les jouer ensemble.
 
-Une fiche préparée s’ouvre sur **Exercice**. Sans activité, cet onglet est masqué et la fiche s’ouvre sur **Document**. Les trois onglets séparent la page à annoter, les **Écoutes** et l’enregistrement. La prise reste disponible quand on change d’onglet. Pendant la capture et la conversion, les autres onglets et la remise sont indisponibles.
+Une fiche préparée s’ouvre sur **Exercice**. Sans activité, cet onglet est masqué et la fiche s’ouvre sur **Document**. L’élève avance avec **Suivant** et **Retour**. Les réponses et les prises restent disponibles tant que la fiche est ouverte. Sans extrait associé, la fiche masque aussi **Écoutes**. Pendant la capture et la conversion, les autres onglets et la remise sont indisponibles.
 
 ### Options d’entraînement
 
@@ -39,9 +49,9 @@ Une fiche préparée s’ouvre sur **Exercice**. Sans activité, cet onglet est 
 
 Après une réponse, **Joindre ma réponse** ouvre la remise avec la prise choisie cochée. Le bouton général **Rendre mon travail** laisse cette case décochée. Vérifie le contenu affiché avant de télécharger le fichier. Le nom, le prénom et la classe sont requis pour joindre la voix. Le bouton **Autres options** permet aussi de récupérer le MP3 seul.
 
-La remise .motif contient la prise jointe comme source audio. Aucun envoi automatique. Le fichier contient des données personnelles et doit être transmis par le canal prévu par l’établissement. Réexporte les anciennes fiches pour obtenir ces fonctions.
+La remise .motif inclut les réponses écrites des activités ouvertes. Lorsque la case audio est cochée, elle inclut aussi une prise sélectionnée par activité enregistrée. Aucun envoi automatique. Le fichier contient des données personnelles et doit être transmis par le canal prévu par l’établissement. Réexporte les anciennes fiches pour obtenir ces fonctions.
 
-Dans l’Atelier, ouvre **Remises orales** sous la Record zone et sélectionne plusieurs fichiers .motif. Choisis une réponse dans la liste ou passe à la suivante. Pour la retravailler, ouvre sa remise comme projet. Évite de redistribuer un travail nominatif.
+Dans l’Atelier, ouvre **Remises de la classe** dans **Intégration d’activités** et sélectionne plusieurs fichiers .motif. Choisis les réponses écrites ou une prise audio dans la liste. Pour la retravailler, ouvre sa remise comme projet. Évite de redistribuer un travail nominatif.
 
 ### Son dans l’Atelier
 
@@ -57,10 +67,11 @@ Le projet conserve la source et les paramètres, sans dupliquer l’audio trait�
 
 ### Validation
 
-Lance `node --test`. Deux parcours facultatifs utilisent Playwright Python et Chromium (variable CHROMIUM si nécessaire). Ces outils de test ne font pas partie de l’application.
+Lance `node --test`. Trois parcours facultatifs utilisent Playwright Python et Chromium (variable CHROMIUM si nécessaire). Ces outils de test ne font pas partie de l’application.
 
-- `python3 tests/pattern-browser.py` simule le micro, ouvre le projet exemple, teste le traitement, exporte les deux types d’activités et vérifie hors ligne la correspondance entre MP3 et remise.
+- `python3 tests/pattern-browser.py` simule le micro, ouvre le projet exemple, teste le traitement, exporte les activités de comparaison et de réponse et vérifie hors ligne la correspondance entre MP3 et remise.
 - `python3 tests/mix-browser.py` vérifie le transport, les réglages en direct, le panoramique du MP3 et la réouverture des réglages.
+- `python3 tests/activities-browser.py` teste le parcours mixte sur mobile, la sauvegarde, les réponses écrites et plusieurs prises dans une seule remise.
 
 ## Lire et annoter sur tablette ou téléphone
 

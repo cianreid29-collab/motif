@@ -1,0 +1,89 @@
+/* Le panneau de création possède sa propre largeur, indépendante de la fenêtre. */
+#trackWorkspace{container:creation / inline-size;scroll-margin-top:76px;color:var(--halo-ink)}
+#trackWorkspace>[hidden],#activityBuilder [hidden]{display:none!important}
+#trackWorkspace>.creationHead,#activityBuilder,#trackWorkspace .voiceInbox{
+  background:var(--halo-glass);border:1px solid var(--halo-border);border-radius:16px;padding:14px;
+}
+#trackWorkspace .creationHead{padding:12px}
+.creationHead h2{font-size:17px;margin:0 2px 10px;letter-spacing:-.3px}
+#trackWorkspace .creationHead [role=tablist],#activityBuilder .families{
+  display:grid;grid-template-columns:1.12fr .92fr 1.24fr;gap:4px;padding:4px;
+  background:var(--halo-soft);border-radius:12px;
+}
+#trackWorkspace .creationHead button,#activityBuilder .families button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;
+  background:none;color:var(--halo-accent-ink);padding:8px 4px;line-height:1.25;
+  border:0;border-radius:9px;min-height:44px;font-weight:650;font-size:13px;
+}
+.creationHead svg{flex-shrink:0}
+#trackWorkspace .creationHead [aria-selected=true],#activityBuilder [data-try],#activityBuilder [data-finish]{
+  background:#124e5b;color:white;box-shadow:0 2px 5px #003d4a20;
+}
+.dark #trackWorkspace .creationHead [aria-selected=true],.dark #activityBuilder [data-try],.dark #activityBuilder [data-finish]{
+  background:#98e6dc;color:#113e48;
+}
+#trackWorkspace .creationHead button:not([aria-selected=true]):hover,#activityBuilder .families button:hover{
+  background:var(--halo-glass)
+}
+#trackWorkspace #editor>h3:first-child{display:none}
+#trackWorkspace>.voiceStudio .voiceStudioBody{padding-top:14px}
+#trackWorkspace .voiceInbox{padding:12px 16px}
+#trackWorkspace .voiceInbox p{white-space:pre-line;overflow-wrap:anywhere}
+#trackWorkspace .voiceInbox label{display:grid;gap:6px;margin:10px 0}
+#activityBuilder{font-size:14px;line-height:1.45}
+#activityBuilder h3,#activityBuilder button,#activityBuilder .activityHeading{display:flex;align-items:center;gap:8px}
+#activityBuilder .activityHeading{justify-content:space-between;flex-wrap:wrap}
+#activityBuilder h3{margin:0;font-size:16px;color:var(--halo-ink)}
+#activityBuilder h3 span,#activityBuilder [data-edit] span{
+  display:grid;place-items:center;min-width:24px;height:24px;border-radius:8px;background:var(--halo-soft);color:var(--halo-accent-ink);font-size:13px
+}
+#activityBuilder p{color:var(--halo-muted);margin:7px 0 12px}
+#activityBuilder button{justify-content:center;min-height:38px;line-height:1.3}
+#activityBuilder .families{grid-template-columns:1.4fr 1fr 1fr}
+#activityBuilder .families button{min-height:36px}
+#activityBuilder .families [aria-pressed=true]{background:var(--halo-glass);box-shadow:0 2px 5px #003d4a18}
+#activityBuilder .activityCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px;margin-top:12px}
+#activityBuilder .activityCards button{
+  position:relative;display:grid;justify-content:stretch;align-content:start;justify-items:start;
+  text-align:left;background:transparent;color:inherit;padding:13px;gap:5px;border:1px solid var(--halo-border);border-radius:12px;
+}
+#activityBuilder .activityCards svg{
+  color:var(--halo-accent-ink);background:var(--halo-soft);border-radius:9px;width:34px;height:34px;padding:7px;margin-bottom:3px
+}
+#activityBuilder .activityCards button:after{content:'+';position:absolute;right:13px;top:15px;color:var(--halo-accent-ink);font-size:19px}
+#activityBuilder .activityCards button:hover,#activityBuilder .activityCards button:focus-visible{
+  background:var(--halo-soft);border-color:var(--halo-accent)
+}
+#activityBuilder .activityCards b{font-size:15px}
+#activityBuilder .activityCards span{color:var(--halo-muted);font-size:13px}
+#activityBuilder .playlist>div,#activityBuilder [data-matches]>div{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--halo-border);padding:7px 0}
+#activityBuilder .playlist button{padding:6px;min-width:32px;background:transparent;border:0;color:var(--halo-accent-ink);font-size:18px}
+#activityBuilder .playlist button:enabled:hover{background:var(--halo-soft)}
+#activityBuilder .playlist [data-edit]{flex:1;justify-content:start;text-align:left;font-size:14px}
+#activityBuilder [data-settings]{margin:16px 0}
+#activityBuilder [data-settings] label{display:grid;gap:4px;margin:12px 0 6px;font-weight:650;font-size:13px}
+#activityBuilder [data-settings] :is(input,textarea,select){min-width:0;width:100%;font:inherit;font-weight:400;font-size:14px;min-height:40px;padding:8px;background:var(--halo-glass);color:inherit;border:1px solid var(--halo-border);border-radius:8px}
+#activityBuilder textarea{resize:vertical}
+#activityBuilder [data-matches]{margin-bottom:8px}
+#activityBuilder .timing{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#activityBuilder details{margin-top:14px}
+#activityBuilder summary{cursor:pointer;color:var(--halo-accent-ink);font-weight:600}
+#activityBuilder small{font-size:13px;color:var(--halo-muted)}
+#activityBuilder [data-hint]{display:block;border-left:3px solid #c76844;padding:6px 10px;margin:10px 0}
+#activityBuilder [data-remove]{background:none;color:var(--halo-muted);border:0;text-decoration:underline}
+#activityBuilder [data-try]:disabled{opacity:.55}
+@container creation (max-width:570px){
+  #trackWorkspace .creationHead button{flex-direction:column;gap:4px;white-space:normal;text-wrap:balance;font-size:12px}
+  #trackWorkspace .creationHead [role=tablist]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container creation (max-width:420px){
+  #trackWorkspace .creationHead,#activityBuilder{padding:9px}
+  #activityBuilder .activityCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #activityBuilder .activityCards button{padding:10px}
+  #activityBuilder .activityCards b{font-size:14px}
+  #activityBuilder .activityCards span{font-size:12px}
+}
+@container creation (max-width:340px){
+  #trackWorkspace .creationHead button{font-size:11px;overflow-wrap:anywhere;padding-inline:0}
+  #activityBuilder .families button{font-size:12px}
+}

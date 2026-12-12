@@ -41,6 +41,7 @@ with sync_playwright() as pw:
     teacher.add_init_script(mic)
     teacher.goto('https://pattern.test/')
     teacher.set_input_files('#load', root / 'exemple.motif')
+    teacher.locator('[data-tab=record]').click()
     teacher.locator('[data-record]').wait_for()
     assert teacher.locator('[data-gain]').is_visible()
     assert not teacher.locator('[data-monitor]').is_visible()
@@ -65,6 +66,7 @@ with sync_playwright() as pw:
     blank.locator('.readerNav81').wait_for()
     assert not blank.get_by_text('Exercice', exact=True).is_visible()
     blank.close()
+    teacher.locator('[data-tab=edit]').click()
     teacher.select_option('#mode75', 'advanced')
     rack = teacher.locator('.voiceRack').first
     rack.locator('summary').click()
@@ -80,6 +82,7 @@ with sync_playwright() as pw:
     with teacher.expect_download() as track:
         rack.get_by_text('MP3 de la piste').click()
     assert track.value.path().stat().st_size > 1000
+    teacher.locator('[data-tab=record]').click()
     assert teacher.locator('[data-gain]').input_value() == '-12'
     monitor = teacher.locator('[data-monitor]')
     assert not monitor.is_checked()
@@ -101,6 +104,8 @@ with sync_playwright() as pw:
       return Math.max(...b.getChannelData(0).slice(0,20000));
     }""")
     assert .1 < peak < .4, peak
+    teacher.locator('[data-tab=activities]').click()
+    teacher.locator('[data-family="2"]').click()
     teacher.locator('[data-goal=respond]').click()
     teacher.locator('[data-help-fields] summary').click()
     for key, value in dict(prompt='Speak now', limit='1', script='I [live] here.',
@@ -200,6 +205,7 @@ with sync_playwright() as pw:
         name='response.motif', mimeType='application/json', buffer=path.read_bytes()))
     teacher.wait_for_function("document.querySelector('#status').textContent.includes('Travail élève')")
     # Une seconde fiche avec l’autre objectif, sans les champs d’aide.
+    teacher.locator('[data-delete-activity]').click()
     teacher.locator('[data-goal=compare]').click()
     teacher.locator('[name=prompt]').fill('')
     if not teacher.locator('[data-help-fields]').evaluate('s=>s.open'):
@@ -241,6 +247,7 @@ with sync_playwright() as pw:
         return output.stream;
       }});
     }''')
+    teacher.locator('[data-tab=record]').click()
     teacher.get_by_text('Répéter avec un extrait', exact=True).click()
     teacher.locator('[data-practice]>summary').click()
     teacher.locator('[data-shadow]').click()

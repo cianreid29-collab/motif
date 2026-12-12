@@ -1,8 +1,8 @@
-# Motif Anglais
+# Pattern (Motif Anglais)
 
-Prototype pour les cours d’anglais. Prépare une fiche d’écoute dans l’Atelier et utilise **Studio oral**, sous l’éditeur multipiste, pour enregistrer une consigne ou un modèle avec le micro. Après la prise, tu peux la réécouter, la télécharger ou l’ajouter aux pistes.
+Prototype pour les cours d’anglais. Prépare une fiche d’écoute dans l’Atelier et utilise **Record zone**, sous l’éditeur multipiste, pour enregistrer une consigne ou un modèle avec le micro. Clique sur **Afficher les micros** pour autoriser l’accès, puis choisis la source d’entrée, par exemple ton interface MOTU M2. Après la prise, tu peux la réécouter, télécharger le MP3 ou l’ajouter aux pistes. La Record zone accompagne les modes standard, cinéma et plein écran. La synchronisation du découpage est décochée par défaut pour les nouveaux projets.
 
-Dans les nouvelles fiches HTML, l’élève peut ouvrir **Studio oral** pour s’enregistrer, mettre l’enregistrement en pause, se réécouter et télécharger sa prise audio. Le navigateur doit avoir accès au microphone. Pour les fiches hébergées, utilise une adresse HTTPS. Les prises restent sur l’appareil et une prise à conserver doit être téléchargée avant de fermer la fiche.
+Dans les nouvelles fiches HTML (MP3 encodé localement), l’élève peut ouvrir **Record zone** pour s’enregistrer, mettre l’enregistrement en pause, se réécouter et télécharger sa prise audio. Le navigateur doit avoir accès au microphone. Pour les fiches hébergées, utilise une adresse HTTPS. L’encodage local utilise [lamejs 1.2.1 / LAME](https://registry.npmjs.org/lamejs/-/lamejs-1.2.1.tgz) sous [GNU LGPL](assets/vendor/lamejs/COPYING). Les prises restent sur l’appareil et une prise à conserver doit être téléchargée avant de fermer la fiche.
 
 ## Lire et annoter sur tablette ou téléphone
 

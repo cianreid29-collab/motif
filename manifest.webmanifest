@@ -1,12 +1,12 @@
 {
-  "name": "Motif Anglais",
-  "short_name": "Motif Anglais",
+  "name": "Pattern (Motif Anglais)",
+  "short_name": "Pattern",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#121f3a",
-  "theme_color": "#17356a",
+  "background_color": "#091b2b",
+  "theme_color": "#124e5b",
   "icons": [
     {"src": "assets/brand/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "assets/brand/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

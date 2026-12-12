@@ -1242,9 +1242,21 @@ async function encodeRecordZoneMP3(blob) {
   const context = new AudioContext({sampleRate:44100});
   try {
     const audio = await context.decodeAudioData(await blob.arrayBuffer());
-    const channels = Math.min(2, audio.numberOfChannels);
+    let pcm = Array.from({length:Math.min(2, audio.numberOfChannels)}, (_, channel)=>audio.getChannelData(channel));
+    if(pcm.length===2){
+      const [left,right]=pcm.map(samples=>{
+        let sum=0;
+        for(const sample of samples)sum+=sample*sample;
+        return sum/samples.length;
+      });
+      // Correct an effectively silent input channel while retaining stereo recordings.
+      const strongest=Math.max(left,right);
+      if(strongest>=1e-8&&Math.min(left,right)<=strongest*1e-4){
+        pcm=[pcm[left>right?0:1]];
+      }
+    }
+    const channels=pcm.length;
     const encoder = createRecordZoneMP3Encoder(channels, audio.sampleRate, 128);
-    const pcm = Array.from({length:channels}, (_, channel)=>audio.getChannelData(channel));
     const blocks = pcm.map(()=>new Int16Array(1152));
     const output = [];
     for(let offset=0;offset<audio.length;offset+=1152){

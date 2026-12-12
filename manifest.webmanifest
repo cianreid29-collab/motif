@@ -1,12 +1,12 @@
 {
-  "name": "MOTIF — Atelier",
-  "short_name": "MOTIF",
+  "name": "Motif Anglais",
+  "short_name": "Motif Anglais",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#19092e",
-  "theme_color": "#481081",
+  "background_color": "#121f3a",
+  "theme_color": "#17356a",
   "icons": [
     {"src": "assets/brand/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "assets/brand/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

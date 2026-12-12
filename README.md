@@ -1,7 +1,8 @@
-# motif
-MOTIF — Des documents qui donnent à entendre. Atelier de création pédagogique musicale.
+# Motif Anglais
 
-**Version 0.9.9.** Lecture au début après déplacement, repères du dernier découpage, marqueurs personnalisables, grille rythmique et récupération des sauvegardes locales.
+Prototype pour les cours d’anglais. Prépare une fiche d’écoute dans l’Atelier et utilise **Studio oral**, sous l’éditeur multipiste, pour enregistrer une consigne ou un modèle avec le micro. Après la prise, tu peux la réécouter, la télécharger ou l’ajouter aux pistes.
+
+Dans les nouvelles fiches HTML, l’élève peut ouvrir **Studio oral** pour s’enregistrer, mettre l’enregistrement en pause, se réécouter et télécharger sa prise audio. Le navigateur doit avoir accès au microphone. Pour les fiches hébergées, utilise une adresse HTTPS. Les prises restent sur l’appareil et une prise à conserver doit être téléchargée avant de fermer la fiche.
 
 ## Lire et annoter sur tablette ou téléphone
 

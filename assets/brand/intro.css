@@ -1,5 +1,5 @@
 #plate { animation: plate 1.94s both; }
-#a8c9cek-layer { animation: back 1.94s both; transform-origin: 50% 50%; }
+#back-layer { animation: back 1.94s both; transform-origin: 50% 50%; }
 #mid-layer { animation: mid 1.94s both; transform-origin: 50% 50%; }
 #front-layer { animation: front 1.94s both; transform-box: fill-box; transform-origin: center; }
 #bars rect { transform-box: fill-box; transform-origin: center; animation: pulse 1.94s both; }

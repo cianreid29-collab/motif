@@ -14,7 +14,7 @@ async function main() {
       ['motif-logo.svg', 'motif-icon.svg', 'motif-symbol.svg', 'intro.css']
         .map(name => fs.readFile(path.join(directory, name), 'utf8'))
     );
-    const selection = '<g id="selection" opacity="0"><path d="M226 501h572" stroke="#277d78" stroke-width="3"/><rect x="287" y="371" width="450" height="260" rx="28" fill="#8225ce" fill-opacity=".29" stroke="#d678ff" stroke-width="4"/><path d="M287 415v173m450-173v173" stroke="#e8a4ff" stroke-width="7" stroke-linecap="round"/></g>';
+    const selection = '<g id="selection" opacity="0"><path d="M226 501h572" stroke="#277d78" stroke-width="3"/><rect x="287" y="371" width="450" height="260" rx="28" fill="#1ad0d1" fill-opacity=".29" stroke="#5cebe5" stroke-width="4"/><path d="M287 415v173m450-173v173" stroke="#f0fdfc" stroke-width="7" stroke-linecap="round"/></g>';
     await fs.writeFile(path.join(directory, 'motif-intro.svg'), logo
       .replace('</defs>', '</defs>\n<style>' + animation + '</style>')
       .replace('<g id="bars" fill="#fff">', selection + '\n  <g id="bars" fill="#fff">'));

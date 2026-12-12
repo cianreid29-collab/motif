@@ -19,7 +19,7 @@
 </defs>
 <rect id="plate" x="6" y="6" width="1012" height="1012" rx="230" fill="url(#frame)" stroke="url(#rim)" stroke-width="9"/>
 <g id="mark">
-  <g id="back-layer"><rect x="223" y="167" width="551" height="402" rx="69" transform="rotate(-16 498.5 368)" fill="url(#a8c9cek)" stroke="#51eae5" stroke-opacity=".53" stroke-width="3"/></g>
+  <g id="back-layer"><rect x="223" y="167" width="551" height="402" rx="69" transform="rotate(-16 498.5 368)" fill="url(#back)" stroke="#51eae5" stroke-opacity=".53" stroke-width="3"/></g>
   <g id="mid-layer"><rect x="178" y="240" width="660" height="405" rx="76" transform="rotate(-10 508 442.5)" fill="url(#mid)" stroke="#6aede9" stroke-opacity=".42" stroke-width="4"/></g>
   <rect id="front-layer" x="169" y="310" width="686" height="382" rx="78" fill="url(#front)" stroke="#80efea" stroke-opacity=".55" stroke-width="4"/>
   <g id="bars" fill="#fff">

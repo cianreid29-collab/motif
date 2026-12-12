@@ -42,7 +42,29 @@ with sync_playwright() as pw:
     teacher.goto('https://pattern.test/')
     teacher.set_input_files('#load', root / 'exemple.motif')
     teacher.locator('[data-record]').wait_for()
-    assert not teacher.locator('[data-gain]').is_visible()
+    assert teacher.locator('[data-gain]').is_visible()
+    assert not teacher.locator('[data-monitor]').is_visible()
+    teacher.locator('[data-gain]').fill('-12')
+    teacher.locator('[data-record]').click()
+    teacher.wait_for_function("document.querySelector('.voiceStudio meter').value > 30")
+    teacher.wait_for_timeout(800)
+    teacher.locator('.voiceStudio [data-stop]').click()
+    teacher.locator('[data-take]').wait_for()
+    assert .1 < teacher.locator('.voiceStudio audio').evaluate('''async a=>{
+      const ctx=new OfflineAudioContext(1,1,44100);
+      const b=await ctx.decodeAudioData(await (await fetch(a.src)).arrayBuffer());
+      return Math.max(...b.getChannelData(0).slice(0,20000));
+    }''') < .4
+    teacher.locator('[data-delete]').click()
+    with teacher.expect_download() as plain_sheet:
+        teacher.eval_on_selector('#export', 'e=>e.click()')
+    blank = browser.new_page()
+    blank.route('https://plain.test/', lambda route: route.fulfill(
+        path=plain_sheet.value.path(), content_type='text/html'))
+    blank.goto('https://plain.test/')
+    blank.locator('.readerNav81').wait_for()
+    assert not blank.get_by_text('Exercice', exact=True).is_visible()
+    blank.close()
     teacher.select_option('#mode75', 'advanced')
     rack = teacher.locator('.voiceRack').first
     rack.locator('summary').click()
@@ -58,7 +80,7 @@ with sync_playwright() as pw:
     with teacher.expect_download() as track:
         rack.get_by_text('MP3 de la piste').click()
     assert track.value.path().stat().st_size > 1000
-    teacher.locator('[data-gain]').fill('-12')
+    assert teacher.locator('[data-gain]').input_value() == '-12'
     monitor = teacher.locator('[data-monitor]')
     assert not monitor.is_checked()
     monitor.check()
@@ -108,13 +130,13 @@ with sync_playwright() as pw:
     student.goto('https://student.test/')
     assert student.locator('[data-title]').inner_text() == 'Couplet 2'
     assert not student.locator('[data-gain]').is_visible()
-    assert student.locator('.readerNav81 [aria-pressed=true]').inner_text() == 'Oral'
+    assert student.locator('.readerNav81 [aria-pressed=true]').inner_text() == 'Exercice'
     for width, height in [(390, 844), (844, 390), (768, 1024), (1280, 800)]:
         student.set_viewport_size(dict(width=width, height=height))
-        for tab in ['Document', 'Écoutes', 'Oral']:
+        for tab in ['Document', 'Écoutes', 'Exercice']:
             student.get_by_role('button', name=tab, exact=True).click()
             assert student.evaluate("document.body.scrollWidth <= innerWidth")
-            assert student.locator('.voiceStudio').is_visible() == (tab == 'Oral')
+            assert student.locator('.voiceStudio').is_visible() == (tab == 'Exercice')
             if tab == 'Écoutes':
                 assert student.locator('.listen81 button').first.bounding_box()['y'] < height/2
     student.set_viewport_size(dict(width=390, height=844))
@@ -198,6 +220,11 @@ with sync_playwright() as pw:
     second.get_by_text('Compare ta voix au modèle', exact=True).wait_for()
     second.locator('[data-listen]').click()
     second.locator('[data-record]').click()
+    second.locator('[data-example]').click()
+    second.wait_for_selector('[data-example][aria-pressed=true]')
+    second.locator('[data-mine]').click()
+    second.wait_for_selector('[data-mine][aria-pressed=true]')
+    assert second.locator('[data-example]').get_attribute('aria-pressed') == 'false'
     second.locator('[data-compare]').click()
     second.wait_for_function("document.querySelector('[data-take] audio').ended")
     assert not second.locator('[data-give]').is_visible()

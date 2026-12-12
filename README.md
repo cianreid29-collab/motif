@@ -2,7 +2,7 @@
 
 Prototype pour les cours d’anglais. Prépare une fiche d’écoute dans l’Atelier et utilise **Record zone**, sous l’éditeur multipiste, pour enregistrer une consigne ou un modèle avec le micro. Clique sur **Afficher les micros** pour autoriser l’accès, puis choisis la source d’entrée, par exemple ton interface MOTU M2. Après la prise, tu peux la réécouter, télécharger le MP3 ou l’ajouter aux pistes. La Record zone accompagne les modes standard, cinéma et plein écran. La synchronisation du découpage est décochée par défaut pour les nouveaux projets.
 
-Dans les nouvelles fiches HTML (MP3 encodé localement), l’élève peut ouvrir **Oral** pour s’enregistrer, mettre l’enregistrement en pause, se réécouter et télécharger sa prise audio. Le navigateur doit avoir accès au microphone. Pour les fiches hébergées, utilise une adresse HTTPS. L’encodage local utilise [lamejs 1.2.1 / LAME](https://registry.npmjs.org/lamejs/-/lamejs-1.2.1.tgz) sous [GNU LGPL](assets/vendor/lamejs/COPYING). Les prises restent sur l’appareil et une prise à conserver doit être téléchargée avant de fermer la fiche.
+Dans les nouvelles fiches HTML (MP3 encodé localement), l’élève peut ouvrir **Exercice** si une activité est prévue pour s’enregistrer, mettre l’enregistrement en pause, se réécouter et télécharger sa prise audio. Le navigateur doit avoir accès au microphone. Pour les fiches hébergées, utilise une adresse HTTPS. L’encodage local utilise [lamejs 1.2.1 / LAME](https://registry.npmjs.org/lamejs/-/lamejs-1.2.1.tgz) sous [GNU LGPL](assets/vendor/lamejs/COPYING). Les prises restent sur l’appareil et une prise à conserver doit être téléchargée avant de fermer la fiche.
 
 Si le micro ne fournit du son que sur l’un des deux canaux, la Record zone exporte la prise en MP3 mono centré. Une prise avec du son sur les deux canaux conserve sa stéréo.
 
@@ -23,7 +23,9 @@ Dans **Studio oral → Activité de la fiche**, choisis l’objectif de l’él�
 2. Choisis l’extrait dans l’activité et ajoute une consigne si nécessaire. Sous **Minuterie et aides facultatives**, règle le temps de préparation et la durée de prise en secondes. Zéro désactive la limite.
 3. Clique sur **Essayer côté élève**. Cet aperçu permet de tester le parcours sans remise. Exporte ensuite une nouvelle fiche HTML pour distribuer l’activité.
 
-Une fiche préparée s’ouvre sur **Oral**. Sans activité, elle s’ouvre sur **Document**. Les trois onglets séparent la page à annoter, les **Écoutes** et l’enregistrement. La prise reste disponible quand on change d’onglet. Pendant la capture et la conversion, les autres onglets et la remise sont indisponibles.
+Dans **Comparer**, les courbes du modèle et de la prise se superposent sur une même échelle de temps. Les hauteurs sont normalisées séparément pour observer le rythme. Les boutons **Modèle** et **Ma voix** permettent de passer de l’un à l’autre sans les jouer ensemble.
+
+Une fiche préparée s’ouvre sur **Exercice**. Sans activité, cet onglet est masqué et la fiche s’ouvre sur **Document**. Les trois onglets séparent la page à annoter, les **Écoutes** et l’enregistrement. La prise reste disponible quand on change d’onglet. Pendant la capture et la conversion, les autres onglets et la remise sont indisponibles.
 
 ### Options d’entraînement
 
@@ -41,11 +43,11 @@ La remise .motif contient la prise jointe comme source audio. Aucun envoi automa
 
 Dans l’Atelier, ouvre **Remises orales** sous la Record zone et sélectionne plusieurs fichiers .motif. Choisis une réponse dans la liste ou passe à la suivante. Pour la retravailler, ouvre sa remise comme projet. Évite de redistribuer un travail nominatif.
 
-### Son en mode Avancé
+### Son dans l’Atelier
 
-**Réglages du micro** permet de doser le gain numérique de −24 à +18 dB. Règle d’abord le niveau matériel. Les alertes de niveau sont indicatives. Un signal déjà écrêté ne peut pas être récupéré.
+En Essentiel comme en Avancé, **Réglages du micro** permet de doser le gain numérique de −24 à +18 dB. Règle d’abord le niveau matériel. Les alertes de niveau sont indicatives. Un signal déjà écrêté ne peut pas être récupéré.
 
-**Retour casque** permet de s’entendre avant et pendant une prise. Branche d’abord un casque, baisse son volume et évite de cumuler le retour matériel d’une interface et celui du navigateur. Le volume du retour est indépendant de la prise. Le retour est coupé à la fin de la prise. Sa latence dépend du navigateur et du matériel.
+En mode Avancé, **Retour casque** permet de s’entendre avant et pendant une prise. Branche d’abord un casque, baisse son volume et évite de cumuler le retour matériel d’une interface et celui du navigateur. Le volume du retour est indépendant de la prise. Le retour est coupé à la fin de la prise. Sa latence dépend du navigateur et du matériel.
 
 Après **Ajouter aux pistes**, ouvre **FX · Voix**. **Écouter en boucle** lit la sélection ou la piste entière. Ajuste graves, présence, aigus, compression, saturation et sortie en direct. **Original** permet d’écouter le son sans traitement. **MP3 de la piste** utilise les réglages courants. **Appliquer à la piste** mémorise les réglages dans le projet pour les extraits et la fiche. La prise initiale reste disponible dans la Record zone.
 

@@ -1605,20 +1605,24 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
             <label>Micro <select data-microphone><option value="">Micro par défaut</option></select></label>
             <button type="button" data-devices>Afficher les micros</button>
           </div>
-          <div class="advancedOnly" data-input>
+          <div data-input>
             <label>Gain d’entrée <span data-db>0 dB</span>
               <input data-gain type="range" min="-24" max="18" value="0"></label>
-            <div class="voiceControls">
+            <div class="voiceControls advancedOnly">
               <label><input data-monitor type="checkbox"> Retour casque</label>
               <label>Volume <input type="range" min="0" max="100" value="20" data-volume disabled></label>
             </div>
-            <small>Branche un casque avant d’activer le retour. Le volume du casque ne modifie pas la prise.</small>
+            <small class="advancedOnly">Branche un casque avant d’activer le retour. Le volume du casque ne modifie pas la prise.</small>
           </div>
         </details>
       </section>
       <div data-take hidden>
         <label data-choice>Ma prise <select data-takes></select></label>
-        <canvas aria-label="Forme d’onde de la prise" width="600" height="80" style="width:100%;height:44px"></canvas>
+        <div class="voicePlot"><canvas data-trace aria-label="Forme d’onde de la prise" width="600" height="80"></canvas><i data-playhead></i></div>
+        <div data-overlay hidden>
+          <div class="voiceControls"><button data-example>Modèle</button><button data-mine>Ma voix</button></div>
+          <small>Même échelle de temps, volumes ajustés pour la comparaison visuelle.</small>
+        </div>
         <audio controls preload="metadata" aria-label="Réécouter la prise"></audio>
         <div class="voiceControls" data-actions>
           <button data-compare class="voicePrimary">▶︎ Écouter les deux voix</button>
@@ -1662,6 +1666,15 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
     .voiceStudio a{display:inline-flex;align-items:center;text-decoration:none}
     .voiceStudio button[data-record]{background:#bb1737;border-color:#bb1737;color:white;font-weight:700}
     .voiceStudio button:disabled{opacity:.55;cursor:default}
+    .voicePlot{position:relative;margin:8px 0}
+    .voicePlot canvas{display:block;width:100%;height:48px}
+    .voicePlot:has(+ [data-overlay]:not([hidden])) canvas{height:88px;background:#f6fafb}
+    .voicePlot:has(+ [data-overlay]:not([hidden])) i{position:absolute;inset:0 auto 0 0;width:2px;background:#183c46}
+    .voiceStudio [data-overlay] button{flex:1;font-size:14px;font-weight:650;background:white}
+    .voiceStudio [data-overlay] [data-example]{color:#046d78;border-color:#046d78}
+    .voiceStudio [data-overlay] [data-mine]{color:#b7411e;border-color:#b7411e}
+    .voiceStudio [data-overlay] button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+    .voiceStudio [data-overlay] small{display:block;margin-bottom:8px}
     .voiceStudio output{font-variant-numeric:tabular-nums;font-weight:700}
     .voiceStudio{--teal:#086669;--faint:#e8f7f6;--line:#c1dfdf;--sub:#476469;font-size:14px;line-height:1.45}
     .dark .voiceStudio{--teal:#8deae4;--faint:#29464c;--line:#44646c;--sub:#bcd3d5}
@@ -1870,14 +1883,17 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
     showStage();
     say('Chargement…');
     try{
-      const source=data.sources[clip.source];
-      if(!source.data.startsWith('data:'))throw Error();
-      const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
-      const raw=await decoder.decodeAudioData(await (await fetch(source.data)).arrayBuffer());
-      if(token!==run)return;
-      const b=await renderVoiceFX(raw,source.voiceFX);
-      if(token!==run)return;
-      modelURL=URL.createObjectURL(wav(b,clip));
+      let blob=index===model.value?comparisonBlob:null;
+      if(!blob){
+        const source=data.sources[clip.source];
+        if(!source.data.startsWith('data:'))throw Error();
+        const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
+        const raw=await decoder.decodeAudioData(await (await fetch(source.data)).arrayBuffer());
+        if(token!==run)return;
+        blob=wav(await renderVoiceFX(raw,source.voiceFX),clip);
+        if(token!==run)return;
+      }
+      modelURL=URL.createObjectURL(blob);
       reference.src=modelURL;
       reference.playbackRate=+get('[data-rate]').value;
       reference.preservesPitch=true;
@@ -1917,7 +1933,7 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
   audio.onended=()=>say('');
   for(const action of ['listen','compare','shadow','role'])get('[data-'+action+']').onclick=()=>listen(action);
   stopListen.onclick=()=>{halt();say('')};
-  model.onchange=()=>{halt();showStage();say('')};
+  model.onchange=()=>{halt();void drawComparison();showStage();say('')};
   get('[data-mic-options]').ontoggle=event=>{if(!event.target.open)endReturn()};
   options.ontoggle=()=>{
     if(!options.open){
@@ -2044,7 +2060,8 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
   };
 
   gain.oninput=()=>{
-    get('[data-db]').textContent=gain.value+' dB';
+    get('[data-db]').textContent=(+gain.value>0?'+':'')+gain.value+' dB';
+    gain.setAttribute('aria-valuetext',gain.value+' dB');
     if(gainNode)gainNode.gain.setTargetAtTime(10**(+gain.value/20),monitor.currentTime,.01);
   };
   async function monitored(input){
@@ -2063,8 +2080,7 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
     const source=context.createMediaStreamSource(input);
     gainNode=context.createGain();
     source.connect(gainNode);
-    const advanced=onImport&&document.body.classList.contains('advanced75');
-    gainNode.gain.value=advanced?10**(+gain.value/20):1;
+    gainNode.gain.value=teacher?10**(+gain.value/20):1;
     const split=context.createChannelSplitter(2);
     gainNode.connect(split);
     const analysers=[0,1].map(i=>{
@@ -2086,7 +2102,7 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
       frame=requestAnimationFrame(tick);
     }
     tick();
-    if(!advanced)return input;
+    if(!teacher)return input;
     headphone=context.createGain();
     headphone.gain.value=0;
     gainNode.connect(headphone).connect(context.destination);
@@ -2107,6 +2123,67 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
     const loud=teacher?'Risque de saturation. Réduis le gain ou éloigne le micro.':'Son très fort. Éloigne un peu le micro si ta voix grésille.';
     return {peaks,warning:peak<.004?'On entend très peu de son. Vérifie le micro.':overload?loud:''};
   }
+  // Les deux enveloppes partagent le même axe temporel, sans étirer la prise.
+  const overlay=get('[data-overlay]'), trace=get('[data-trace]');
+  const cursor=get('[data-playhead]');
+  let drawingId=0,comparisonBlob,span=0;
+  function resetOverlay(){
+    drawingId++;
+    comparisonBlob=null;
+    overlay.hidden=true;
+    cursor.style.left='0';
+    trace.hidden=false;
+  }
+  async function drawComparison(){
+    resetOverlay();
+    if(teacher||respond||!file||!model.length)return;
+    const id=drawingId, selected=model.value;
+    const data=lesson(),clip=data.clips[selected],source=data.sources[clip.source];
+    const decoder=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
+    async function envelope(blob){
+      const b=await decoder.decodeAudioData(await blob.arrayBuffer());
+      const pcm=Array.from({length:b.numberOfChannels},(_,c)=>b.getChannelData(c));
+      return {...inspect(pcm),seconds:b.duration};
+    }
+    try{
+      if(!source.data.startsWith('data:'))return;
+      const raw=await decoder.decodeAudioData(await (await fetch(source.data)).arrayBuffer());
+      if(id!==drawingId)return;
+      const blob=wav(await renderVoiceFX(raw,source.voiceFX),clip);
+      const [example,mine]=await Promise.all([envelope(blob),envelope(file)]);
+      if(id!==drawingId)return;
+      comparisonBlob=blob;
+      span=Math.max(example.seconds,mine.seconds);
+      const ctx=trace.getContext('2d');
+      ctx.clearRect(0,0,600,80);
+      ctx.fillStyle='#80959b';ctx.fillRect(0,39.5,600,1);
+      function layer(wave,color,button,label){
+        const scale=600*wave.seconds/span/wave.peaks.length;
+        const height=37/Math.max(.01,...wave.peaks);
+        ctx.beginPath();
+        wave.peaks.forEach((v,i)=>ctx.lineTo(i*scale,40-height*v));
+        for(let i=wave.peaks.length-1;i>=0;i--)ctx.lineTo(i*scale,40+height*wave.peaks[i]);
+        ctx.closePath();
+        ctx.fillStyle=color+'66';ctx.fill();
+        ctx.strokeStyle=color;ctx.stroke();
+        button.textContent=label+' · '+wave.seconds.toFixed(1).replace('.',',')+' s';
+      }
+      layer(example,'#046d78',get('[data-example]'),'Modèle');
+      layer(mine,'#b7411e',get('[data-mine]'),'Ma voix');
+      overlay.hidden=false;
+    }catch{ /* La lecture native reste disponible si le décodage échoue. */ }
+  }
+  for(const media of [audio,reference]){
+    const button=get(media===audio?'[data-mine]':'[data-example]');
+    function position(){
+      if(overlay.hidden||!span)return;
+      button.setAttribute('aria-pressed',String(!media.paused));
+      if(!media.paused)cursor.style.left=Math.min(100,100*media.currentTime/span)+'%';
+    }
+    for(const event of ['play','pause','timeupdate','ended'])media.addEventListener(event,position);
+  }
+  get('[data-example]').onclick=()=>reference.paused?listen('example'):halt();
+  get('[data-mine]').onclick=()=>audio.paused?playMine():audio.pause();
   function selectTake(){
     clearTake();
     const item=takes[choices.selectedIndex];
@@ -2121,7 +2198,7 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
       ctx.clearRect(0,0,600,80);
       ctx.fillStyle='#129da6';
       item.peaks.forEach((v,i)=>ctx.fillRect(2*i,39-38*v,1.6,2+76*v));
-      if(!teacher)stage=3;
+      if(!teacher){stage=3;void drawComparison()}
       const previewHint=lesson().previewAnnotations&&respond?'La remise sera disponible dans la fiche exportée.':'';
       say(item.warning||(teacher?'Prise prête.':previewHint));
     }
@@ -2139,7 +2216,7 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
     clearTake();
     choices.replaceChildren();
     takes.length=serial=elapsed=0;
-    gain.value=0;gain.oninput();
+    gain.oninput();
     showClock();refresh();say('');
   }
   function showClock(){
@@ -2188,6 +2265,7 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
     returnLevel();
   }
   function clearTake(){
+    resetOverlay();
     halt();
     audio.pause();
     audio.removeAttribute('src');
@@ -2335,7 +2413,7 @@ function createVoiceStudio({lesson,onRecord,onPlayback,onImport}={}) {
     refresh();
   };
   stopButton.onclick=()=>requesting?deactivate():finish();
-  audio.onplay=()=>{reference.pause();clearTimeout(waitTimer);onPlayback?.()};
+  audio.onplay=()=>{if(audio.paused)return;run++;reference.pause();clearTimeout(waitTimer);playingModel=false;stopListen.hidden=true;onPlayback?.()};
   importButton.onclick=async()=>{
     if(!file||!onImport)return;
     importButton.disabled=true;
@@ -3217,7 +3295,8 @@ function studentAnnotations(project,nav,main,voice) {
     const attach=form.querySelector('[data-attach]');
     const include=attach.querySelector('input');
     function describeFile(){
-      const reminder=answer?'Coche la case pour ajouter ta voix.':'Enregistre ta voix dans Oral si tu veux la joindre.';
+      if(!voice.assigned){form.querySelector('[data-content]').hidden=true;return}
+      const reminder=answer?'Coche la case pour ajouter ta voix.':'Enregistre ta voix dans Exercice si tu veux la joindre.';
       form.querySelector('[data-content]').textContent=include.checked&&answer?'Le fichier contiendra ta voix.':'Sans prise audio. '+reminder;
     }
     include.onchange=describeFile;
@@ -3350,7 +3429,7 @@ function student(){
      .readerNav81 button{padding:5px 7px;font-size:13px;min-height:40px}
      .readerZoom button{min-width:36px;padding:5px 6px}
    }.reader81 .zone{touch-action:manipulation;-webkit-tap-highlight-color:transparent}.listen81{max-width:720px;margin:12px auto;padding:0 8px}.listen81 button{display:flex;width:100%;align-items:center;text-align:left;gap:12px;margin:8px 0;min-height:56px}.listen81 button span{flex:1}.listen81 button.active81{background:#e7fafb;border-color:#124e5b}.reader81 footer{z-index:20;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));max-height:60vh;overflow:auto}.reader81 footer button,.reader81 footer select{min-height:44px}.reader81 footer input[type=range]{min-height:28px}.reader81 footer .toggle{background:#124e5b;color:white}.reader81 footer.folded81>*:not(.toggle):not(.fold81):not(:first-child){display:none!important}.reader81 footer.folded81 input[type=range],.reader81 footer.folded81 .elapsed,.reader81 footer.folded81 .total{display:none}.reader81 [hidden]{display:none!important}@media(max-width:600px){.reader81 footer>div:first-child{flex:1 0 100%!important}.reader81 footer.folded81>div:first-child{flex:1 1 100px!important}.reader81 footer label{display:flex;align-items:center;min-height:44px}.reader81 footer input[type=checkbox]{width:20px;height:20px}.reader81 footer .practiceOptions{flex-wrap:wrap;align-items:center}.reader81 main{padding:0 4px}}`;document.head.append(style);
- const nav=document.createElement('nav');nav.className='readerNav81';nav.innerHTML='<strong class="readerBrand">Pattern.</strong><button aria-pressed="true">Document</button><button aria-pressed="false">Écoutes</button><button aria-pressed="false">Oral</button>';const tools=document.createElement('div');
+ const nav=document.createElement('nav');nav.className='readerNav81';nav.innerHTML='<strong class="readerBrand">Pattern.</strong><button aria-pressed="true">Document</button><button aria-pressed="false">Écoutes</button><button aria-pressed="false">Exercice</button>';const tools=document.createElement('div');
  tools.className='readerTools81';
  tools.append(nav);
  main.before(tools);
@@ -3522,6 +3601,7 @@ function student(){
  voice.panel.addEventListener('voicechange',()=>{
    for(const button of switchViews)button.disabled=voice.busy();
  });
+ switchViews[2].hidden=!voice.assigned;
  showTab(voice.assigned?2:0);
  const fold=document.createElement('button');
  fold.className='fold81';
@@ -6768,7 +6848,7 @@ $('rhythmAnchor').onclick=()=>{
 };
 syncRhythmTools();
 const css75=document.createElement('style');css75.textContent=`body:not(.advanced75) .advancedOnly,body:not(.advanced75) #v7Advanced{display:none!important}.markerRuler{position:relative;height:30px;background:rgba(125,100,170,.13);overflow:hidden;border-radius:5px;cursor:crosshair}.markerRuler button{position:absolute;top:2px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 6px;font-size:11px;border-left:3px solid #d9a442;touch-action:none;cursor:grab}.tools{flex-wrap:wrap}.pages75grid{display:flex;flex-wrap:wrap;gap:12px}.pages75grid button{width:110px}.pages75grid img{width:100%;height:100px;object-fit:contain}`;document.head.append(css75);
-function apply75(){if(!advancedMode){stopVoiceAudition();patternMixer?.stop();workshopVoice.endReturn();const gain=workshopVoice.panel.querySelector("[data-gain]");gain.value=0;gain.oninput()}document.body.classList.toggle('advanced75',advancedMode);document.body.classList.toggle('dark',advancedMode);$('mode75').value=advancedMode?'advanced':'essential';refreshRulers()}
+function apply75(){if(!advancedMode){stopVoiceAudition();patternMixer?.stop();workshopVoice.endReturn()}document.body.classList.toggle('advanced75',advancedMode);document.body.classList.toggle('dark',advancedMode);$('mode75').value=advancedMode?'advanced':'essential';refreshRulers()}
 $('mode75').onchange=()=>{advancedMode=$('mode75').value==='advanced';try{localStorage.setItem('motif-mode',advancedMode?'advanced':'essential')}catch{}apply75()};
 $('zoom75').onchange=()=>{zoomFactor=+$('zoom75').value;refreshRulers()};$('pan75').oninput=()=>{panFraction=+$('pan75').value/100;refreshRulers()};$('zoomClip75').onclick=()=>{let c=contextClip();if(!c||c.end<=c.start)return;zoomFactor=[8,4,2,1].find(z=>scaleMax()/z>=c.end-c.start)||1;panFraction=zoomFactor===1?0:Math.max(0,Math.min(1,((c.start+c.end)/2-viewSpan()/2)/(scaleMax()-viewSpan())));$('zoom75').value=zoomFactor;$('pan75').value=panFraction*100;refreshRulers()};
 $('marker75').onclick=()=>{let c=contextClip();if(c)addMarker(c.source,sameTransport(c)?c.start+position():c.start)};

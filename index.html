@@ -389,6 +389,7 @@ body[data-editor-size=fullscreen]>.tabletNav{display:none!important}
 </details><details id="shareMenu" class="motifShare">
 <summary>Distribuer la fiche élève</summary>
 <div class="motifShareChoices">
+<p id="returnDistributionNote" hidden>Travail rendu ouvert. La fiche à distribuer sera vierge et sans le nom de l’élève. Pour conserver la copie annotée, enregistre-la depuis le menu Projet.</p>
 <button id="export" class="primary">Télécharger la fiche élève (.html)</button><button id="exportMotif">Télécharger la fiche (.motif)</button><small>Copie à rouvrir dans l’Atelier, avec les extraits associés aux zones.</small>
 <small>Déposez le fichier sur l’ENT. Les élèves peuvent l’ouvrir dans leur navigateur.</small>
 <button id="publishHosted" hidden>Créer et copier un lien public</button>
@@ -618,11 +619,12 @@ e.preventDefault();let [x,y]=snapPoint94(el,p,...pos(e),e),z={p,x,y,w:0,h:0,c:se
   const instruction='Trace un rectangle sur la page pour « '+clips[selected].name+' ».';
   $('placementHint').textContent=instruction;
   status(instruction);
-};$('remove').onclick=()=>{if(zoneSelected>=0||selectedZones.size){zones=zones.filter((z,i)=>i!==zoneSelected&&!selectedZones.has(z));selectedZones.clear();zoneSelected=-1;render()}};$('assign').onclick=()=>assignClipToZone(selected,zoneSelected);$('preview').onclick=()=>{stop();preview=!preview;$('preview').textContent=preview?'Retour édition':'Prévisualiser';render()};$('theme').onclick=()=>document.body.classList.toggle('dark');function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}let studentMarks=null;function project(){return {rhythmGrid,markersVisible,lastCutGroup,pages,sources,clips,zones,resourceOrder,studentMarks,documentParts,pageParts,legacyDocumentParts,analysisSource,sync:$('sync').checked,title:$('projectName').value}}function filename(ext){let n=prompt('Nom du fichier', $('projectName').value||'Mon document MOTIF');if(n===null)return null;n=n.trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\.(motif|html)$/i,'');if(!n)return null;return n+ext}$('save').onclick=()=>{let n=filename('.motif');if(n)download(n,JSON.stringify(project()),'application/json')};$('load').onchange=safe(async()=>{stop();let p=JSON.parse(await $('load').files[0].text());({pages,sources,clips,zones}=p);$('projectName').value=p.title||'';bufferCache.clear();selected=-1;zoneSelected=-1;refreshSources();refreshClips();render();if(sources.length)await waveform(true)});
+};$('remove').onclick=()=>{if(zoneSelected>=0||selectedZones.size){zones=zones.filter((z,i)=>i!==zoneSelected&&!selectedZones.has(z));selectedZones.clear();zoneSelected=-1;render()}};$('assign').onclick=()=>assignClipToZone(selected,zoneSelected);$('preview').onclick=()=>{stop();preview=!preview;$('preview').textContent=preview?'Retour édition':'Prévisualiser';render()};$('theme').onclick=()=>document.body.classList.toggle('dark');function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}let studentMarks=null;function project(){return {rhythmGrid,markersVisible,lastCutGroup,pages,sources,clips,zones,resourceOrder,studentMarks,reader:{...readerOptions},documentParts,pageParts,legacyDocumentParts,analysisSource,sync:$('sync').checked,title:$('projectName').value}}function filename(ext,title=$('projectName').value){let n=prompt('Nom du fichier', title||'Mon document MOTIF');if(n===null)return null;n=n.trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\.(motif|html)$/i,'');if(!n)return null;return n+ext}$('save').onclick=()=>{let n=filename('.motif');if(n)download(n,JSON.stringify(project()),'application/json')};$('load').onchange=safe(async()=>{stop();let p=JSON.parse(await $('load').files[0].text());({pages,sources,clips,zones}=p);$('projectName').value=p.title||'';bufferCache.clear();selected=-1;zoneSelected=-1;refreshSources();refreshClips();render();if(sources.length)await waveform(true)});
 for (const shareMenu of document.querySelectorAll('header .motifShare')) {
   const shareChoices=shareMenu.querySelector('.motifShareChoices');
   shareMenu.addEventListener('toggle',()=>{
     if (!shareMenu.open) return;
+    if(shareMenu.id==='shareMenu')$('returnDistributionNote').hidden=!isStudentSubmission(studentMarks);
     shareChoices.style.transform='';
     const overflow=shareChoices.getBoundingClientRect().right-window.innerWidth+8;
     if (overflow>0) shareChoices.style.transform='translateX(-'+overflow+'px)';
@@ -646,6 +648,17 @@ $('saveBrowser').onclick=safe(async()=>{
   if (!populated()) throw Error('Ajoute un document ou un audio à sauvegarder.');
   if (await saveLocal(true)) status('Projet sauvegardé. Retrouve-le dans les projets récents à l’accueil.');
 });
+
+function isStudentSubmission(marks) {
+  return marks?.submission===true||!!marks?.identity;
+}
+
+function studentDistributionProject(data=project()) {
+  if(isStudentSubmission(data.studentMarks)){
+    return {...data,title:'Fiche élève',studentMarks:null};
+  }
+  return data;
+}
 
 function checkStudentExport() {
   if (!pages.length||!zones.length) throw Error('Ajoute un document et au moins une zone.');
@@ -685,9 +698,8 @@ async function prepareStudentData(quality) {
 }
 
 async function buildStudentData(quality) {
-  const snapshot=structuredClone(project());
+  const snapshot=structuredClone(studentDistributionProject());
   snapshot.annotationKey=studentAnnotationKey(snapshot);
-  snapshot.reader={...readerOptions};
   const used=new Set(snapshot.zones.map(zone=>zone.c));
   const kept=[];
   const indices=new Map();
@@ -721,7 +733,7 @@ async function prepareStudentExport() {
 
 $('export').onclick=safe(async()=>{
   checkStudentExport();
-  const name=filename('.html');
+  const name=filename('.html',studentDistributionProject().title);
   if (!name) return;
   const exported=await prepareStudentExport();
   if (!exported) return;
@@ -734,15 +746,16 @@ $('export').onclick=safe(async()=>{
 
 $('exportMotif').onclick=safe(()=>{
   checkStudentExport();
-  const name=filename('.motif');
+  const copy=studentDistributionProject();
+  const name=filename('.motif',copy.title);
   if(!name)return;
-  const {pages,documentParts,pageParts,legacyDocumentParts,studentMarks,title,clips,zones,sources}=structuredClone(project());
+  const {pages,documentParts,pageParts,legacyDocumentParts,studentMarks,title,clips,zones,sources,reader}=structuredClone(copy);
   const usedClips=[...new Set(zones.map(zone=>zone.c))].sort((a,b)=>a-b);
   const excerpts=usedClips.map(index=>clips[index]);
   const usedSources=[...new Set(excerpts.flatMap(clip=>variants(clip).map(part=>part.source)))];
   for(const excerpt of excerpts)for(const part of variants(excerpt))part.source=usedSources.indexOf(part.source);
   for(const zone of zones)zone.c=usedClips.indexOf(zone.c);
-  const handout={pages,documentParts,pageParts,legacyDocumentParts,studentMarks,title:title?title+' — Fiche élève':'Fiche élève',clips:excerpts,zones,sources:usedSources.map(i=>sources[i])};
+  const handout={pages,documentParts,pageParts,legacyDocumentParts,studentMarks,reader,title:title&&title!=='Fiche élève'?title+' — Fiche élève':'Fiche élève',clips:excerpts,zones,sources:usedSources.map(i=>sources[i])};
   download(name,JSON.stringify(handout),'application/json');
 });
 
@@ -898,7 +911,7 @@ $('exportWeb').onclick=safe(()=>{
     coverButton.disabled=true;
     message.textContent='Préparation de la vignette…';
     try{
-      const title=$('projectName').value.trim()||'Document MOTIF';
+      const title=studentDistributionProject().title.trim()||'Document MOTIF';
       const basename=title.replace(/[\\/:*?"<>|]/g,'-');
       download(basename+'-apercu.jpg',await exportCover(title),'image/jpeg');
       message.textContent='Vignette téléchargée.';
@@ -2063,8 +2076,8 @@ function studentAnnotations(project,nav,main) {
       const title=[student,identity.className,project.title||'Document MOTIF','Travail élève'].filter(Boolean).join(' — ');
       const name=title.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').slice(0,160).trim()+'.motif';
       const studentMarks={...getMarks(),submission:true,storageId:newStorageId(),identity};
-      const {pages,sources,clips,zones}=project;
-      return new File([JSON.stringify({title,pages,sources,clips,zones,studentMarks})],name,{type:'application/json'});
+      const {pages,sources,clips,zones,reader}=project;
+      return new File([JSON.stringify({title,pages,sources,clips,zones,reader,studentMarks})],name,{type:'application/json'});
     }
     const message=form.querySelector('[role="status"]');
     const share=form.querySelector('[data-share]');
@@ -3389,7 +3402,7 @@ $('newClip').onclick=()=>{if(!leaveClipEdit())return;const before=snap75();selec
 $('replacement').onchange=safe(async()=>{let f=$('replacement').files[0];if(!f)return;let i=+$('source').value,b=await ac().decodeAudioData(await f.arrayBuffer());if(clips.some(c=>variants(c).some(v=>v.source===i&&v.end>b.duration)))throw Error('Le nouvel audio est trop court pour les extraits existants.');stop();sources[i]={...sources[i],name:f.name,data:await read(f),form93:undefined};bufferCache.set(i,b);decoded.set(i,b);refreshSources();$('source').value=i;await buildMulti();$('replacement').value='';status('Source remplacée')});
 async function prepareProject(projectData) {
   const invalid = message => new Error('Projet MOTIF illisible. ' + message);
-  const {pages, sources, clips, zones, title, sync, studentMarks, resourceOrder, analysisSource, documentParts = [], pageParts, legacyDocumentParts} = projectData ?? {};
+  const {pages, sources, clips, zones, title, sync, studentMarks, reader, resourceOrder, analysisSource, documentParts = [], pageParts, legacyDocumentParts} = projectData ?? {};
   if (![pages, sources, clips, zones].every(Array.isArray)) {
     throw invalid('Le fichier ne contient pas les données attendues.');
   }
@@ -3441,7 +3454,7 @@ async function prepareProject(projectData) {
   const cleanParts=values=>Array.isArray(values)?[...new Set(values.filter(n=>Number.isInteger(n)&&n>0&&n<100))].sort((a,b)=>a-b):[];
   const known=pages.map((_,i)=>Array.isArray(pageParts?.[i])?cleanParts(pageParts[i]):null);
   const legacy=known.includes(null)?cleanParts(legacyDocumentParts??documentParts):[];
-  return {lastCutGroup:typeof projectData.lastCutGroup==='string'?projectData.lastCutGroup:null,rhythmGrid:normalizeRhythmGrid(projectData.rhythmGrid),markersVisible:projectData.markersVisible!==false,pages,sources,clips,zones,title,buffers,resourceOrder:normalizeResourceOrder(resourceOrder,sources.length),studentMarks:studentMarks??null,analysisSource:Number.isInteger(analysisSource)&&sources[analysisSource]?analysisSource:null,sync:sync!==false,pageParts:known,
+  return {lastCutGroup:typeof projectData.lastCutGroup==='string'?projectData.lastCutGroup:null,rhythmGrid:normalizeRhythmGrid(projectData.rhythmGrid),markersVisible:projectData.markersVisible!==false,pages,sources,clips,zones,title,buffers,resourceOrder:normalizeResourceOrder(resourceOrder,sources.length),studentMarks:studentMarks??null,reader:normalizeReaderOptions(reader),analysisSource:Number.isInteger(analysisSource)&&sources[analysisSource]?analysisSource:null,sync:sync!==false,pageParts:known,
     legacyDocumentParts:legacy,documentParts:[...new Set([...legacy,...known.flat().filter(Boolean)])].sort((a,b)=>a-b)};
 }
 
@@ -3452,6 +3465,7 @@ async function applyProject(projectData) {
   stop();
   ({pages, sources, clips, zones, documentParts, pageParts, legacyDocumentParts, analysisSource} = projectData);
   studentMarks=projectData.studentMarks;
+  Object.assign(readerOptions,projectData.reader);
   rhythmGrid=projectData.rhythmGrid;
   markersVisible=projectData.markersVisible;
   cutGuide=null;
@@ -4806,7 +4820,7 @@ $('openSubmission').onclick=()=>$('load').click();
 let workspaceId=null,lastSignature=null,dirtyTimer,navBusy=false,writeQueue=Promise.resolve(),dbPromise;const uid=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);const populated=()=>!!(pages.length||sources.length||clips.length||zones.length);let prefs={theme:'light',intro:true,fi:.1,fo:.2};try{Object.assign(prefs,JSON.parse(localStorage.getItem('motif-prefs')||'{}'))}catch{}function persistPrefs(){try{localStorage.setItem('motif-prefs',JSON.stringify(prefs))}catch{}}function applyTheme(){let dark=false;try{dark=localStorage.getItem('motif-mode')==='advanced'}catch{}document.body.classList.toggle('dark',dark)}applyTheme();$('fi').value=prefs.fi;$('fo').value=prefs.fo;showMotifIntro();
 function database(){return dbPromise??=new Promise((resolve,reject)=>{try{let r=indexedDB.open('motif-workspace',1);r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Stockage bloqué'))}catch(e){reject(e)}})}
 async function dbOp(mode,fn){let db=await database();return new Promise((resolve,reject)=>{let tx=db.transaction('projects',mode),r=fn(tx.objectStore('projects'));tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(tx.error||r.error||Error('Stockage indisponible'))})}
-function signature(){return JSON.stringify([rhythmGrid,markersVisible,lastCutGroup,studentMarks,resourceOrder,$('projectName').value,pages.map(x=>x.length),sources.map(x=>[x.name,x.label,x.data.length,x.markers,x.form93]),clips,zones,documentParts,pageParts,legacyDocumentParts,analysisSource,$('sync').checked])}let prevPages=[],prevAudio=[];function changed(sig){return sig!==lastSignature||pages.some((p,i)=>p!==prevPages[i])||sources.some((s,i)=>s.data!==prevAudio[i])}
+function signature(){return JSON.stringify([rhythmGrid,markersVisible,lastCutGroup,studentMarks,readerOptions,resourceOrder,$('projectName').value,pages.map(x=>x.length),sources.map(x=>[x.name,x.label,x.data.length,x.markers,x.form93]),clips,zones,documentParts,pageParts,legacyDocumentParts,analysisSource,$('sync').checked])}let prevPages=[],prevAudio=[];function changed(sig){return sig!==lastSignature||pages.some((p,i)=>p!==prevPages[i])||sources.some((s,i)=>s.data!==prevAudio[i])}
 let pendingSaves=0;
 function saveLocal(force=false){
   if(!populated())return Promise.resolve(true);
@@ -5347,7 +5361,10 @@ function syncRhythmTools(){
 }
 try{advancedMode=localStorage.getItem('motif-mode')==='advanced'}catch{}
 function viewSpan(){return scaleMax()/zoomFactor}function viewStart(){return (scaleMax()-viewSpan())*panFraction}
-const readerOptions={loop:true,speed:true,practice:false};
+function normalizeReaderOptions(reader) {
+  return {loop:reader?.loop!==false,speed:reader?.speed!==false,practice:reader?.practice===true};
+}
+const readerOptions=normalizeReaderOptions();
 const bar75=document.createElement('div');bar75.className='tools';bar75.innerHTML=`<label>Atelier <select id="mode75"><option value="essential">Essentiel</option><option value="advanced">Avancé</option></select></label><div class="historyPair" role="group" aria-label="Historique"><button id="undo75" aria-label="Annuler" title="Annuler (Ctrl/⌘ Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 4 10l5 5M4 10h10a5 5 0 0 1 0 10h-2"/></svg></button><button id="redo75" aria-label="Rétablir" title="Rétablir (Ctrl+Y ou ⌘⇧Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/></svg></button></div><button id="cutGuide" aria-pressed="false" aria-keyshortcuts="X" type="button">Repères (X)</button><span class="advancedOnly"><label>Zoom <select id="zoom75"><option>1</option><option>2</option><option>4</option><option>8</option></select>×</label> <label>Navigation <input id="pan75" type="range" min="0" max="100" value="0"></label> <button id="zoomClip75">Zoom sur l’extrait</button> <button id="marker75">+ Marqueur</button></span>`;v7.before(bar75);
 const rhythmTools=document.createElement('details');
 rhythmTools.id='rhythmTools';
@@ -5463,7 +5480,7 @@ function manageDocumentPages() {
   refresh();
 }
 $('pages75').onclick=$('manageSupport').onclick=manageDocumentPages;
-$('reader75').onclick=()=>{let d=dialog75('Personnaliser le lecteur élève');for(let [k,t] of Object.entries({loop:'Lecture en boucle',speed:'Vitesse de lecture',practice:'Mode répétition'})){let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=readerOptions[k];c.onchange=()=>readerOptions[k]=c.checked;l.style.display='block';l.append(c,document.createTextNode(' '+t));d.append(l)}};
+$('reader75').onclick=()=>{let d=dialog75('Personnaliser le lecteur élève');for(let [k,t] of Object.entries({loop:'Lecture en boucle',speed:'Vitesse de lecture',practice:'Mode répétition'})){let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=readerOptions[k];c.onchange=()=>{readerOptions[k]=c.checked;saveLocal()};l.style.display='block';l.append(c,document.createTextNode(' '+t));d.append(l)}};
 // Compact export: render only used excerpts into lower-rate PCM, preserving fades and normalization.
 async function compactAudio(project,quality,getBuffer) {
   const {rate,channels}=studentAudioFormat(quality);
@@ -5881,7 +5898,8 @@ $('homeBack').addEventListener('click',()=>{if(editorSize!=='default')void setEd
 
 function keepPreviewAnnotations(frame) {
   const button=document.createElement('button');
-  button.textContent='Inclure ces annotations dans la fiche élève';
+  const privateCopy=isStudentSubmission(studentMarks);
+  button.textContent=privateCopy?'Conserver ces annotations dans la remise':'Inclure ces annotations dans la fiche élève';
   button.disabled=true;
   frame.addEventListener('load',()=>{
     button.disabled=typeof frame.contentWindow?.motifPreviewMarks!=='function';
@@ -5889,9 +5907,9 @@ function keepPreviewAnnotations(frame) {
   button.onclick=()=>{
     const marks=frame.contentWindow?.motifPreviewMarks?.();
     if (!marks) return;
-    studentMarks={...structuredClone(marks),submission:studentMarks?.submission===true,storageId:newStorageId()};
-    button.textContent='Annotations incluses · actualiser';
-    status('Annotations incluses dans les prochains exports.');
+    studentMarks={...studentMarks,...structuredClone(marks),storageId:newStorageId()};
+    button.textContent='Annotations conservées · actualiser';
+    status(privateCopy?'Annotations conservées dans la copie privée.':'Annotations incluses dans les prochains exports.');
     saveLocal();
   };
   return button;
@@ -5964,7 +5982,7 @@ $('preview').onclick=()=>{
  bar.append(keepPreviewAnnotations(frame),close);
  d.append(bar,stage);
  document.body.append(d);
- const html=studentDocumentHTML({...project(),previewAnnotations:true,reader:{...readerOptions}});
+ const html=studentDocumentHTML({...project(),previewAnnotations:true});
  let timer, previewURL;
  function loadPreview(useBlob=false){
    clearTimeout(timer);
@@ -6063,8 +6081,8 @@ if(typeof window.motifReturnToMenu!=='function'){
     try{
       const data=await prepareProject(JSON.parse(await file.text()));
       if(!data.pages.length)throw Error('Cette fiche ne contient aucune page.');
-      const {pages,sources,clips,zones,title,studentMarks}=data;
-      recent={pages,sources,clips,zones,title,studentMarks};
+      const {pages,sources,clips,zones,title,studentMarks,reader}=data;
+      recent={pages,sources,clips,zones,title,studentMarks,reader};
       resumeStudentButton.hidden=false;
       notice.textContent='';
       showWorksheet(recent);

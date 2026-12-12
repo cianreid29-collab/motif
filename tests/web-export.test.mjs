@@ -82,3 +82,31 @@ test('Le dépôt des deux fichiers utilise un seul commit et récupère un chang
   assert.deepEqual(blobs,['PGh0bWw+','/9j/']);
   assert.equal(branchUpdates,2);
 });
+
+test('Une remise nominative produit une fiche vierge sans changer la copie privée',()=>{
+  const start=html.indexOf('function isStudentSubmission(');
+  const end=html.indexOf('function checkStudentExport(',start);
+  assert.ok(start>=0&&end>start);
+  const distribute=runInNewContext(html.slice(start,end)+'\nstudentDistributionProject');
+  const submission={
+    title:'Prénom Nom — 4e A — Travail élève',
+    studentMarks:{submission:true,identity:{firstName:'Prénom',lastName:'Nom'},textBoxes:[{text:'Réponse privée'}]},
+    pages:['Page du cours'],
+    reader:{loop:false,speed:false,practice:true},
+  };
+  const blank=distribute(submission);
+  assert.equal(blank.title,'Fiche élève');
+  assert.equal(blank.studentMarks,null);
+  assert.equal(blank.pages,submission.pages);
+  assert.equal(blank.reader,submission.reader);
+  assert.equal(submission.studentMarks.textBoxes[0].text,'Réponse privée');
+  assert.equal(distribute({...submission,studentMarks:{identity:{lastName:'Nom'}}}).studentMarks,null);
+  const annotatedHandout={title:'Cours',studentMarks:{strokes:[{}]}};
+  assert.equal(distribute(annotatedHandout),annotatedHandout);
+});
+
+test('Les réglages du lecteur sont facultatifs dans les anciens projets',()=>{
+  const normalize=helper('normalizeReaderOptions','const readerOptions=');
+  assert.deepEqual({...normalize(undefined)},{loop:true,speed:true,practice:false});
+  assert.deepEqual({...normalize({loop:false,speed:false,practice:true})},{loop:false,speed:false,practice:true});
+});

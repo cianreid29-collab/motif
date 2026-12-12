@@ -383,7 +383,7 @@ body[data-editor-size=fullscreen]>.tabletNav{display:none!important}
 </style><body><div id="motifSplash" aria-hidden="true"><img src="./assets/brand/motif-intro.svg" alt=""></div><header><h1 class="brand"><img alt="" src="./assets/brand/motif-symbol.svg">motif<span>.</span></h1><small>Version 0.9.9</small><input id="projectName" placeholder="Nom du projet" aria-label="Nom du projet"><span id="status">Prêt</span><button id="theme">Clair / sombre</button><button id="preview" aria-haspopup="dialog">Aperçu élève</button><button id="saveBrowser" type="button" aria-keyshortcuts="Control+s Meta+s" title="Sauvegarder dans ce navigateur (Ctrl/⌘ S)">Sauvegarder</button><details id="saveMenu" class="motifShare">
 <summary>Projet</summary>
 <div class="motifShareChoices">
-<button id="openFromEditor" type="button">Ouvrir un projet (.motif)</button><button id="openSubmission" type="button">Ouvrir un travail rendu (.motif)</button><hr>
+<button id="openFromEditor" type="button">Ouvrir un projet (.motif)</button><button id="copyInbox" type="button">Boîte de copies</button><button id="configureDeposit" type="button">Lien de dépôt</button><button id="openSubmission" type="button">Ouvrir un travail rendu (.motif)</button><hr>
 <button id="save">Enregistrer le projet prof (.motif)</button>
 </div>
 </details><details id="shareMenu" class="motifShare">
@@ -620,7 +620,7 @@ e.preventDefault();let [x,y]=snapPoint94(el,p,...pos(e),e),z={p,x,y,w:0,h:0,c:se
   const instruction='Trace un rectangle sur la page pour « '+clips[selected].name+' ».';
   $('placementHint').textContent=instruction;
   status(instruction);
-};$('remove').onclick=()=>{if(zoneSelected>=0||selectedZones.size){zones=zones.filter((z,i)=>i!==zoneSelected&&!selectedZones.has(z));selectedZones.clear();zoneSelected=-1;render()}};$('assign').onclick=()=>assignClipToZone(selected,zoneSelected);$('preview').onclick=()=>{stop();preview=!preview;$('preview').textContent=preview?'Retour édition':'Prévisualiser';render()};$('theme').onclick=()=>document.body.classList.toggle('dark');function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}let studentMarks=null;function project(){return {rhythmGrid,markersVisible,lastCutGroup,pages,sources,clips,zones,resourceOrder,studentMarks,reader:{...readerOptions},documentParts,pageParts,legacyDocumentParts,analysisSource,sync:$('sync').checked,title:$('projectName').value}}function filename(ext,title=$('projectName').value){let n=prompt('Nom du fichier', title||'Mon document MOTIF');if(n===null)return null;n=n.trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\.(motif|html)$/i,'');if(!n)return null;return n+ext}$('save').onclick=safe(()=>{requireAppliedClipEdit();let n=filename('.motif');if(n)download(n,JSON.stringify(project()),'application/json')});$('load').onchange=safe(async()=>{stop();let p=JSON.parse(await $('load').files[0].text());({pages,sources,clips,zones}=p);$('projectName').value=p.title||'';bufferCache.clear();selected=-1;zoneSelected=-1;refreshSources();refreshClips();render();if(sources.length)await waveform(true)});
+};$('remove').onclick=()=>{if(zoneSelected>=0||selectedZones.size){zones=zones.filter((z,i)=>i!==zoneSelected&&!selectedZones.has(z));selectedZones.clear();zoneSelected=-1;render()}};$('assign').onclick=()=>assignClipToZone(selected,zoneSelected);$('preview').onclick=()=>{stop();preview=!preview;$('preview').textContent=preview?'Retour édition':'Prévisualiser';render()};$('theme').onclick=()=>document.body.classList.toggle('dark');function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}let studentMarks=null;function project(){return {rhythmGrid,markersVisible,lastCutGroup,pages,sources,clips,zones,resourceOrder,studentMarks,activity,reader:{...readerOptions},documentParts,pageParts,legacyDocumentParts,analysisSource,sync:$('sync').checked,title:$('projectName').value}}function filename(ext,title=$('projectName').value){let n=prompt('Nom du fichier', title||'Mon document MOTIF');if(n===null)return null;n=n.trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\.(motif|html)$/i,'');if(!n)return null;return n+ext}$('save').onclick=safe(()=>{requireAppliedClipEdit();let n=filename('.motif');if(n)download(n,JSON.stringify(project()),'application/json')});$('load').onchange=safe(async()=>{stop();let p=JSON.parse(await $('load').files[0].text());({pages,sources,clips,zones}=p);$('projectName').value=p.title||'';bufferCache.clear();selected=-1;zoneSelected=-1;refreshSources();refreshClips();render();if(sources.length)await waveform(true)});
 for (const shareMenu of document.querySelectorAll('header .motifShare')) {
   const shareChoices=shareMenu.querySelector('.motifShareChoices');
   shareMenu.addEventListener('toggle',()=>{
@@ -657,6 +657,17 @@ function isStudentSubmission(marks) {
   return marks?.submission===true||!!marks?.identity;
 }
 
+let activity=null;
+function normalizeActivity(value) {
+  if(typeof value?.id!=='string'||!value.id||value.id.length>120)return null;
+  let url='';
+  try {
+    const target=new URL(value.url);
+    if(target.protocol==='https:'&&!target.username&&!target.password)url=target.href;
+  }catch{}
+  return {id:value.id,url};
+}
+
 function studentDistributionProject(data=project()) {
   if(isStudentSubmission(data.studentMarks)){
     return {...data,title:'Fiche élève',studentMarks:null};
@@ -668,6 +679,7 @@ function checkStudentExport() {
   requireAppliedClipEdit();
   if (!pages.length||!zones.length) throw Error('Ajoute un document et au moins une zone.');
   if (zones.some(zone=>!clips[zone.c]||!pages[zone.p])) throw Error('Une zone est invalide. Vérifie les associations.');
+  if(!activity){activity={id:newStorageId(),url:''};void saveLocal()}
 }
 
 function renderedAudioKey(clip) {
@@ -760,7 +772,7 @@ $('exportMotif').onclick=safe(()=>{
   const usedSources=[...new Set(excerpts.flatMap(clip=>variants(clip).map(part=>part.source)))];
   for(const excerpt of excerpts)for(const part of variants(excerpt))part.source=usedSources.indexOf(part.source);
   for(const zone of zones)zone.c=usedClips.indexOf(zone.c);
-  const handout={pages,documentParts,pageParts,legacyDocumentParts,studentMarks,reader,title:title&&title!=='Fiche élève'?title+' — Fiche élève':'Fiche élève',clips:excerpts,zones,sources:usedSources.map(i=>sources[i])};
+  const handout={pages,documentParts,pageParts,legacyDocumentParts,studentMarks,reader,activity:copy.activity,title:title&&title!=='Fiche élève'?title+' — Fiche élève':'Fiche élève',clips:excerpts,zones,sources:usedSources.map(i=>sources[i])};
   download(name,JSON.stringify(handout),'application/json');
 });
 
@@ -2158,7 +2170,7 @@ function mountStudentAnnotations(project,nav,main,storage) {
         <button type="submit">Fermer</button>
         <button type="button" data-end-session>Terminer ma session</button>
         <button type="button" data-share hidden>Partager…</button>
-        <button type="button" data-download>Télécharger (.motif)</button>
+        <button type="button" data-download>Télécharger (.motif)</button><a data-deposit hidden target="_blank" rel="noopener noreferrer">Ouvrir le dépôt de la fiche ↗</a>
       </div>`;
     dialog.append(form);
     document.body.append(dialog);
@@ -2172,6 +2184,11 @@ function mountStudentAnnotations(project,nav,main,storage) {
       const name=title.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').slice(0,160).trim()+'.motif';
       return {title,name,identity};
     }
+    const deposit=form.querySelector('[data-deposit]');
+    try {
+      const url=new URL(project.activity?.url);
+      if(url.protocol==='https:'&&!url.username&&!url.password){deposit.href=url.href;deposit.hidden=false}
+    }catch{}
     const filenamePreview=form.querySelector('[data-submission-name]');
     const showFilename=()=>{filenamePreview.textContent=submissionInfo().name};
     form.addEventListener('input',showFilename);
@@ -2179,8 +2196,8 @@ function mountStudentAnnotations(project,nav,main,storage) {
     function submissionFile() {
       const {title,name,identity}=submissionInfo();
       const studentMarks={...getMarks(),submission:true,storageId:newStorageId(),identity};
-      const {pages,sources,clips,zones,reader}=project;
-      return new File([JSON.stringify({title,pages,sources,clips,zones,reader,studentMarks})],name,{type:'application/json'});
+      const {pages,sources,clips,zones,reader,activity}=project;
+      return new File([JSON.stringify({title,pages,sources,clips,zones,reader,activity,studentMarks})],name,{type:'application/json'});
     }
     const message=form.querySelector('[role="status"]');
     form.querySelector('[data-end-session]').onclick=()=>{
@@ -3564,7 +3581,7 @@ async function prepareProject(projectData) {
   const cleanParts=values=>Array.isArray(values)?[...new Set(values.filter(n=>Number.isInteger(n)&&n>0&&n<100))].sort((a,b)=>a-b):[];
   const known=pages.map((_,i)=>Array.isArray(pageParts?.[i])?cleanParts(pageParts[i]):null);
   const legacy=known.includes(null)?cleanParts(legacyDocumentParts??documentParts):[];
-  return {lastCutGroup:typeof projectData.lastCutGroup==='string'?projectData.lastCutGroup:null,rhythmGrid:normalizeRhythmGrid(projectData.rhythmGrid),markersVisible:projectData.markersVisible!==false,pages,sources,clips,zones,title,buffers,resourceOrder:normalizeResourceOrder(resourceOrder,sources.length),studentMarks:studentMarks??null,reader:normalizeReaderOptions(reader),analysisSource:Number.isInteger(analysisSource)&&sources[analysisSource]?analysisSource:null,sync:sync!==false,pageParts:known,
+  return {lastCutGroup:typeof projectData.lastCutGroup==='string'?projectData.lastCutGroup:null,rhythmGrid:normalizeRhythmGrid(projectData.rhythmGrid),markersVisible:projectData.markersVisible!==false,pages,sources,clips,zones,title,buffers,resourceOrder:normalizeResourceOrder(resourceOrder,sources.length),studentMarks:studentMarks??null,reader:normalizeReaderOptions(reader),activity:normalizeActivity(projectData.activity),analysisSource:Number.isInteger(analysisSource)&&sources[analysisSource]?analysisSource:null,sync:sync!==false,pageParts:known,
     legacyDocumentParts:legacy,documentParts:[...new Set([...legacy,...known.flat().filter(Boolean)])].sort((a,b)=>a-b)};
 }
 
@@ -3576,6 +3593,7 @@ async function applyProject(projectData) {
   ({pages, sources, clips, zones, documentParts, pageParts, legacyDocumentParts, analysisSource} = projectData);
   studentMarks=projectData.studentMarks;
   Object.assign(readerOptions,projectData.reader);
+  activity=projectData.activity;
   rhythmGrid=projectData.rhythmGrid;
   markersVisible=projectData.markersVisible;
   cutGuide=null;
@@ -4941,10 +4959,76 @@ saveRecovery.textContent='Télécharger une copie (.motif)';saveRecovery.hidden=
 saveRecovery.onclick=()=>$('save').click();
 indicator.after(saveRecovery);
 $('openSubmission').onclick=()=>$('load').click();
+$('configureDeposit').onclick=safe(()=>{
+  if(!populated())throw Error('Ouvre d’abord le projet de l’activité.');
+  const dialog=dialog75('Lien de dépôt de cette activité');
+  dialog.setAttribute('aria-label','Lien de dépôt de cette activité');
+  const form=document.createElement('form');
+  form.innerHTML='<p>Dans Nextcloud, crée un lien de dépôt de fichiers et colle-le ici. Réexporte ensuite la fiche élève.</p><label>Lien HTTPS <input type="url"></label><button type="submit">Enregistrer le lien</button><p role="status"></p>';
+  const input=form.querySelector('input');
+  input.value=activity?.url||'';
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const next=normalizeActivity({id:activity?.id||newStorageId(),url:input.value.trim()});
+    if(input.value.trim()&&!next.url){form.querySelector('[role=status]').textContent='Indique un lien HTTPS valide.';return}
+    activity=next;
+    await saveLocal(true);
+    dialog.close();
+  };
+  dialog.append(form);
+});
+let inboxFiles=[];
+$('copyInbox').onclick=()=>{
+  const dialog=dialog75('Boîte de copies');
+  dialog.setAttribute('aria-label','Boîte de copies');
+  const targetActivity=activity?.id;
+  const pick=document.createElement('input');
+  pick.type='file';
+  pick.webkitdirectory=true;
+  pick.setAttribute('aria-label','Dossier de remises');
+  const feedback=document.createElement('p');
+  feedback.setAttribute('role','status');
+  const list=document.createElement('div');
+  function renderInbox() {
+    list.replaceChildren();
+    const matches=inboxFiles.filter(entry=>!targetActivity||!entry.activity||entry.activity===targetActivity);
+    feedback.textContent=matches.length+' copie(s)'+(targetActivity?' · activité en cours et anciennes copies sans identifiant':'');
+    for(const entry of matches){
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=entry.label;
+      button.onclick=()=>{
+        dialog.close();
+        void openProject(entry.file);
+      };
+      list.append(button);
+    }
+  }
+  pick.onchange=async()=>{
+    pick.disabled=true;
+    const entries=[];
+    for(const file of pick.files){
+      if(!/\.motif$/i.test(file.name))continue;
+      try{
+        const data=JSON.parse(await file.text());
+        if(!isStudentSubmission(data.studentMarks))continue;
+        const identity=data.studentMarks.identity||{};
+        const label=[identity.className,identity.lastName,identity.firstName].filter(value=>typeof value==='string'&&value.trim()).join(' · ');
+        entries.push({file,activity:normalizeActivity(data.activity)?.id,
+          label:(label||file.name)+(data.activity?.id?'':' · ancienne copie')});
+      }catch{}
+    }
+    inboxFiles=entries.sort((a,b)=>a.label.localeCompare(b.label,'fr'));
+    renderInbox();
+    pick.disabled=false;
+  };
+  dialog.append(pick,feedback,list);
+  renderInbox();
+};
 let workspaceId=null,lastSignature=null,dirtyTimer,navBusy=false,writeQueue=Promise.resolve(),dbPromise;const uid=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);const populated=()=>!!(pages.length||sources.length||clips.length||zones.length);let prefs={theme:'light',intro:true,fi:.1,fo:.2};try{Object.assign(prefs,JSON.parse(localStorage.getItem('motif-prefs')||'{}'))}catch{}function persistPrefs(){try{localStorage.setItem('motif-prefs',JSON.stringify(prefs))}catch{}}function applyTheme(){let dark=false;try{dark=localStorage.getItem('motif-mode')==='advanced'}catch{}document.body.classList.toggle('dark',dark)}applyTheme();$('fi').value=prefs.fi;$('fo').value=prefs.fo;showMotifIntro();
 function database(){return dbPromise??=new Promise((resolve,reject)=>{try{let r=indexedDB.open('motif-workspace',1);r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Stockage bloqué'))}catch(e){reject(e)}})}
 async function dbOp(mode,fn){let db=await database();return new Promise((resolve,reject)=>{let tx=db.transaction('projects',mode),r=fn(tx.objectStore('projects'));tx.oncomplete=()=>resolve(r.result);tx.onabort=tx.onerror=()=>reject(tx.error||r.error||Error('Stockage indisponible'))})}
-function signature(){return JSON.stringify([rhythmGrid,markersVisible,lastCutGroup,studentMarks,readerOptions,resourceOrder,$('projectName').value,pages.map(x=>x.length),sources.map(x=>[x.name,x.label,x.data.length,x.markers,x.form93]),clips,zones,documentParts,pageParts,legacyDocumentParts,analysisSource,$('sync').checked])}let prevPages=[],prevAudio=[];function changed(sig){return sig!==lastSignature||pages.some((p,i)=>p!==prevPages[i])||sources.some((s,i)=>s.data!==prevAudio[i])}
+function signature(){return JSON.stringify([rhythmGrid,markersVisible,lastCutGroup,studentMarks,activity,readerOptions,resourceOrder,$('projectName').value,pages.map(x=>x.length),sources.map(x=>[x.name,x.label,x.data.length,x.markers,x.form93]),clips,zones,documentParts,pageParts,legacyDocumentParts,analysisSource,$('sync').checked])}let prevPages=[],prevAudio=[];function changed(sig){return sig!==lastSignature||pages.some((p,i)=>p!==prevPages[i])||sources.some((s,i)=>s.data!==prevAudio[i])}
 let pendingSaves=0;
 let workspaceWrite={id:null,revision:null};
 function setWorkspaceId(id,revision=null){
@@ -6256,8 +6340,8 @@ if(typeof window.motifReturnToMenu!=='function'){
     try{
       const data=await prepareProject(JSON.parse(await file.text()));
       if(!data.pages.length)throw Error('Cette fiche ne contient aucune page.');
-      const {pages,sources,clips,zones,title,studentMarks,reader}=data;
-      recent={pages,sources,clips,zones,title,studentMarks,reader};
+      const {pages,sources,clips,zones,title,studentMarks,reader,activity}=data;
+      recent={pages,sources,clips,zones,title,studentMarks,reader,activity};
       recentVersion=newStorageId();
       resumeStudentButton.hidden=false;
       notice.textContent='';

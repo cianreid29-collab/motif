@@ -7,6 +7,8 @@ MOTIF — Des documents qui donnent à entendre. Atelier de création pédagogiq
 
 Ouvrir la fiche élève HTML dans Safari sur iPhone ou iPad, ou dans Chrome sur Android. Dans la fiche, pincer avec deux doigts pour zoomer et glisser avec deux doigts pour se déplacer. Les boutons de zoom restent accessibles.
 
+Dans **Document**, **Afficher les zones** encadre les passages cliquables. **Masquer les zones** fait disparaître les contours.
+
 Dans **Annoter**, activer **Stylet seul** pour écrire au stylet tout en faisant défiler au doigt. Désactiver cette option pour annoter au doigt. Dans une zone de texte, la touche micro du clavier peut servir à dicter une réponse si la dictée système est disponible sur l’appareil.
 
 Exporter de nouveau les fiches HTML existantes pour y inclure ces commandes, car chaque fiche embarque son lecteur.
@@ -19,7 +21,7 @@ Pour ajouter MOTIF à l’écran d’accueil, ouvrir l’atelier **hébergé en 
 
 ## Documents, audio et connexion Internet
 
-- **Import PDF.** Au premier import, le navigateur charge PDF.js depuis `cdn.jsdelivr.net`. PDF.js lit et convertit le fichier sur ton appareil. Le PDF et les pistes audio restent sur ton appareil. Si le réseau de l’établissement bloque ce chargement, tu peux importer les pages sous forme d’images PNG ou JPEG.
+- **Import PDF.** Dans l’atelier hébergé, PDF.js est fourni avec MOTIF. Si tu ouvres directement le fichier de l’atelier depuis le disque, PDF.js est chargé depuis `cdn.jsdelivr.net`. Dans les deux cas, le fichier est traité sur ton appareil. Le PDF et les pistes audio restent sur ton appareil. Si le réseau de l’établissement bloque ce chargement, tu peux importer les pages sous forme d’images PNG ou JPEG.
 - **Fichiers et sauvegardes.** La bibliothèque locale est liée au navigateur et à l’appareil. Enregistre un fichier `.motif` pour conserver une copie modifiable. Dans la bibliothèque, **Ouvrir la sauvegarde précédente** récupère la version locale antérieure dans une copie, quand elle est disponible. L’export HTML contient le document et le son nécessaires à l’écoute hors ligne.
 
 ## Vérifier l’analyse de forme

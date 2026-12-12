@@ -438,9 +438,12 @@ async function readDocumentPages(files) {
       continue;
     }
     status('Chargement du PDF…');
-    const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
-    pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
-    const doc = await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
+    const pdfBase = location.protocol === 'file:'
+      ? 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/'
+      : new URL('./vendor/pdfjs/', document.baseURI).href;
+    const pdfjs = await import(pdfBase + 'pdf.min.mjs');
+    pdfjs.GlobalWorkerOptions.workerSrc = pdfBase + 'pdf.worker.min.mjs';
+    const doc = await pdfjs.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
     try {
       for (let number = 1; number <= doc.numPages; number++) {
         const page = await doc.getPage(number);
@@ -2125,6 +2128,18 @@ function student(){
        margin:0 auto;break-inside:avoid}
      .reader81 .page+.page{break-before:page}
    }
+   .reader81 main.showStudentZones .zone{
+     outline:2px solid #51349a;outline-offset:-2px;box-shadow:inset 0 0 0 3px #fff;
+   }
+   .reader81 main.showStudentZones .zone:focus-visible{
+     outline-color:#111827;outline-width:3px;box-shadow:inset 0 0 0 5px #fff;
+   }
+   @media(orientation:landscape) and (max-height:400px) {
+     .readerNav81{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+     .readerNav81>*{flex-shrink:0;white-space:nowrap}
+     .reader81 .annotationTools{padding-block:3px;max-height:22dvh}
+     .reader81 footer.folded81{padding-block:4px;gap:4px}
+   }
    @media(max-width:600px){
      .readerNav81{gap:5px;padding:6px}
      .readerNav81 button{padding:5px 7px;font-size:13px;min-height:40px}
@@ -2170,6 +2185,17 @@ function student(){
  });
  if(!seen.size)list.textContent='Aucun extrait associé au document.';
  const switchViews=[...nav.querySelectorAll('button')];
+ const revealZones=document.createElement('button');
+ revealZones.type='button';
+ revealZones.textContent='Afficher les zones';
+ revealZones.setAttribute('aria-pressed','false');
+ revealZones.hidden=!seen.size;
+ revealZones.onclick=()=>{
+   const visible=main.classList.toggle('showStudentZones');
+   revealZones.setAttribute('aria-pressed',String(visible));
+   revealZones.textContent=visible?'Masquer les zones':'Afficher les zones';
+ };
+ nav.append(revealZones);
  const zoomTools=document.createElement('div');
  zoomTools.className='readerZoom';
  zoomTools.setAttribute('role','group');
@@ -2286,6 +2312,7 @@ function student(){
    main.hidden=!!i;
    list.hidden=!i;
    zoomTools.hidden=!!i;
+   revealZones.hidden=!!i||!seen.size;
    switchViews.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));
    refreshAnnotations();
    window.scrollTo(0,0);
